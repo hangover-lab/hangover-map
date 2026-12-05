@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="숙취남(@hangover_lab)이 다녀온 해장 맛집 74곳. 해장력 별점과 음주측정 수치, 영상으로 확인하는 해장 지도.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="숙취남 해장지도 · @hangover_lab">
+<meta property="og:description" content="해장 맛집 74곳의 별점·음주측정 수치·영상 링크를 진짜 지도 위에서. 포항·부산·경북경남·전국.">
+<meta property="og:url" content="https://hangover-lab.github.io/hangover-map/">
+<meta property="og:site_name" content="숙취남 해장지도">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f2ecdd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c63d1f'/%3E%3Cpath d='M32 13c-9.4 0-17 7.6-17 17 0 12.8 17 25 17 25s17-12.2 17-25c0-9.4-7.6-17-17-17z' fill='%23fff'/%3E%3Ccircle cx='32' cy='30' r='6.5' fill='%23c63d1f'/%3E%3C/svg%3E">
+<title>숙취남 해장지도 · @hangover_lab</title>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<style>
+  :root{
+    --bg:#f2ecdd;
+    --bg-2:#e9e2d0;
+    --card:#fffdf7;
+    --card-2:#f7f2e5;
+    --ink:#1b1915;
+    --ink-2:#57514a;
+    --muted:#8b8477;
+    --line:rgba(27,25,21,.13);
+    --line-2:rgba(27,25,21,.07);
+    --gochu:#c63d1f;
+    --gochu-2:#e0651c;
+    --gochu-soft:rgba(198,61,31,.11);
+    --teal:#0f6b5b;
+    --teal-soft:rgba(15,107,91,.10);
+    --gold:#b0731c;
+    --gold-soft:rgba(176,115,28,.12);
+    --gray:#8a8780;
+    --gray-soft:rgba(138,135,128,.14);
+    --pin-4:#c63d1f;
+    --pin-3:#e0651c;
+    --pin-2:#b8761f;
+    --pin-1:#8a8780;
+    --pin-num:#0f6b5b;
+    --pin-none:#6f7a8a;
+    --shadow:0 1px 2px rgba(70,55,25,.06), 0 4px 14px rgba(70,55,25,.07);
+    --shadow-lg:0 18px 60px rgba(50,38,15,.22), 0 2px 8px rgba(50,38,15,.10);
+    --map-bg:#e7e2d3;
+    --mapfilter:none;
+    --radius:18px;
+  }
+  html[data-theme="dark"]{
+    --bg:#12110e;
+    --bg-2:#1a1814;
+    --card:#201d18;
+    --card-2:#2a261f;
+    --ink:#f4efe2;
+    --ink-2:#c7bfaf;
+    --muted:#958d7e;
+    --line:rgba(244,239,226,.15);
+    --line-2:rgba(244,239,226,.08);
+    --gochu:#ff6a3d;
+    --gochu-2:#ff8a3d;
+    --gochu-soft:rgba(255,106,61,.16);
+    --teal:#3ec9ab;
+    --teal-soft:rgba(62,201,171,.15);
+    --gold:#e0ab4a;
+    --gold-soft:rgba(224,171,74,.16);
+    --gray:#9a9489;
+    --gray-soft:rgba(154,148,137,.16);
+    --pin-4:#ff6a3d;
+    --pin-3:#ff9142;
+    --pin-2:#e0ab4a;
+    --pin-1:#9a9489;
+    --pin-num:#3ec9ab;
+    --pin-none:#93a0b4;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
+    --shadow-lg:0 20px 60px rgba(0,0,0,.65);
+    --map-bg:#191b18;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:radial-gradient(1000px 420px at 12% -12%, var(--gochu-soft), transparent 62%),
+               radial-gradient(760px 380px at 96% 0%, var(--teal-soft), transparent 58%);
+  }
+  button{font-family:inherit; font-size:inherit; color:inherit}
+  a{color:inherit}
+  .app{position:relative; z-index:1; height:100vh; height:100dvh; display:flex; flex-direction:column; min-height:0}
+
+  /* ================= header ================= */
+  .top{flex:0 0 auto; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; display:flex; flex-direction:column; gap:9px}
+  .brandline{display:flex; align-items:center; gap:10px}
+  .logo{
+    flex:0 0 auto; width:42px; height:42px; border-radius:13px; background:var(--gochu); color:#fff;
+    display:grid; place-items:center; font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:-.5px;
+    box-shadow:0 3px 0 rgba(0,0,0,.13), var(--shadow); line-height:1;
+  }
+  .brandtxt{min-width:0; flex:1}
+  h1{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.12; white-space:nowrap}
+  .sub{margin-top:2px; font-size:10.5px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase;
+      font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .iconbtn{
+    flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--card);
+    display:grid; place-items:center; cursor:pointer; font-size:15px; box-shadow:var(--shadow);
+  }
+  .stats{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:1px}
+  .stats::-webkit-scrollbar{display:none}
+  .stat{
+    flex:0 0 auto; display:flex; align-items:baseline; gap:4px; padding:4px 9px; border-radius:999px;
+    background:var(--card); border:1px solid var(--line); font-size:11px; color:var(--ink-2); box-shadow:var(--shadow);
+    white-space:nowrap;
+  }
+  .stat b{font-size:12.5px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums}
+  @media (max-width:430px){ .stat{padding:4px 8px; font-size:10.5px; gap:3px} .stat b{font-size:12px} .stat.pinonly{display:none} }
+  .stat.hot b{color:var(--gochu)}
+  .stat.teal b{color:var(--teal)}
+
+  .search{position:relative; display:flex}
+  .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none}
+  .search input{
+    width:100%; padding:11px 40px 11px 35px; border-radius:13px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); font-size:14.5px; box-shadow:var(--shadow); outline:none;
+    font-family:inherit; -webkit-appearance:none; appearance:none;
+  }
+  .search input::placeholder{color:var(--muted); font-size:13.5px}
+  .search input:focus{border-color:var(--gochu); box-shadow:0 0 0 3px var(--gochu-soft)}
+  .search .clr{
+    position:absolute; right:5px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%;
+    border:0; background:transparent; color:var(--muted); font-size:19px; line-height:1; cursor:pointer; display:none;
+  }
+  .search.has .clr{display:block}
+
+  .filterline{display:flex; align-items:center; gap:7px; min-width:0}
+  .flabel{flex:0 0 auto; width:26px; font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
+  .chips{display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0; min-width:0}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:6px 11px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:12.5px; font-weight:600;
+    cursor:pointer; white-space:nowrap; transition:background .15s,color .15s,border-color .15s,transform .1s;
+    box-shadow:var(--shadow);
+  }
+  .chip:active{transform:scale(.97)}
+  .chip .n{font-size:10px; font-weight:700; opacity:.6; font-variant-numeric:tabular-nums}
+  .chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--bg)}
+  .chip[aria-pressed="true"] .n{opacity:.75}
+  .chip.zone[aria-pressed="true"]{background:var(--gochu); border-color:var(--gochu); color:#fff}
+  .chip.type[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+
+  /* ================= layout ================= */
+  .layout{position:relative; flex:1 1 auto; min-height:0; display:flex; padding:0 10px calc(10px + env(safe-area-inset-bottom)); gap:12px}
+  .mapwrap{
+    position:relative; flex:1 1 auto; min-width:0; border-radius:var(--radius); overflow:hidden;
+    border:1px solid var(--line); box-shadow:var(--shadow); background:var(--map-bg);
+  }
+  #map{position:absolute; inset:0; background:var(--map-bg); font-family:inherit}
+  .leaflet-container{background:var(--map-bg); font-family:inherit; font-size:12px}
+  .mapwrap.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.96) contrast(.9) saturate(.6)}
+  .leaflet-control-attribution{
+    font-size:9.5px !important; background:var(--card) !important; background:color-mix(in srgb, var(--card) 82%, transparent) !important;
+    color:var(--muted) !important; padding:2px 6px !important; border-radius:7px 0 0 0;
+  }
+  .leaflet-control-attribution a{color:var(--ink-2) !important}
+  .leaflet-bar{border:1px solid var(--line) !important; box-shadow:var(--shadow) !important; border-radius:10px !important; overflow:hidden}
+  .leaflet-bar a{
+    background:var(--card) !important; color:var(--ink) !important; border-bottom-color:var(--line-2) !important;
+    width:32px !important; height:32px !important; line-height:32px !important; font-size:17px !important;
+  }
+  .leaflet-bar a:hover{background:var(--card-2) !important}
+
+  .maptop{position:absolute; left:10px; right:10px; top:10px; z-index:500; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; pointer-events:none}
+  .maptop > *{pointer-events:auto}
+  .mapbtns{display:flex; align-items:flex-start; gap:6px; flex-wrap:wrap}
+  .mbtn{
+    border:1px solid var(--line); background:var(--card); background:color-mix(in srgb, var(--card) 92%, transparent); color:var(--ink-2);
+    font-size:11.5px; font-weight:700; padding:7px 10px; border-radius:10px; cursor:pointer; box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  }
+  .mbtn:active{transform:scale(.97)}
+  .mbtn b{color:var(--gochu); font-variant-numeric:tabular-nums}
+  .mapbottom{position:absolute; left:10px; bottom:10px; z-index:500; max-width:calc(100% - 90px); display:flex; pointer-events:none}
+  .legend{
+    pointer-events:auto;
+    background:var(--card); background:color-mix(in srgb, var(--card) 92%, transparent); border:1px solid var(--line);
+    border-radius:11px; padding:7px 9px; box-shadow:var(--shadow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    display:flex; flex-direction:column; gap:4px; font-size:10px; color:var(--ink-2); line-height:1.2;
+  }
+  @media (max-width:959px){
+    .legend{flex-direction:row; align-items:center; gap:8px; font-size:9.5px; padding:6px 9px; overflow-x:auto;
+            max-width:100%; scrollbar-width:none; white-space:nowrap}
+    .legend::-webkit-scrollbar{display:none}
+    .legend .lg-title{display:none}
+  }
+  .legend i{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle}
+  .legend .lg-title{font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
+  .legend[hidden]{display:none}
+
+  .mapnote{
+    position:absolute; left:50%; bottom:50px; transform:translateX(-50%); z-index:480;
+    max-width:calc(100% - 32px); text-align:center; font-size:12px; line-height:1.45;
+    background:var(--card); background:color-mix(in srgb, var(--card) 94%, transparent); border:1px solid var(--line);
+    color:var(--ink-2); border-radius:12px; padding:8px 12px; box-shadow:var(--shadow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    display:none;
+  }
+  .mapnote.on{display:block}
+  .mapnote b{color:var(--gochu)}
+
+  /* ---------- pins ---------- */
+  .pinwrap{background:none !important; border:0 !important}
+  .pin{position:relative; width:30px; height:40px; filter:drop-shadow(0 3px 3px rgba(40,30,10,.32)); transition:transform .15s ease}
+  .pin i.b{
+    position:absolute; left:1px; top:1px; width:28px; height:28px; border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg); background:var(--pc,#888); border:2.5px solid #fff; display:grid; place-items:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); transform-origin:50% 50%;
+  }
+  .pin i.b b{transform:rotate(45deg); color:#fff; font-size:11px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.2px}
+  .pin.s4{--pc:var(--pin-4)} .pin.s3{--pc:var(--pin-3)} .pin.s2{--pc:var(--pin-2)}
+  .pin.s1{--pc:var(--pin-1)} .pin.numb{--pc:var(--pin-num)} .pin.none{--pc:var(--pin-none)}
+  .pin.s4 i.b,.pin.s3 i.b,.pin.s4 i.b b,.pin.s3 i.b b{text-shadow:0 1px 1px rgba(0,0,0,.18)}
+  .pinwrap.sel .pin{transform:scale(1.22) translateY(-2px); z-index:999}
+  .pinwrap.sel .pin i.b{box-shadow:0 0 0 4px color-mix(in srgb, var(--pc, #888) 28%, transparent), inset 0 0 0 1px rgba(0,0,0,.06)}
+  .pin.pulse::after{
+    content:''; position:absolute; left:50%; bottom:2px; width:26px; height:10px; border-radius:50%;
+    transform:translateX(-50%); background:radial-gradient(ellipse at center, rgba(0,0,0,.22), transparent 70%);
+  }
+  .clusterwrap{background:none !important; border:0 !important}
+  .cluster{
+    border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800;
+    border:2.5px solid #fff; box-shadow:0 4px 12px rgba(40,30,10,.28);
+    background:var(--pc,#444);
+  }
+  .cluster b{font-size:13px; line-height:1; font-variant-numeric:tabular-nums}
+  .cluster.s4{--pc:var(--pin-4)} .cluster.s3{--pc:var(--pin-3)} .cluster.s2{--pc:var(--pin-2)}
+  .cluster.s1{--pc:var(--pin-1)} .cluster.numb{--pc:var(--pin-num)} .cluster.none{--pc:var(--pin-none)}
+  .areawrap{background:none !important; border:0 !important}
+  .apin{
+    position:relative; width:22px; height:22px; border-radius:50%; border:2px dashed var(--teal);
+    background:rgba(15,107,91,.14); background:color-mix(in srgb, var(--teal) 16%, transparent); color:var(--teal);
+    display:grid; place-items:center; font-size:11px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,.15);
+    cursor:pointer;
+  }
+  .apin b{transform:translateY(-.5px)}
+  .leaflet-tooltip.ptip{
+    background:var(--card); background:color-mix(in srgb, var(--card) 96%, transparent); border:1px solid var(--line); color:var(--ink);
+    font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:8px; box-shadow:var(--shadow);
+    width:max-content; max-width:170px; white-space:normal; line-height:1.3; pointer-events:none; text-align:center;
+  }
+  .leaflet-tooltip.ptip b{display:block; font-size:11.5px; font-weight:700}
+  .leaflet-tooltip.ptip::before{display:none}
+  .leaflet-tooltip.ptip small{display:block; font-weight:600; font-size:9.5px; color:var(--muted); letter-spacing:0}
+
+  /* ---------- side list (desktop) ---------- */
+  .side{
+    display:none; flex:0 0 396px; flex-direction:column; min-height:0;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .sidehead{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 13px 9px; border-bottom:1px solid var(--line-2)}
+  .sidehead .t{font-family:'Do Hyeon',sans-serif; font-size:15px; letter-spacing:-.2px}
+  .sidehead .t b{color:var(--gochu); font-variant-numeric:tabular-nums}
+  .sidehead .s{font-size:11px; color:var(--muted)}
+  .list{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:9px; display:flex; flex-direction:column; gap:7px;
+        -webkit-overflow-scrolling:touch}
+  .row{
+    display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; cursor:pointer;
+    background:var(--card); border:1px solid var(--line-2); border-radius:14px; padding:10px 11px;
+    transition:border-color .15s, background .15s, transform .12s; box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  .row:hover{border-color:var(--line); background:var(--card-2)}
+  .row:active{transform:scale(.995)}
+  .row.sel{border-color:var(--gochu); box-shadow:0 0 0 2px var(--gochu-soft)}
+  .stamp{
+    flex:0 0 auto; width:42px; height:42px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--pc-soft,var(--gray-soft)); color:var(--pc,var(--gray)); line-height:1;
+  }
+  .stamp b{font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.5px}
+  .stamp small{font-size:8px; margin-top:2px; opacity:.85; letter-spacing:.02em}
+  .stamp.s4{--pc:var(--pin-4); --pc-soft:var(--gochu-soft)}
+  .stamp.s3{--pc:var(--pin-3); --pc-soft:var(--gochu-soft)}
+  .stamp.s2{--pc:var(--pin-2); --pc-soft:var(--gold-soft)}
+  .stamp.s1{--pc:var(--pin-1); --pc-soft:var(--gray-soft)}
+  .stamp.numb{--pc:var(--pin-num); --pc-soft:var(--teal-soft)}
+  .stamp.none{--pc:var(--pin-none); --pc-soft:var(--gray-soft)}
+  .rb{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px; padding-top:1px}
+  .rname{font-size:14.5px; font-weight:700; letter-spacing:-.2px; display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+  .tag{
+    font-style:normal; font-size:9px; font-weight:800; letter-spacing:.01em; padding:2px 5px; border-radius:5px;
+    background:var(--gray-soft); color:var(--muted); white-space:nowrap;
+  }
+  .tag.geo{background:var(--gochu-soft); color:var(--gochu)}
+  .tag.area{background:var(--teal-soft); color:var(--teal)}
+  .tag.vid{background:var(--gold-soft); color:var(--gold)}
+  .tag.star{background:var(--gochu-soft); color:var(--gochu)}
+  .rmeta{font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rmicro{display:flex; gap:8px; margin-top:2px; font-size:10.5px; color:var(--ink-2); align-items:center; flex-wrap:wrap}
+  .rmicro em{font-style:normal; display:inline-flex; align-items:center; gap:3px; font-variant-numeric:tabular-nums}
+  .rmicro .drop{color:var(--gochu); font-weight:700}
+  .rmicro .yt{color:var(--muted)}
+  .listfoot{padding:14px 12px 20px; font-size:10.5px; line-height:1.6; color:var(--muted); border-top:1px solid var(--line-2); margin-top:4px}
+  .empty{display:none; text-align:center; padding:38px 18px; color:var(--muted); font-size:13px; line-height:1.6}
+  .empty b{display:block; font-size:28px; margin-bottom:6px}
+  .empty.on{display:block}
+
+  /* ---------- mobile list sheet ---------- */
+  .listsheet{
+    display:none; position:fixed; left:0; right:0; bottom:0; z-index:900; height:88vh; height:88dvh;
+    background:var(--card); border-radius:22px 22px 0 0; box-shadow:0 -12px 40px rgba(30,22,8,.22);
+    border-top:1px solid var(--line); transform:translateY(calc(88vh - 88px)); transform:translateY(calc(88dvh - 88px));
+    transition:transform .28s cubic-bezier(.22,.8,.24,1); display:flex; flex-direction:column;
+    padding-bottom:env(safe-area-inset-bottom); will-change:transform;
+  }
+  .listsheet.half{transform:translateY(44vh); transform:translateY(44dvh)}
+  .listsheet.full{transform:translateY(8vh); transform:translateY(8dvh)}
+  .listsheet.dragging{transition:none}
+  .grabzone{flex:0 0 auto; padding:9px 0 6px; cursor:grab; touch-action:none; background:var(--card); border-radius:22px 22px 0 0}
+  .grabzone i{display:block; width:40px; height:4.5px; border-radius:99px; background:var(--line); margin:0 auto}
+  .lhead{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:0 15px 9px}
+  .lhead .lt{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.02em}
+  .lhead .lt b{color:var(--ink); font-size:14.5px; font-variant-numeric:tabular-nums}
+  .lhead .lbtn{border:1px solid var(--line); background:var(--card-2); color:var(--ink-2); font-size:11px; font-weight:700;
+    padding:5px 9px; border-radius:8px; cursor:pointer}
+
+  /* ================= detail ================= */
+  .scrim{
+    position:fixed; inset:0; z-index:940; background:rgba(20,15,6,.36); opacity:0; pointer-events:none;
+    transition:opacity .2s; -webkit-backdrop-filter:blur(1.5px); backdrop-filter:blur(1.5px);
+  }
+  .scrim.on{opacity:1; pointer-events:auto}
+  .detail{
+    position:fixed; z-index:950; left:0; right:0; bottom:0; background:var(--card);
+    border-radius:22px 22px 0 0; box-shadow:var(--shadow-lg); border-top:1px solid var(--line);
+    max-height:88vh; max-height:88dvh; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    transform:translateY(102%); transition:transform .28s cubic-bezier(.22,.8,.24,1);
+    padding:0 0 calc(16px + env(safe-area-inset-bottom));
+  }
+  .detail.on{transform:translateY(0)}
+  .detail .grabzone{cursor:grab; position:sticky; top:0; z-index:3; background:linear-gradient(var(--card) 62%, transparent)}
+  .dwrap{padding:0 17px}
+  .dh{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+  .dname{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.18; margin:0}
+  .dmeta{margin-top:4px; font-size:12px; color:var(--muted); line-height:1.4}
+  .dmeta b{color:var(--ink-2); font-weight:600}
+  .xbtn{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:var(--card-2);
+    color:var(--ink-2); font-size:17px; line-height:1; cursor:pointer; display:grid; place-items:center;
+  }
+  .dstars{display:flex; align-items:center; gap:9px; margin:11px 0 2px; flex-wrap:wrap}
+  .starline{font-size:19px; letter-spacing:-1px; color:var(--pin-2); line-height:1}
+  .starline.s4{color:var(--pin-4)} .starline.s3{color:var(--pin-3)} .starline.s2{color:var(--pin-2)} .starline.s1{color:var(--pin-1)}
+  .starline.none{font-size:11.5px; letter-spacing:.02em; color:var(--muted); font-weight:700}
+  .dscore{font-size:12px; font-weight:700; color:var(--ink-2); background:var(--card-2); border-radius:7px; padding:3px 7px}
+  .dhang{font-size:12px; color:var(--ink-2); background:var(--card-2); border-radius:7px; padding:3px 8px; line-height:1.35}
+  .sect{margin-top:15px; padding-top:13px; border-top:1px solid var(--line-2)}
+  .sect > h4{
+    margin:0 0 9px; font-size:10px; letter-spacing:.1em; color:var(--muted); font-weight:800; text-transform:uppercase;
+    display:flex; align-items:center; gap:6px;
+  }
+  .sect > h4::after{content:''; flex:1 1 auto; height:1px; background:var(--line-2)}
+  .bac{display:flex; flex-direction:column; gap:7px}
+  .bacrow{display:grid; grid-template-columns:60px 1fr 74px; gap:9px; align-items:center}
+  .bacrow .lab{font-size:11px; color:var(--muted); white-space:nowrap}
+  .bacrow .track{height:10px; border-radius:99px; background:var(--card-2); overflow:hidden; box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}
+  .bacrow .fill{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--pin-4), var(--pin-3)); transition:width .5s cubic-bezier(.22,.8,.24,1)}
+  .bacrow.a1 .fill{background:linear-gradient(90deg, var(--pin-3), var(--pin-2))}
+  .bacrow.a2 .fill{background:linear-gradient(90deg, var(--teal), #6fc7a8)}
+  .bacrow .val{font-size:11.5px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bacdelta{margin-top:3px; font-size:11px; color:var(--muted)}
+  .bacdelta b{color:var(--teal); font-variant-numeric:tabular-nums}
+  .nonum{font-size:12px; color:var(--muted); background:var(--card-2); border-radius:10px; padding:9px 11px; line-height:1.5}
+  .addr{font-size:12.5px; color:var(--ink-2); line-height:1.55; display:flex; align-items:flex-start; gap:7px; flex-wrap:wrap}
+  .conf{flex:0 0 auto; font-size:9.5px; font-weight:800; border-radius:6px; padding:2px 6px; background:var(--teal-soft); color:var(--teal); white-space:nowrap}
+  .conf.medium,.conf.med{background:var(--gold-soft); color:var(--gold)}
+  .conf.low{background:var(--gray-soft); color:var(--muted)}
+  .dnote{font-size:11px; color:var(--muted); line-height:1.55; margin-top:6px}
+  .btns{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .btn{
+    display:inline-flex; align-items:center; gap:5px; text-decoration:none; font-size:12px; font-weight:700;
+    border-radius:10px; padding:9px 12px; border:1px solid var(--line); background:var(--card-2); color:var(--ink);
+    cursor:pointer; line-height:1.2;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--gochu); border-color:var(--gochu); color:#fff; box-shadow:0 2px 8px var(--gochu-soft)}
+  .btn.kakao{background:#fee500; border-color:#f2d900; color:#3b1e1e}
+  .btn.gmap{background:var(--card); color:var(--ink-2)}
+  .btn.yt{background:var(--gochu-soft); border-color:transparent; color:var(--gochu)}
+  .btn.ig{background:var(--teal-soft); border-color:transparent; color:var(--teal)}
+  .btn.ghost{background:transparent}
+  .menu{font-size:13px; color:var(--ink); line-height:1.5}
+  .memo{font-size:12.5px; color:var(--ink-2); line-height:1.6}
+  .warnbox{
+    font-size:12px; line-height:1.55; color:var(--ink-2); background:var(--gold-soft); border-radius:10px;
+    padding:9px 11px; display:flex; gap:7px; align-items:flex-start;
+  }
+  .warnbox b{color:var(--gold)}
+  .videolist{display:flex; flex-direction:column; gap:6px}
+  .vrow{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-2); text-decoration:none;
+        border:1px solid var(--line-2); border-radius:10px; padding:8px 10px; background:var(--card-2)}
+  .vrow .ico{flex:0 0 auto; width:22px; height:22px; border-radius:6px; display:grid; place-items:center; font-size:10px;
+             background:var(--gochu); color:#fff; font-weight:800}
+  .vrow .ico.ig{background:var(--teal)}
+  .vrow .vv{margin-left:auto; font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .dfoot{margin-top:16px; padding-top:11px; border-top:1px solid var(--line-2); font-size:10px; color:var(--muted); line-height:1.6}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(108px + env(safe-area-inset-bottom)); transform:translate(-50%,14px);
+    background:var(--ink); color:var(--bg); font-size:12px; font-weight:700; padding:9px 14px; border-radius:999px;
+    z-index:980; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:var(--shadow-lg);
+    max-width:86vw; text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ================= desktop ================= */
+  @media (min-width:960px){
+    .top{padding:14px 18px 10px}
+    .mapnote{bottom:16px}
+    h1{font-size:26px}
+    .logo{width:46px; height:46px; font-size:17px; border-radius:14px}
+    .stat{font-size:11.5px; padding:5px 10px}
+    .layout{padding:0 18px 16px; gap:14px}
+    .side{display:flex}
+    .listsheet{display:none !important}
+    .detail{
+      left:auto; right:22px; bottom:22px; width:392px; max-height:calc(100dvh - 130px);
+      border-radius:20px; border:1px solid var(--line); transform:translateY(24px) scale(.98); opacity:0;
+      pointer-events:none; transition:transform .24s, opacity .2s;
+    }
+    .detail.on{transform:none; opacity:1; pointer-events:auto}
+    .detail .grabzone{display:none}
+    .dwrap{padding:18px 18px 0}
+    .dwclose{position:absolute; right:14px; top:14px}
+    .scrim{display:none}
+  }
+  @media (max-width:959px){
+    .side{display:none}
+    .listsheet{display:flex}
+    .dwclose{display:none}
+  }
+  @media (max-width:380px){
+    h1{font-size:20px}
+    .logo{width:38px;height:38px;font-size:14px;border-radius:11px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brandline">
+      <div class="logo" aria-hidden="true">해장</div>
+      <div class="brandtxt">
+        <h1>숙취남 해장지도</h1>
+        <div class="sub" id="subline">@hangover_lab · 해장 맛집 74곳</div>
+      </div>
+      <button class="iconbtn" id="themeBtn" type="button" aria-label="지도 테마 바꾸기" title="라이트/다크">☾</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="search" id="searchWrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="상호·메뉴·지역 검색 (국밥, 부산, 짬뽕…)" aria-label="가게 검색">
+      <button class="clr" id="clr" type="button" aria-label="검색어 지우기">×</button>
+    </div>
+    <div class="filterline">
+      <span class="flabel">권역</span>
+      <div class="chips" id="zones" role="group" aria-label="권역 필터"></div>
+    </div>
+    <div class="filterline">
+      <span class="flabel">해장력</span>
+      <div class="chips" id="types" role="group" aria-label="별점 필터"></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="side" aria-label="가게 목록">
+      <div class="sidehead">
+        <div class="t"><b id="sideCount">74</b>곳 <span class="s" id="sideLabel">전체</span></div>
+        <div class="s">별점 높은 순</div>
+      </div>
+      <div class="list" id="sideList"></div>
+    </aside>
+
+    <div class="mapwrap" id="mapWrap">
+      <div id="map" role="application" aria-label="숙취남 해장지도"></div>
+      <div class="maptop">
+        <div class="mapbtns">
+          <button class="mbtn" id="resetBtn" type="button" title="지도를 화면에 맞추기">⤢ 전체 보기</button>
+          <button class="mbtn" id="findBtn" type="button" title="현재 위치 근처">◎ 내 주변</button>
+        </div>
+      </div>
+      <div class="mapbottom">
+        <div class="legend" id="legend">
+          <span class="lg-title">해장력</span>
+          <span><i style="background:var(--pin-4)"></i>★★★★</span>
+          <span><i style="background:var(--pin-3)"></i>★★★</span>
+          <span><i style="background:var(--pin-2)"></i>★★</span>
+          <span><i style="background:var(--pin-1)"></i>★</span>
+          <span><i style="background:var(--pin-num)"></i>수치만</span>
+          <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
+        </div>
+      </div>
+      <div class="mapnote" id="mapNote"></div>
+    </div>
+  </main>
+</div>
+
+<!-- mobile list -->
+<section class="listsheet" id="listSheet" aria-label="가게 목록">
+  <div class="grabzone" id="listGrab"><i></i></div>
+  <div class="lhead">
+    <div class="lt"><b id="sheetCount">74</b>곳 · <span id="sheetLabel">전체</span></div>
+    <button class="lbtn" id="sheetToggle" type="button">펼치기</button>
+  </div>
+  <div class="list" id="mobileList"></div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="detail" id="detail" role="dialog" aria-modal="true" aria-label="가게 상세">
+  <div class="grabzone" id="detailGrab"><i></i></div>
+  <div class="dwrap" id="detailBody"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="hm-data" type="application/json">{"meta":{"total":74,"pinned":34,"area":7,"located":41,"bac":31,"stars":27,"unknown":31,"star4":4,"star3":13},"places":[{"id":"p01","name":"설악국밥","menu":"국밥(얼큰)","region":"포항 북구 장성동","addr":"경북 포항시 북구 법원로 25-1","note":"일찍 문을 열어 해장하기 좋음. 구독자 요청(@92.hyun_)으로 다룬 집.","hangover":"좋음(국밥이 국밥했다)","stars":3,"ratingStatus":"verified","bac":{"before":"0.059%","after":"0.050%","hour":"0.027%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/KKdd_VvlG7g","views":"1.7만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DYoYrIeK6rD/"],"lat":36.077221,"lng":129.385731,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=2911723371726305402&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"설악국밥 북구점","franchise":false,"sponsor":false},{"id":"p02","name":"서태후","menu":"중화요리(짬뽕·간짜장·탕수육)","region":"포항 북구 장성동","addr":"경북 포항시 북구 장량로 259","note":"집 근처 최애 중국집. 옛날식 탕수육, 짬뽕에 진짜 오징어, 간짜장엔 후라이와 오이.","hangover":"","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/ouDA5JD4iYc","views":"2.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DXboqUagSu1/"],"lat":36.08265,"lng":129.40889,"area":null,"unknown":false,"conf":"medium","coordNote":"영상 캡션은 장성동, 지도 주소는 장량로 259(장량동) — 같은 집으로 보이나 동명 표기가 다름","mapsUrl":"http://place.map.kakao.com/1898507675","mapName":"서태후","franchise":false,"sponsor":false},{"id":"p03","name":"마장동본가뒷고기","menu":"돼지껍데기 두루치기·뒷고기","region":"포항 북구 장성동","addr":"경북 포항시 북구 법원로11번길 3","note":"맵고 달고 짠 두루치기. 밥 비벼 된장찌개와 먹으면 1차 만취.","hangover":"숙취 제조(초자극)","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/MoUseYYf0Js","views":"2.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DVu9PckjgwF/"],"lat":36.07603,"lng":129.38582,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/15749910","mapName":"마장동본가뒷고기","franchise":false,"sponsor":false},{"id":"p04","name":"두번망했다곱창","menu":"삼겹살(곱창은 안 팜·메뉴판 없음)","region":"포항 북구 용흥동","addr":"경북 포항시 북구 용당로 47","note":"인원+1인분씩 주는 방식, 과묵하지만 불친절은 아님. 끝없는 서비스로 또 가게 되는 집.","hangover":"","stars":null,"ratingStatus":"no_rating_instagram","bac":null,"yt":[],"ig":["https://www.instagram.com/hangover_lab/reel/DV-aS49DqSD/"],"lat":36.03221,"lng":129.35868,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '딱두번망했다곱창'","mapsUrl":"http://place.map.kakao.com/8953224","mapName":"딱두번망했다곱창","franchise":false,"sponsor":false},{"id":"p05","name":"대덕막창","menu":"막창+삼겹살","region":"포항 북구 죽도동","addr":"경북 포항시 북구 양학천로 21","note":"기본으로 나오는 게 스케일이 다른 집. 야채값이 금값일 때도 변함없음.","hangover":"","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/Ab5ncJ1p1Gc","views":"3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DVc7ipqgdm7/"],"lat":36.02339,"lng":129.3545,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/13626091","mapName":"대덕막창","franchise":false,"sponsor":false},{"id":"p06","name":"육던진소","menu":"뭉티기·육회","region":"포항 남구 효자동","addr":null,"note":"주말은 도축 작업이 없어 장사 안 함(주말 방문 주의).","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/EuZTlg1QS1c","views":"2.4천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DVIcrB8gY1z/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"구글·카카오 지도에서 상호를 찾지 못함","mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p07","name":"아나고 대가리","menu":"아나고(붕장어) 풀세트·회","region":"포항 북구 장성동","addr":"경북 포항시 북구 법원로11번길 6-6","note":"소금구이보다 빨간양념이 낫다는 평.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/qRk1my6NvBs","views":"2.8천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DUAKcXaAZOL/"],"lat":36.07634,"lng":129.38575,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=3870019649219384340&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"아나고대가리","franchise":false,"sponsor":false},{"id":"p08","name":"황골뱅이 숯불노가리","menu":"숯불 노가리","region":"포항 북구 장성동","addr":null,"note":"10년 전 자주 먹던 노가리를 집 근처에서.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/gg0FYaIRX6M","views":"2.4천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DTt93MVgSeE/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"같은 상호를 찾지 못함(남구에 다른 '황골뱅이'만 있음)","mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p09","name":"어촌마을","menu":"아귀 풀셋(회·내장수육·찜·탕) 인당 4만원","region":"포항 북구 장성동","addr":"경북 포항시 북구 새천년대로 1357","note":"회가 궁금하면 코스, 아니면 수육 추천. 아귀 내장은 호불호 강함.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/epj2vMyIJVo","views":"3.1천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DTbuUUMAR58/"],"lat":36.07674,"lng":129.39539,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/21503168","mapName":"어촌마을","franchise":false,"sponsor":false},{"id":"p10","name":"감포참가자미","menu":"참가자미회·구이","region":"포항 북구 장성동","addr":"경북 포항시 북구 침촌마을길 12-17","note":"참가자미가 제철인 겨울 소재. 가자미구이까지 풀세트.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/PynViW258ZY","views":"2.3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DTKIADqgRee/"],"lat":36.0792,"lng":129.37967,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '감포참가자미회'","mapsUrl":"http://place.map.kakao.com/17157680","mapName":"감포참가자미회","franchise":false,"sponsor":false},{"id":"p11","name":"함경찬 굴국밥","menu":"굴국밥","region":"포항 북구 장성동","addr":"경북 포항시 북구 대신로 48","note":"오래 꾸준히 손님이 많은 집. '겨울 해장은 굴국밥으로 쭉' 추천.","hangover":"★★★(본인 평점)","stars":3,"ratingStatus":"verified","bac":{"before":"0.063%","after":"0.045%","hour":"0.33%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/WAH6DJeEbY0","views":"3.5만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DR3sRSjAeZD/"],"lat":36.04848,"lng":129.36785,"area":null,"unknown":false,"conf":"medium","coordNote":"본점(대곡로43번길 9)은 지도에 폐업 표시 — 영업 중인 대신로 지점으로 표시","mapsUrl":"http://place.map.kakao.com/9573863","mapName":"함경찬굴국밥","franchise":false,"sponsor":false},{"id":"p12","name":"무진장","menu":"가자미찌개·가자미구이","region":"포항 북구 장성동","addr":"경북 포항시 북구 법원로11번길 15","note":"생긴 지 1년 안 된 신상. 할머니가 끓여주던 맛.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/ZIxDKNXowug","views":"3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DQV6jsKAROi/"],"lat":36.07592,"lng":129.38436,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/1615251394","mapName":"무진장","franchise":false,"sponsor":false},{"id":"p13","name":"포차력이네","menu":"포차 안주·술","region":"포항 북구 장성동","addr":"경북 포항시 북구 법원로11번길 8","note":"맛집보다 '편하게 한잔' 하는 곳 선호. 동네주민으로서 손님 없는 걸 본 적 없음.","hangover":"숙취 제조","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/YGl8jr4b9dk","views":"3.1천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DMelsUrhjYd/"],"lat":36.07622,"lng":129.38541,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/235984482","mapName":"포차력이네","franchise":false,"sponsor":false},{"id":"p14","name":"마실가세","menu":"오징어·삼겹살·쭈꾸미 석쇠구이, 마늘닭","region":"포항 남구 해도동","addr":"경상북도 포항시 남구 해동로 54-1","note":"닭도리도 맛있음. '숙취 만들기 좋은 곳'.","hangover":"숙취 제조","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/49vAgVABMN8","views":"1.3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DQ6BtrGAegD/"],"lat":36.02423,"lng":129.37332,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=14740190373265012971&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"마실가세","franchise":false,"sponsor":false},{"id":"p15","name":"사마르","menu":"한식주점(과메기 등 계절 안주)","region":"포항 남구 효자동","addr":"경북 포항시 남구 효성로60번길 6","note":"기본 안주로 김밥·된장국 제공. 메뉴판이 계절마다 사장님 마음대로 바뀜. 단점: 기억 상실.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/SXj4leTPiaM","views":"2.9천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DQoCroDAYGZ/"],"lat":36.0055,"lng":129.34007,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/2085895526","mapName":"사마르","franchise":false,"sponsor":false},{"id":"p16","name":"고당","menu":"오징어파전·무뼈닭발 등 한식주점","region":"포항 시내","addr":null,"note":"입구부터 느낌 있는 노포. '19번'만큼 역사가 깊다고.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/IPv6-65ZN3c","views":"5.1천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DWQcBVuCmuA/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"상호만으로는 찾지 못함(동명 주점 다수)","mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p17","name":"울진소머리곰탕","menu":"소머리수육·곰탕","region":"포항 남구(시외버스터미널 뒷편)","addr":"경상북도 포항시 남구 희망대로659번길 30","note":"오래된 집인데 영업시간이 짧아짐. 몸 허할 때 보약.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/EHPZ_P14WmU","views":"2.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DRJWxqAAYyL/"],"lat":36.01304,"lng":129.34732,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=10499829215849479437&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"울진소머리곰탕","franchise":false,"sponsor":false},{"id":"p18","name":"마장동 뒷고기(송도동)","menu":"뒷고기(야장)","region":"포항 북구 송도동","addr":"경상북도 포항시 북구 죽파로 46","note":"외부 테이블 야장. 가격·맛 착함. 옆자리 흡연이 단점(본인은 장점).","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/jrOE4BJnIoY","views":"4.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DQD0avjAQfj/"],"lat":36.02758,"lng":129.36102,"area":null,"unknown":false,"conf":"low","coordNote":"같은 상호 지점이 5곳 — 송도동과 가장 가까운 죽파로 46으로 표시(지점 확실치 않음)","mapsUrl":"http://place.map.kakao.com/1768656593","mapName":"마장동뒷고기","franchise":false,"sponsor":false},{"id":"p19","name":"쌍사","menu":"쭈꾸미볶음·가지튀김·항정수육","region":"포항","addr":"경북 포항시 남구 상대로 77-1","note":"밥도 되고 술도 되는 안주집. 가지튀김 속이 고기로 차 있음, 항정수육은 고기 추가 필수.","hangover":"","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/MZXbGEu5lM8","views":"3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DPNuxILAXel/"],"lat":36.01549,"lng":129.35558,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '쌍사쭈꾸미'","mapsUrl":"http://place.map.kakao.com/27320047","mapName":"쌍사쭈꾸미","franchise":false,"sponsor":false},{"id":"p20","name":"죽천 노포국수","menu":"국수·파전","region":"포항 북구(포항항 죽천)","addr":null,"note":"낚시·수영은 안 되고 국수·파전은 맛있음. 낮술 장소.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/4gpfzgeCuKg","views":"1.3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DZzg4qcKdhE/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p21","name":"무늬오징어 전문점(양덕)","menu":"무늬오징어","region":"포항 북구 양덕","addr":null,"note":"2026-10-23 캐러셀, 인스타 최고 성과(조회 5만·저장 131·공유 361·좋아요 245·댓글 23). 사장님이 매일 오징어 도매를 받는데 없는 날도 많아 전화 문의 필수.","hangover":"","stars":null,"ratingStatus":"no_rating_instagram","bac":null,"yt":[],"ig":["https://www.instagram.com/hangover_lab/p/De1YW59mGsQ/"],"lat":null,"lng":null,"area":{"lat":36.088747,"lng":129.386236,"label":"양덕동 일대"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p22","name":"제일반점","menu":"중국집 우동·짬뽕","region":"포항 북구 죽도동","addr":"경북 포항시 북구 죽도동 59","note":"아침 일찍 열어 해장하기 좋음. 우동엔 후추 vs 고춧가루 논쟁.","hangover":"좋음(아침 영업)","stars":3,"ratingStatus":"verified","bac":{"before":"0.043%","after":"0.031%","hour":"0.013%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/f5x50XNcXYE","views":"7.6천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DThWYN1gSph/"],"lat":36.02917,"lng":129.36508,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=8360938075667894137&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"제일반점","franchise":false,"sponsor":false},{"id":"p23","name":"우리집먹거리","menu":"분식(비빔밥·김밥·국밥·수육)+소주·맥주","region":"포항 북구 죽도동(죽도성당 옆)","addr":"경상북도 포항시 북구 죽도로 20-1","note":"10년 전 메뉴판 같은 착한 가격. 김밥 2천원대, 카드 안 되고 이체 가능. 늦게까지 해 2차로도 좋음.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/QoAxsmWsG6g","views":"2.6천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DRv6kQxAUVY/"],"lat":36.03432,"lng":129.36327,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=10303146217552082042&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"우리집먹거리","franchise":false,"sponsor":false},{"id":"p24","name":"아로하치킨","menu":"피자·치킨뱅이·쏘맥","region":"포항 북구 양덕","addr":"경북 포항시 북구 장량로174번길 15","note":"엄청난 맛집은 아니지만 피자가 금방 나오고 쏘맥과 잘 맞음. 치킨뱅이는 옛날통닭+골뱅이무침.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/nn1ggeD0-pA","views":"2.4천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DRgsZKqj0gI/"],"lat":36.08021,"lng":129.39963,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/1270549007","mapName":"아로하치킨&호프","franchise":false,"sponsor":false},{"id":"p25","name":"영일대 분식집(쏘주 가능)","menu":"떡볶이·튀김·김밥+쏘주","region":"포항 북구 영일대해수욕장 근처","addr":null,"note":"분식에 소주 가능한 집.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/EIoRdfv_dRI","views":"3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DTMvUC1gUxf/"],"lat":null,"lng":null,"area":{"lat":36.0561431,"lng":129.3781492,"label":"영일대해수욕장 근처"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p26","name":"덕실마을 얼음썰매장","menu":"오뎅·라면·주류(겨울 명소)","region":"포항 북구 덕실마을","addr":"경북 포항시 북구 흥해읍 덕성리 661","note":"식당은 아니고 술 파는 얼음썰매장. 썰매 대여 개당 4천원, 아이 방학 반나절 나들이.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/Wiyj2F2iHjo","views":"2.9천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DUXQrK8Ab-b/"],"lat":36.14971,"lng":129.30326,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/240946278","mapName":"덕실마을썰매장","franchise":false,"sponsor":false},{"id":"p27","name":"황해도 순대국밥","menu":"순대국밥","region":"포항","addr":"경북 포항시 북구 양학천로 197","note":"유튜브에만 있는 순대국밥 편.","hangover":"","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/0D-N2AQlrnY","views":"2.5천회"}],"ig":[],"lat":36.02825,"lng":129.36616,"area":null,"unknown":false,"conf":"medium","coordNote":"지도 상호는 '황해도순대보쌈'","mapsUrl":"http://place.map.kakao.com/21506134","mapName":"황해도순대보쌈","franchise":false,"sponsor":false},{"id":"p28","name":"이비가짬뽕","menu":"짬뽕밥","region":null,"addr":null,"note":"수치가 캡션에 남은 몇 안 되는 편.","hangover":"","stars":null,"ratingStatus":"no_rating","bac":{"before":"0.06%","after":"0.05%","hour":"0.04%","note":"모두 면허정지 구간"},"yt":[{"url":"https://www.youtube.com/shorts/7v0RLIWzbmA","views":"5.5천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DK6SkCNhNiU/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p29","name":"돼지갈비집(장성동)","menu":"돼지갈비·선지국","region":"포항 북구 장성동","addr":null,"note":"기본 선지국 합격. 갈비는 슴슴하고 자극적이지 않은 맛.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/LwyBeH85odI","views":"2.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DPyFGrzgXPn/"],"lat":null,"lng":null,"area":{"lat":36.0783744,"lng":129.3790662,"label":"장성동 일대"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p30","name":"양꼬치 단골집(포항 북구)","menu":"양꼬치","region":"포항 북구","addr":null,"note":"아들이 다섯 살 때 양꼬치 입문시킨 5년 넘은 단골집. 냄새 안 나고 맛있음.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/7yIUzX7seRk","views":"2.5천회"}],"ig":["https://www.instagram.com/hangover_lab/p/DXs1mh_AUwn/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p31","name":"돌솥비빔밥+동태탕집","menu":"돌솥비빔밥·동태탕","region":null,"addr":null,"note":"한 시간 뒤 측정한 편(배경에 아침 술 드시는 어른들). 유튜브 조회 3.8만으로 상위권.","hangover":"","stars":2,"ratingStatus":"verified","bac":{"before":"0.073%","after":"0.072%","hour":"0.056","note":null},"yt":[{"url":"https://www.youtube.com/shorts/uZpPvHbii9I","views":"3.8만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DP5hcmFgdsb/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p32","name":"뼈칼국수집","menu":"뼈칼국수(뼈다귀해장국)","region":null,"addr":null,"note":"태어나서 처음 먹어본 뼈칼국수. 유튜브 4.6만 조회.","hangover":"","stars":2,"ratingStatus":"verified","bac":{"before":"0.052%","after":"0.047%","hour":"0.033%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/opJXkIi1AvI","views":"4.6만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSZW8W_AQpx/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p33","name":"짬뽕+짬뽕밥집","menu":"짬뽕·짬뽕밥 두 그릇","region":null,"addr":null,"note":"'두 그릇' 포맷 대표작. 유튜브 6.5만 조회.","hangover":"","stars":4,"ratingStatus":"verified","bac":{"before":"0.11%","after":null,"hour":null,"note":null},"yt":[{"url":"https://www.youtube.com/shorts/hYpbWLP93Ww","views":"6.5만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DMPTSjVhAVO/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p34","name":"옛날짬뽕+볶음밥집","menu":"옛날짬뽕·볶음밥","region":null,"addr":null,"note":"짬뽕에 볶음밥 말아먹기 시도. 본인은 고기육수 짬뽕을 더 선호.","hangover":"","stars":3,"ratingStatus":"verified","bac":{"before":"0.023%","after":null,"hour":"0.00%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/mcvA16JMeHE","views":"5.1천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSHRCxbAbFX/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p35","name":"콩나물국밥집","menu":"콩나물국밥","region":null,"addr":null,"note":"DM 요청으로 다룬 편. 유튜브 5.4만 조회.","hangover":"","stars":null,"ratingStatus":"numbers_only","bac":{"before":"0.06%","after":"0.05%","hour":"0.03%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/ag0NC6k94Ko","views":"5.4만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DLzCE00h1EA/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p36","name":"콩국수집","menu":"콩국수","region":"경상도(식당에 설탕 없음)","addr":null,"note":"여름 해장 소재.","hangover":"","stars":2,"ratingStatus":"verified","bac":{"before":"0.05%","after":"0.05%","hour":"0.03%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/DjQxX0-dokY","views":"1.4만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DMFC_yvBmh4/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p37","name":"물회집","menu":"물회","region":null,"addr":null,"note":"","hangover":"","stars":null,"ratingStatus":"numbers_only","bac":{"before":"0.07%","after":"0.07%","hour":"0.05%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/w-W5G99Knrc","views":"3.8천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DLobQehhylm/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p38","name":"쌀국수집","menu":"쌀국수","region":null,"addr":null,"note":"유튜브 5.7만 조회 상위권. 밀키트 버전은 별도.","hangover":"매우 좋음(25년 최상위 랭커)","stars":4,"ratingStatus":"verified","bac":{"before":"0.09%","after":"0.08%","hour":"0.05%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/HM7jGDwEp7o","views":"5.7만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DMo_jyUh0YD/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p39","name":"일본 라멘집","menu":"라멘","region":"미확인(일본 현지)","addr":null,"note":"유튜브 3.4만 조회.","hangover":"나쁨(한국 라면 압승)","stars":1,"ratingStatus":"verified","bac":{"before":"0.036%","after":"0.034%","hour":"0.024%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/5RJAPlJT6-g","views":"3.4만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DViEUEHDsc0/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p40","name":"마라탕집","menu":"마라탕","region":null,"addr":null,"note":"두 번 다뤘고 두 번 다 '속 불편'. 댓글 요청 1순위 소재였음.","hangover":"나쁨(속 불편)","stars":2,"ratingStatus":"verified","bac":{"before":"0.038%","after":"0.030%","hour":"0.019%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/kLfqxJwgM9A","views":"4.7천회"},{"url":"https://www.youtube.com/shorts/hg7ZAGjHTmo","views":"5천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DXOTUI6ijBu/","https://www.instagram.com/hangover_lab/reel/DOX8kU2Do_C/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p41","name":"냉면집","menu":"물냉면·매운물냉면","region":null,"addr":null,"note":"매운물냉면 편은 배달로 먹음. 유튜브 4.6만.","hangover":"","stars":3,"ratingStatus":"verified","bac":{"before":"0.07%","after":"0.062%","hour":"0.041%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/O8KnBVbtEYk","views":"9.1천회"},{"url":"https://www.youtube.com/shorts/pcJy0BfZPtI","views":"4.6만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DYWr_3aKOVf/","https://www.instagram.com/hangover_lab/reel/DN7iQZGgdM-/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p42","name":"삼계탕집","menu":"삼계탕","region":null,"addr":null,"note":"복날 소재. 가격 대비 닭이 작다는 평.","hangover":"","stars":2.5,"ratingStatus":"verified","bac":{"before":"0.049%","after":"0.045%","hour":"0.024%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/7eWE1nynyWo","views":"3.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DbLh_uuq5Hb/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p43","name":"곰탕집","menu":"곰탕","region":"포항 근처(설렁탕집이 집 근처에 없음)","addr":null,"note":"맛은 좋은데 해장력은 조금 아쉽다는 평. 캡션에 '집근처에 설렁탕 파는 집이 없어요'라고 해 가게인지 직접 끓인 것인지 불명확(유튜브 제목은 '곰탕 끓이기 도전').","hangover":"아쉬움","stars":2,"ratingStatus":"verified","bac":{"before":"0.032%","after":"0.031%","hour":"0.01%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/bFW1yBNO2IE","views":"4.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DanX-orKGuD/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p44","name":"민물새우탕집","menu":"민물새우탕","region":"경상도","addr":null,"note":"새우탕라면보다 10배 맛있고 10배 비쌈. 롱폼 마지막 업로드(2026-06-26).","hangover":"완전 강추","stars":4,"ratingStatus":"verified","bac":{"before":"0.038%","after":"0.029%","hour":"0.008%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/rspMcWjGepQ","views":"3.2천회"},{"url":"https://www.youtube.com/watch?v=HDtPwQnVXd0","views":"롱폼 8:32"}],"ig":["https://www.instagram.com/hangover_lab/reel/DaDBpIAq0Ti/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p45","name":"동태탕집","menu":"동태탕(라면사리·비빔밥)","region":null,"addr":null,"note":"시원한 국물에 라면사리·야채·비빔밥까지.","hangover":"좋음","stars":3,"ratingStatus":"verified","bac":{"before":"0.082%","after":"0.068%","hour":"0.050%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/7yHQvhoSGMs","views":"1.1만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DZwnBuyqI4G/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p46","name":"감자탕집(26년 첫해장)","menu":"감자탕 1.2kg","region":null,"addr":null,"note":"유튜브 4만 조회. 뼈 무게 때문에 1인분 정도.","hangover":"","stars":2,"ratingStatus":"verified","bac":{"before":"0.038%","after":"0.037%","hour":"0.014%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/N0RpycIfamg","views":"4만회"},{"url":"https://www.youtube.com/watch?v=Jo8wbBjvzdc","views":"롱폼 3:13"}],"ig":["https://www.instagram.com/hangover_lab/reel/DS_7dCfge1W/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p47","name":"생굴집","menu":"생굴","region":"포항","addr":null,"note":"겨울 제철 소재.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/Z3OLNwrPBKY","views":"2.8천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DUm9kIFAWBS/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p48","name":"굴찜집","menu":"굴찜","region":null,"addr":null,"note":"장갑 논란(비닐 vs 목장갑) 편.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/kKh1svanPsA","views":"5.6천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSrlMesgd6x/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p49","name":"대구대가리 튀김집","menu":"대구대가리 튀김","region":"포항 남구","addr":null,"note":"치킨보다 살밥 많고 뜯어먹는 맛.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/tL1TbETvnOA","views":"3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSosB2jAQMJ/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p50","name":"간받이 수육집","menu":"간받이(갈매기살) 수육·구이","region":"포항 남구","addr":null,"note":"'간받이'는 포항식 명칭이라는 이야기.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/J25CGDOe420","views":"2.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSmDcjQgSp5/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p51","name":"천안역 포장마차거리","menu":"포차 안주","region":"충남 천안(천안역 근처)","addr":null,"note":"포차치고 깔끔한 게 장점. '포항에도 있으면 좋겠다'.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/6hMLDN6n1Ks","views":"2.9천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DZ9ym7ZqY8E/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"거리 이름이라 가게 좌표 없음 — 천안역 일대","mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p52","name":"이방식당","menu":"수구레국밥","region":"경남 창녕","addr":"경남 창녕군 이방면 옥야길 1","note":"주말 웨이팅·합석 기본. 국물이 죽임, 선지는 냄새 안 남.","hangover":"아쉬움(맛에 비해)","stars":2,"ratingStatus":"verified","bac":{"before":"0.031%","after":"0.028%","hour":"0.013%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/u0SsAPHx_xg","views":"1.1만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DZceWeHKvYk/"],"lat":35.60156,"lng":128.38255,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/15201606","mapName":"이방식당 본점","franchise":false,"sponsor":false},{"id":"p53","name":"행복분식","menu":"우짜(우동+짜장)","region":"경남 통영 중앙시장","addr":"경상남도 통영시 중앙시장1길 14-9","note":"고추가루·오뎅·단무지·쑥갓 조합이 적절. '먹어본 맛인데 안 먹어본 맛'.","hangover":"측정 실패(과음 실패)","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/L7fAXYZyy9w","views":"4천회"},{"url":"https://www.youtube.com/watch?v=UGCfnkcx0xI","views":"롱폼 2:09"}],"ig":["https://www.instagram.com/hangover_lab/reel/DXga0Y5Di7Z/"],"lat":34.84537,"lng":128.42443,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=9521963883771516339&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"행복분식","franchise":false,"sponsor":false},{"id":"p54","name":"대곡식당","menu":"돼지국수·돼지수육","region":"경북 청도","addr":"경북 청도군 청도읍 청도시장1길 25","note":"택시기사 추천. 국물이 진짜 맛있고 점심엔 웨이팅.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/6x_kceI3px0","views":"3.3천회"},{"url":"https://www.youtube.com/watch?v=8VHq9tRd0R0","views":"롱폼 27분(청도 소싸움)"}],"ig":["https://www.instagram.com/hangover_lab/reel/DROyd43E_Gv/"],"lat":35.64375,"lng":128.74609,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/8841668","mapName":"대곡식당","franchise":false,"sponsor":false},{"id":"p55","name":"청도 추어탕거리 추어탕집","menu":"추어탕","region":"경북 청도 추어탕거리","addr":null,"note":"추어탕거리인데 집이 몇 군데 없음.","hangover":"","stars":1.5,"ratingStatus":"verified","bac":{"before":"0.033%","after":"0.033%","hour":"0.019%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/hPDtlRiKxj8","views":"5.8천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DRBuE19gSwZ/"],"lat":null,"lng":null,"area":{"lat":35.647434,"lng":128.7377538,"label":"청도 추어탕거리 일대"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p56","name":"탐나는 순대국밥","menu":"순대국밥","region":"경남 양산 주진동","addr":"경남 양산시 웅상대로 977","note":"웨이팅은 싫지만 금방 빠짐. 이번엔 과음 실패로 숙취 없이 먹음.","hangover":"좋음('국밥계의 서브웨이')","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/zMYTOVgaJXg","views":"2.9천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DQvpptFAelm/"],"lat":35.38684,"lng":129.15538,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '탐나는 순대돼지국밥 양산본점'","mapsUrl":"http://place.map.kakao.com/2133278492","mapName":"탐나는 순대돼지국밥 양산본점","franchise":false,"sponsor":false},{"id":"p57","name":"울릉도 해장집(오징어내장탕·따개비칼국수)","menu":"오징어내장탕·따개비칼국수","region":"경북 울릉도","addr":null,"note":"영업시간이 일정치 않고 조금 비쌈. 칼국수 면은 호불호 심함.","hangover":"","stars":4,"ratingStatus":"verified","bac":{"before":"0.07%","after":"0.03%","hour":null,"note":null},"yt":[{"url":"https://www.youtube.com/shorts/ZlQf03jC9bo","views":"1.3만회"},{"url":"https://www.youtube.com/watch?v=2rP23IzZb9U","views":"롱폼 7:09"}],"ig":["https://www.instagram.com/hangover_lab/reel/DNhsnaJBr7U/"],"lat":null,"lng":null,"area":{"lat":37.4970608,"lng":130.889127,"label":"울릉읍 일대"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p58","name":"울릉도 따개비죽집","menu":"따개비죽","region":"경북 울릉도","addr":null,"note":"비싸지만 맛은 있음. 다음에 가도 죽 먹을 듯.","hangover":"","stars":2,"ratingStatus":"verified","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/hzCCLiwuwxc","views":"8.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DNSOrvmhaLI/"],"lat":null,"lng":null,"area":{"lat":37.4970608,"lng":130.889127,"label":"울릉읍 일대"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p59","name":"차애전할매칼국수","menu":"칼국수(미슐랭)","region":"부산 연제구 연산동","addr":"부산 연제구 과정로191번가길 70","note":"가격 착하고 양 많음. 대자 시키면 사장님이 말림. 튀김가루·다대기 더 달라고 해서 먹기.","hangover":"별로(맛은 좋음)","stars":2,"ratingStatus":"verified","bac":{"before":"0.03%","after":"0.024%","hour":"0.01%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/--JDT8kKG8A","views":"7.1천회"},{"url":"https://www.youtube.com/watch?v=LbMApjBst-Q","views":"롱폼 3:01"}],"ig":["https://www.instagram.com/hangover_lab/reel/DUH_8digV0l/"],"lat":35.18715,"lng":129.10249,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '차애전토곡할매칼국수'","mapsUrl":"https://maps.google.com/?cid=5355813042753884258&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"차애전토곡할매칼국수","franchise":false,"sponsor":false},{"id":"p60","name":"거창맷돌","menu":"순두부찌개·셀프 비빔밥","region":"부산 금정구","addr":"부산 금정구 부곡로 158","note":"비빔밥 재료 셀프바, 가성비 좋음.","hangover":"","stars":3,"ratingStatus":"verified","bac":{"before":"0.029%","after":"0.019%","hour":"0.00%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/ALKBNKFnIMQ","views":"5.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DT10O6nAfFm/"],"lat":35.23001,"lng":129.09254,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=9953007027022621616&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"거창맷돌 부곡점(본점)","franchise":false,"sponsor":false},{"id":"p61","name":"대왕밀면","menu":"밀면","region":"부산 금정구","addr":"부산광역시 금정구 무학송로 142","note":"저렴하고 맛있음. 수치가 캡션에 남은 편.","hangover":"","stars":null,"ratingStatus":"numbers_only","bac":{"before":"0.10%","after":"0.09%","hour":"0.07%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/LSFZ873mbGs","views":"1만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DLQt_UAhlme/"],"lat":35.24362,"lng":129.09422,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/559036380","mapName":"대왕밀면","franchise":false,"sponsor":false},{"id":"p62","name":"깃발집","menu":"만두전골(어국수가 더 맛)","region":"부산 동래","addr":"부산광역시 동래구 온천장로107번길 10","note":"수치가 완전히 떨어진 사례.","hangover":"좋음(1시간 뒤 0.0%)","stars":null,"ratingStatus":"numbers_only","bac":{"before":"0.03%","after":"0.02%","hour":"0.0%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/_xmiG7O97cg","views":"2.3천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DLMEibwBxOs/"],"lat":35.22043,"lng":129.08386,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '깃발집 국수전골'","mapsUrl":"https://maps.google.com/?cid=6005551239912865726&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"깃발집 국수전골","franchise":false,"sponsor":false},{"id":"p63","name":"양은이네","menu":"동태탕+보쌈(+오징어)","region":"부산 동래 온천장","addr":"부산광역시 동래구 금강공원로26번길 41","note":"보쌈→동태탕→비빔밥→라면사리 조합. 카메라 끄고 동태탕 추가.","hangover":"","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/7akYfRXyZV4","views":"3.2천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DOpyWNPAfJO/"],"lat":35.22087,"lng":129.08109,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/619053376","mapName":"양은이네 부산온천장점","franchise":false,"sponsor":false},{"id":"p64","name":"닭두꺼비","menu":"숯불 닭갈비·닭목살·염통","region":"부산 동래 온천동","addr":"부산 동래구 금강공원로 36","note":"사장님이 처음부터 끝까지 다 구워줌.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/Dy2PTtIg574","views":"1.5천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSCLaYPgeQ6/"],"lat":35.21896,"lng":129.08044,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/1875156644","mapName":"닭두꺼비","franchise":false,"sponsor":false},{"id":"p65","name":"온천 포장센터","menu":"포장마차 안주","region":"부산 동래 온천장","addr":"부산 동래구 금강공원로 34-12","note":"같은 이름 두 곳. 1차는 엉덩이 열선, 2차는 화장실이 깨끗.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/QDkYurAinjY","views":"3.2천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSUESU_AWev/"],"lat":35.21941,"lng":129.08087,"area":null,"unknown":false,"conf":"high","coordNote":"지도 상호는 '온천포장센타'","mapsUrl":"http://place.map.kakao.com/1991382795","mapName":"온천포장센타","franchise":false,"sponsor":false},{"id":"p66","name":"대만만두","menu":"만두·탕수육","region":"부산 수영구","addr":"부산 수영구 수영로 727-8","note":"'가서 숙취 몰고 오세요'.","hangover":"숙취 제조","stars":null,"ratingStatus":"no_rating","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/VS7OzPrZLQ8","views":"3.6천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DMWz-GuhX7d/"],"lat":35.1689,"lng":129.11891,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"http://place.map.kakao.com/9738278","mapName":"대만만두","franchise":false,"sponsor":false},{"id":"p67","name":"종로빈대떡","menu":"빈대떡+막걸리","region":"부산 중구 남포동","addr":"부산광역시 중구 부평2길 25","note":"파전보다 빈대떡. 깍두기를 집에 가져오고 싶은 맛.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/6MFFhIIWigg","views":"2.5천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DW0lziSCozm/"],"lat":35.10061,"lng":129.02634,"area":null,"unknown":false,"conf":"high","coordNote":null,"mapsUrl":"https://maps.google.com/?cid=16860639646872055650&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA","mapName":"종로빈대떡","franchise":false,"sponsor":false},{"id":"p68","name":"부산 돼지국밥집","menu":"돼지국밥 두 그릇","region":"부산","addr":null,"note":"먹을 때 개운함 + 먹고 나서 편안함.","hangover":"매우 좋음(해장 베스트셀러)","stars":3,"ratingStatus":"verified","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/rUlrLz4WbGM","views":"5.5천회"},{"url":"https://www.youtube.com/watch?v=IRVRstIcYx0","views":"롱폼 4:27"}],"ig":["https://www.instagram.com/hangover_lab/reel/DNzt6uCwpBk/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p69","name":"나트랑 꼬치구이 노점","menu":"꼬치구이(가지 필수)","region":"베트남 나트랑, 레갈리아골드 호텔 옆골목","addr":null,"note":"노점인데 호텔 화장실·와이파이 이용 가능. 매운맛 조절 가능.","hangover":"숙취 제조","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/AXTFJguJZR0","views":"5천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DXGq8HnDsdz/"],"lat":null,"lng":null,"area":{"lat":12.2382408,"lng":109.1926995,"label":"레갈리아골드 호텔 옆골목 일대"},"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p70","name":"도쿄 라멘집(이름 모름)","menu":"라멘+모닝 맥주","region":"일본 도쿄","addr":null,"note":"출근하는 도쿄인들 구경하며 모닝 맥주. 짭짤·느끼해서 맥주와 찰떡.","hangover":"","stars":null,"ratingStatus":"not_checked","bac":null,"yt":[{"url":"https://www.youtube.com/shorts/CSSoYp1FHzQ","views":"1.9천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DejHMgLTEqd/"],"lat":null,"lng":null,"area":null,"unknown":true,"conf":null,"coordNote":null,"mapsUrl":null,"mapName":null,"franchise":false,"sponsor":false},{"id":"p71","name":"롯데리아","menu":"김치불고기버거+더블새우버거","region":null,"addr":null,"note":"햄버거 해장 실험의 결론.","hangover":"나쁨(개똥이었다)","stars":null,"ratingStatus":"numbers_only","bac":{"before":"0.07%","after":"0.07%","hour":"0.06%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/bsUV3NMoxy8","views":"1.3만회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DL6sit4BBry/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"프랜차이즈·지점 미확인","mapsUrl":null,"mapName":null,"franchise":true,"sponsor":false},{"id":"p72","name":"엽기떡볶이","menu":"떡볶이","region":null,"addr":null,"note":"미루고 미루던 소재.","hangover":"나쁨(해장보다 피똥)","stars":1,"ratingStatus":"verified","bac":{"before":"0.036%","after":"0.036%","hour":"0.026%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/qE4sSuarFeg","views":"1.7천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DcVGqafqt5A/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"프랜차이즈·지점 미확인","mapsUrl":null,"mapName":null,"franchise":true,"sponsor":false},{"id":"p73","name":"스타벅스","menu":"쿨라임피지오 커스텀(베이스 많게·엑스트라탄산·벤티)","region":null,"addr":null,"note":"주문이 복잡해 혼자 시키라면 못 할 듯.","hangover":"좋음('해장은 잘됨')","stars":2,"ratingStatus":"verified","bac":{"before":"0.023%","after":null,"hour":"0.00%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/C6K9Tzgb0cI","views":"5.1천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DQI9klrgVeM/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"프랜차이즈·지점 미확인","mapsUrl":null,"mapName":null,"franchise":true,"sponsor":false},{"id":"p74","name":"돼지게티","menu":"쭈꾸미파스타·김치항정파스타·주먹밥","region":"포항(대표님이 경기도에서 내려와 직접 조리)","addr":null,"note":"매장이 아니라 브랜드 협찬 촬영. 대표님이 5시간 내려와 직접 말아줌.","hangover":"좋음(해장 인정)","stars":3,"ratingStatus":"verified","bac":{"before":"0.040%","after":"0.034%","hour":"0.00%","note":null},"yt":[{"url":"https://www.youtube.com/shorts/CDiPcT3TXS8","views":"6.4천회"}],"ig":["https://www.instagram.com/hangover_lab/reel/DSttTTFAak1/","https://www.instagram.com/hangover_lab/reel/DOfH2FJgf_X/"],"lat":null,"lng":null,"area":null,"unknown":false,"conf":null,"coordNote":"브랜드 협찬 촬영(매장 아님)","mapsUrl":null,"mapName":null,"franchise":false,"sponsor":true}]}</script>
+<script>
+(function(){
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('hm-data').textContent);
+  var PLACES = DATA.places;
+  var META = DATA.meta;
+
+  var ZONES = [
+    {id:'all',   label:'전체'},
+    {id:'pohang',label:'포항'},
+    {id:'busan', label:'부산'},
+    {id:'gs',    label:'대구·경북·경남'},
+    {id:'etc',   label:'기타·전국'}
+  ];
+  var TYPES = [
+    {id:'all', label:'전체'},
+    {id:'4',   label:'★★★★'},
+    {id:'3',   label:'★★★ 이상'},
+    {id:'num', label:'수치만'},
+    {id:'vid', label:'영상만'}
+  ];
+
+  /* ---------- helpers ---------- */
+  function zoneOf(p){
+    var r = (p.region||'') + ' ' + (p.addr||'') + ' ' + (p.area&&p.area.label||'');
+    if(/포항/.test(r)) return 'pohang';
+    if(/부산/.test(r)) return 'busan';
+    if(/경북|경남|대구|경주|창녕|통영|청도|양산|울릉|안동|김천|구미|영덕|울진|문경|상주|영주|칠곡|성주|고령|의성|청송|영양|봉화|예천|군위/.test(r)) return 'gs';
+    return 'etc';
+  }
+  function hasStars(p){ return p.stars != null; }
+  function hasBac(p){ return p.bac && (p.bac.before!=null || p.bac.after!=null || p.bac.hour!=null); }
+  function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
+  function typeLabel(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i].label; return '전체'; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function num(v){
+    if(v==null) return null;
+    var m = String(v).replace(/,/g,'').match(/(\d+(?:\.\d+)?)/);
+    return m ? parseFloat(m[1]) : null;
+  }
+  function starText(s){
+    if(s==null) return '';
+    var full = Math.floor(s), half = (s-full)>=0.4;
+    return '★'.repeat(full) + (half?'½':'');
+  }
+  function starShort(s){
+    if(s==null) return '';
+    var full = Math.floor(s), half = (s-full)>=0.4;
+    return full + (half?'½':'');
+  }
+  function clsOf(p){
+    if(p.stars==null) return hasBac(p)?'numb':'none';
+    if(p.stars>=4) return 's4';
+    if(p.stars>=3) return 's3';
+    if(p.stars>=2) return 's2';
+    return 's1';
+  }
+  function viewsNum(v){
+    if(!v) return 0;
+    var m = String(v).match(/([\d.]+)\s*(만|천|억)?/);
+    if(!m) return 0;
+    var n = parseFloat(m[1]);
+    if(m[2]==='만') n*=10000; else if(m[2]==='천') n*=1000; else if(m[2]==='억') n*=100000000;
+    return n;
+  }
+
+  /* ---------- state ---------- */
+  var state = { zone:'all', type:'all', q:'', sel:null, theme:'light' };
+  try{
+    var t = localStorage.getItem('hm.theme');
+    if(t==='dark'||t==='light') state.theme=t;
+    else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) state.theme='dark';
+  }catch(e){}
+
+  function filtered(){
+    var q = state.q.trim().toLowerCase();
+    return PLACES.filter(function(p){
+      if(state.zone!=='all' && zoneOf(p)!==state.zone) return false;
+      if(state.type==='4' && !(p.stars!=null && p.stars>=4)) return false;
+      if(state.type==='3' && !(p.stars!=null && p.stars>=3)) return false;
+      if(state.type==='num' && !hasBac(p)) return false;
+      if(state.type==='vid' && !p.unknown) return false;
+      if(q){
+        var hay = [p.name,p.menu,p.region,p.addr,p.note,p.hangover,p.mapName].filter(Boolean).join(' ').toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------- header stats ---------- */
+  function renderStats(){
+    var pinned = PLACES.filter(function(p){ return p.lat!=null; }).length;
+    var located = PLACES.filter(function(p){ return p.lat!=null || p.area; }).length;
+    var nums = PLACES.filter(hasBac).length;
+    var rated = PLACES.filter(hasStars).length;
+    document.getElementById('stats').innerHTML =
+      '<span class="stat"><b>'+PLACES.length+'</b>곳 기록</span>'+
+      '<span class="stat hot"><b>'+located+'</b>곳 위치</span>'+
+      '<span class="stat pinonly"><b>'+pinned+'</b>곳 핀</span>'+
+      '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
+      '<span class="stat"><b>'+rated+'</b>곳 별점</span>';
+    document.getElementById('subline').textContent = '@hangover_lab · 해장 맛집 ' + PLACES.length + '곳';
+  }
+
+  /* ---------- chips ---------- */
+  function renderChips(){
+    var zc = {}, c4=0,c3=0,cn=0,cv=0;
+    PLACES.forEach(function(p){
+      var z = zoneOf(p); zc[z]=(zc[z]||0)+1;
+      if(p.stars!=null && p.stars>=4) c4++;
+      if(p.stars!=null && p.stars>=3) c3++;
+      if(hasBac(p)) cn++;
+      if(p.unknown) cv++;
+    });
+    var cnt = {all:PLACES.length,'4':c4,'3':c3,num:cn,vid:cv};
+    document.getElementById('zones').innerHTML = ZONES.map(function(z){
+      var n = z.id==='all'?PLACES.length:(zc[z.id]||0);
+      return '<button class="chip zone" type="button" data-zone="'+z.id+'" aria-pressed="'+(state.zone===z.id)+'">'+z.label+'<span class="n">'+n+'</span></button>';
+    }).join('');
+    document.getElementById('types').innerHTML = TYPES.map(function(t){
+      return '<button class="chip type" type="button" data-type="'+t.id+'" aria-pressed="'+(state.type===t.id)+'">'+t.label+'<span class="n">'+cnt[t.id]+'</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#zones button'), function(b){
+      b.addEventListener('click', function(){ setZone(b.getAttribute('data-zone')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#types button'), function(b){
+      b.addEventListener('click', function(){ state.type = b.getAttribute('data-type'); syncChips(); apply(false); });
+    });
+  }
+  function syncChips(){
+    Array.prototype.forEach.call(document.querySelectorAll('#zones button'), function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-zone')===state.zone));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#types button'), function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-type')===state.type));
+    });
+  }
+  function setZone(z){
+    if(state.zone===z) return;
+    state.zone = z; syncChips(); apply(true);
+  }
+
+  /* ---------- list ---------- */
+  function sorted(list){
+    return list.slice().sort(function(a,b){
+      var sa = a.stars==null?-1:a.stars, sb = b.stars==null?-1:b.stars;
+      if(sb!==sa) return sb-sa;
+      var va = a.yt&&a.yt[0]?viewsNum(a.yt[0].views):0;
+      var vb = b.yt&&b.yt[0]?viewsNum(b.yt[0].views):0;
+      if(vb!==va) return vb-va;
+      return a.name.localeCompare(b.name,'ko');
+    });
+  }
+  function rowHtml(p){
+    var cls = clsOf(p);
+    var stampVal = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'—');
+    var stampSub = p.stars!=null ? '해장력' : (hasBac(p)?'수치':'미확인');
+    var tags = '';
+    if(p.unknown) tags += '<i class="tag vid">영상만</i>';
+    else if(p.lat!=null) tags += '<i class="tag geo">지도</i>';
+    else if(p.area) tags += '<i class="tag area">권역</i>';
+    if(p.sponsor) tags += '<i class="tag">협찬</i>';
+    else if(p.franchise) tags += '<i class="tag">프랜차이즈</i>';
+    var meta = [p.region||'지역 미확인', p.menu].filter(Boolean).join(' · ');
+    var micros = '';
+    if(hasBac(p) && p.bac.before && p.bac.hour){
+      micros += '<em class="drop">'+esc(p.bac.before)+' → '+esc(p.bac.hour)+'</em>';
+    }
+    if(p.yt && p.yt[0] && p.yt[0].views) micros += '<em class="yt">▶ '+esc(p.yt[0].views)+'</em>';
+    else if(p.yt && p.yt[0]) micros += '<em class="yt">▶ 쇼츠</em>';
+    else if(p.ig && p.ig[0]) micros += '<em class="yt">릴스</em>';
+    return '<button class="row'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+p.id+'">'+
+      '<span class="stamp '+cls+'"><b>'+esc(stampVal)+'</b><small>'+stampSub+'</small></span>'+
+      '<span class="rb">'+
+        '<span class="rname">'+esc(p.name)+tags+'</span>'+
+        '<span class="rmeta">'+esc(meta)+'</span>'+
+        (micros?'<span class="rmicro">'+micros+'</span>':'')+
+      '</span>'+
+    '</button>';
+  }
+  function renderList(list){
+    var s = sorted(list);
+    var html = s.map(rowHtml).join('');
+    var foot = '<div class="listfoot">음주측정 수치는 숙취남 영상 엔딩 카드에 남은 값 그대로입니다. 별점은 숙취남 본인 기준(5점 만점)이고, ‘권역’은 영상 속 지역까지 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
+    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>🍲</b>조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.</div>';
+    ['sideList','mobileList'].forEach(function(id){
+      var el = document.getElementById(id);
+      el.innerHTML = empty + html + (s.length?foot:'');
+      Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
+        b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
+      });
+    });
+  }
+
+  /* ---------- Leaflet ---------- */
+  var map=null, cluster=null, areaLayer=null, tileLayer=null, fallbackUsed=false, tileErrors=0;
+  var markers={}, areaMarkers={};
+  var isWide = function(){ return window.innerWidth>=960; };
+
+  var TILE_PRIMARY = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var TILE_FALLBACK = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
+  var ATTRIB = '지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자';
+
+  function tileLayerFor(){
+    return L.tileLayer(fallbackUsed?TILE_FALLBACK:TILE_PRIMARY, {
+      maxZoom:19, minZoom:4, attribution:ATTRIB, crossOrigin:true, detectRetina:false
+    });
+  }
+  function initMap(){
+    if(map) return;
+    map = L.map('map', {
+      zoomControl:false, attributionControl:true, worldCopyJump:true,
+      minZoom:5, maxZoom:18, zoomSnap:0.5, wheelPxPerZoomLevel:120,
+      preferCanvas:false
+    });
+    map.attributionControl.setPrefix(false);
+    L.control.zoom({position:'bottomright'}).addTo(map);
+    tileLayer = tileLayerFor().addTo(map);
+    tileLayer.on('tileerror', function(){
+      tileErrors++;
+      if(tileErrors>=4 && !fallbackUsed){
+        fallbackUsed = true;
+        map.removeLayer(tileLayer);
+        tileLayer = tileLayerFor().addTo(map);
+        tileErrors = 0;
+        toast('지도 타일을 대체 서버에서 불러왔어요');
+      }
+    });
+
+    cluster = L.markerClusterGroup({
+      showCoverageOnHover:false, maxClusterRadius:48, spiderfyOnMaxZoom:true,
+      disableClusteringAtZoom:17, chunkedLoading:false, animate:true,
+      iconCreateFunction: clusterIcon
+    });
+    areaLayer = L.layerGroup();
+    map.addLayer(cluster); map.addLayer(areaLayer);
+
+    PLACES.forEach(function(p){
+      if(p.lat!=null && p.lng!=null){
+        var m = L.marker([p.lat,p.lng], {
+          icon: pinIcon(p), title: p.name, riseOnHover:true, keyboard:true, pdata:p
+        });
+        m.bindTooltip(tooltipHtml(p), {direction:'top', offset:[0,-42], className:'ptip', opacity:1});
+        m.on('click', function(){ openDetail(p.id, false); });
+        m.on('keypress', function(e){ if(e.originalEvent.key==='Enter') openDetail(p.id,false); });
+        markers[p.id]=m;
+        cluster.addLayer(m);
+      } else if(p.area && p.area.lat!=null){
+        var a = L.marker([p.area.lat, p.area.lng], { icon: areaIcon(), title: p.name, pdata:p });
+        a.bindTooltip('<b>'+esc(p.name)+'</b><small>'+esc(p.area.label||'권역')+'</small>', {direction:'top', offset:[0,-14], className:'ptip', opacity:1});
+        a.on('click', function(){ openDetail(p.id,false); });
+        areaMarkers[p.id]=a;
+        areaLayer.addLayer(a);
+      }
+    });
+
+    map.on('click', function(){ if(state.sel) closeDetail(); });
+
+    apply(true, true);
+  }
+
+  function tooltipHtml(p){
+    var sub = p.stars!=null ? starText(p.stars)+' 해장력' : (hasBac(p)?'수치만':'별점 미표시');
+    return '<b>'+esc(p.name)+'</b><small>'+esc(sub)+'</small>';
+  }
+  function pinIcon(p){
+    var cls = clsOf(p);
+    var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'·');
+    var fs = String(label).length>1 ? 9 : 11;
+    return L.divIcon({
+      className:'pinwrap',
+      html:'<div class="pin '+cls+'"><i class="b"><b style="font-size:'+fs+'px">'+esc(label)+'</b></i></div>',
+      iconSize:[30,40], iconAnchor:[15,38], tooltipAnchor:[0,-42]
+    });
+  }
+  function areaIcon(){
+    return L.divIcon({className:'areawrap', html:'<div class="apin"><b>?</b></div>', iconSize:[22,22], iconAnchor:[11,11]});
+  }
+  function clusterIcon(c){
+    var kids = c.getAllChildMarkers();
+    var rated = kids.filter(function(m){ return m.options.pdata && m.options.pdata.stars!=null; });
+    var top = rated.length ? Math.max.apply(null, rated.map(function(m){ return m.options.pdata.stars; })) : null;
+    var anyNum = kids.some(function(m){ return m.options.pdata && hasBac(m.options.pdata); });
+    var cls = top==null ? (anyNum?'numb':'none') : (top>=4?'s4':top>=3?'s3':top>=2?'s2':'s1');
+    var n = c.getChildCount();
+    var size = n<10?36:(n<25?44:52);
+    return L.divIcon({
+      className:'clusterwrap',
+      html:'<div class="cluster '+cls+'" style="width:'+size+'px;height:'+size+'px"><b>'+n+'</b></div>',
+      iconSize:[size,size]
+    });
+  }
+
+  function pointsOf(list){
+    var pts = [];
+    list.forEach(function(p){
+      if(p.lat!=null && p.lng!=null) pts.push([p.lat,p.lng]);
+      else if(p.area && p.area.lat!=null) pts.push([p.area.lat,p.area.lng]);
+    });
+    return pts;
+  }
+  function inKorea(ll){ return ll[0]>32.5 && ll[0]<39.5 && ll[1]>124 && ll[1]<132.5; }
+  function fitTo(list, animate, coordsOnly){
+    if(!map) return;
+    var pts = pointsOf(coordsOnly===true ? list.filter(function(p){ return p.lat!=null; }) : list);
+    if(state.zone==='all'){
+      var kp = pts.filter(inKorea);
+      if(kp.length) pts = kp;
+    }
+    if(!pts.length){ showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.'); return; }
+    hideMapNote();
+    if(pts.length===1){
+      map.flyTo(pts[0], 14, {duration: animate?0.9:0});
+      return;
+    }
+    var b = L.latLngBounds(pts);
+    if(animate) map.flyToBounds(b, {padding:[44,44], maxZoom:14, duration:0.9});
+    else map.fitBounds(b, {padding:[44,44], maxZoom:14, animate:false});
+  }
+  function showMapNote(html){ var el=document.getElementById('mapNote'); el.innerHTML=html; el.classList.add('on'); }
+  function hideMapNote(){ document.getElementById('mapNote').classList.remove('on'); }
+
+  /* ---------- apply filters ---------- */
+  function apply(animateFit, initial){
+    var list = filtered();
+    if(map && cluster){
+      cluster.clearLayers(); areaLayer.clearLayers();
+      list.forEach(function(p){
+        if(markers[p.id]) cluster.addLayer(markers[p.id]);
+        else if(areaMarkers[p.id]) areaLayer.addLayer(areaMarkers[p.id]);
+      });
+      if(initial || animateFit) fitTo(list, !initial, state.zone==='all' && state.type==='all' && !state.q);
+      var hasPins = pointsOf(list).length>0;
+      if(!initial && !animateFit && hasPins){
+        var ptsNow = pointsOf(list);
+        var seen = ptsNow.filter(function(ll){ return map.getBounds().contains(ll); });
+        if(!seen.length){
+          var pb = L.latLngBounds(ptsNow);
+          var spanLat = pb.getNorth()-pb.getSouth(), spanLng = pb.getEast()-pb.getWest();
+          if(spanLat<8 && spanLng<8) fitTo(list, true, false);
+          else showMapNote('핀 <b>'+ptsNow.length+'곳</b>이 화면 밖에 흩어져 있어요. <b>전체 보기</b>나 권역을 골라 보세요.');
+        }
+      }
+      if(!hasPins && !initial){
+        showMapNote(state.type==='vid'
+          ? '<b>영상만 '+list.length+'곳</b> — 상호·위치가 영상 안에만 있어 지도에 찍지 못했어요. 목록에서 메뉴와 영상으로 확인하세요.'
+          : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.');
+      }
+    }
+    renderList(list);
+    document.getElementById('sideCount').textContent = list.length;
+    document.getElementById('sideLabel').textContent = zoneLabel(state.zone) + (state.type!=='all'?' · '+typeLabel(state.type):'') + (state.q?' · “'+state.q+'”':'');
+    document.getElementById('sheetCount').textContent = list.length;
+    document.getElementById('sheetLabel').textContent = zoneLabel(state.zone) + (state.type!=='all'?' · '+typeLabel(state.type):'') + (state.q?' · “'+state.q+'”':'');
+  }
+
+  /* ---------- detail ---------- */
+  function bacBlock(p){
+    if(!hasBac(p)) {
+      var why = p.ratingStatus==='not_checked' ? '이 편은 술 먹방 포맷이라 해장 측정·별점 카드가 없어요.'
+              : (p.ratingStatus==='no_rating'||p.ratingStatus==='no_rating_instagram' ? '이 편은 엔딩 카드에 별점·측정 수치가 없어요.' : '영상에 음주측정 수치가 남아 있지 않아요.');
+      return '<div class="nonum">'+esc(why)+'</div>';
+    }
+    var rows = [['해장 전',p.bac.before,'a0'],['직후',p.bac.after,'a1'],['1시간 뒤',p.bac.hour,'a2']];
+    var vals = [num(p.bac.before),num(p.bac.after),num(p.bac.hour)].filter(function(v){ return v!=null; });
+    var maxRef = Math.max(0.12, Math.max.apply(null, vals.concat([0])));
+    var html = '<div class="bac">';
+    rows.forEach(function(r){
+      var v = num(r[1]);
+      var w = v==null?0:Math.max(2,Math.min(100,(v/maxRef)*100));
+      html += '<div class="bacrow '+r[2]+'"><span class="lab">'+r[0]+'</span>'+
+              '<span class="track"><span class="fill" style="width:'+w.toFixed(1)+'%"></span></span>'+
+              '<span class="val">'+(r[1]==null?'—':esc(r[1]))+'</span></div>';
+    });
+    html += '</div>';
+    var a=num(p.bac.before), h=num(p.bac.hour);
+    if(a!=null && h!=null){
+      var d = (a-h);
+      html += '<div class="bacdelta">해장 전 대비 1시간 뒤 <b>'+(d>=0?'−':'+')+Math.abs(d).toFixed(3)+'%p</b>'+(d>0?' 내려감':'')+'</div>';
+    }
+    if(p.bac.note) html += '<div class="bacdelta">'+esc(p.bac.note)+'</div>';
+    return html;
+  }
+  function confBadge(p){
+    if(p.conf==='high') return '<span class="conf">위치 확인</span>';
+    if(p.conf==='medium') return '<span class="conf medium">위치 추정</span>';
+    if(p.conf==='low') return '<span class="conf low">위치 불확실</span>';
+    return '';
+  }
+  function detailHtml(p){
+    var cls = clsOf(p);
+    var tags = '';
+    if(p.unknown) tags += '<i class="tag vid">영상만</i>';
+    if(p.sponsor) tags += '<i class="tag">협찬</i>';
+    else if(p.franchise) tags += '<i class="tag">프랜차이즈</i>';
+    if(p.lat!=null) tags += '<i class="tag geo">지도 핀</i>';
+    else if(p.area) tags += '<i class="tag area">권역</i>';
+
+    var starHtml = p.stars!=null
+      ? '<span class="starline '+cls+'">'+starText(p.stars)+'</span><span class="dscore">'+p.stars+' / 5</span><span class="dhang">해장력</span>'
+      : '<span class="starline none">'+(hasBac(p)?'별점 없음 · 수치만':'별점·수치 없음')+'</span>';
+
+    var yt = (p.yt||[]).map(function(y){
+      return '<a class="vrow" href="'+esc(y.url)+'" target="_blank" rel="noopener"><span class="ico">▶</span><span>유튜브 쇼츠</span><span class="vv">'+esc(y.views||'보기')+'</span></a>';
+    }).join('');
+    var ig = (p.ig||[]).map(function(u){
+      return '<a class="vrow" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ico ig">IG</span><span>인스타 릴스</span><span class="vv">보기</span></a>';
+    }).join('');
+
+    var where;
+    if(p.lat!=null){
+      var kakao = 'https://map.kakao.com/link/to/'+encodeURIComponent(p.mapName||p.name)+','+p.lat+','+p.lng;
+      var gdir = 'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
+      where =
+        '<div class="addr"><span>'+esc(p.addr||p.region||'주소 미확인')+'</span>'+confBadge(p)+'</div>'+
+        (p.coordNote?'<div class="dnote">'+esc(p.coordNote)+'</div>':'')+
+        '<div class="btns">'+
+          '<a class="btn kakao" href="'+kakao+'" target="_blank" rel="noopener">🟡 카카오맵 길찾기</a>'+
+          '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">구글맵 길찾기</a>'+
+          '<button class="btn ghost" type="button" data-act="show">지도에서 보기</button>'+
+          (p.mapsUrl?'<a class="btn ghost" href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">가게 정보 원본</a>':'')+
+        '</div>';
+    } else if(p.area){
+      var kq = 'https://map.kakao.com/?q='+encodeURIComponent(p.name+' '+(p.area.label||''));
+      var gq = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.area.label||''));
+      where =
+        '<div class="warnbox"><span>📍</span><span><b>권역만 확인된 곳</b> — 영상 속 위치는 '+esc(p.area.label||p.region||'')+'까지예요. 상호·정확한 지점은 아직 확인되지 않았어요.</span></div>'+
+        '<div class="btns">'+
+          '<button class="btn ghost" type="button" data-act="show">권역 지도로 보기</button>'+
+          '<a class="btn gmap" href="'+kq+'" target="_blank" rel="noopener">카카오맵에서 검색</a>'+
+          '<a class="btn gmap" href="'+gq+'" target="_blank" rel="noopener">구글맵에서 검색</a>'+
+        '</div>';
+    } else {
+      where =
+        '<div class="warnbox"><span>🔎</span><span><b>위치 미확인</b> — 상호와 장소가 영상 화면에만 있어 지도에 찍지 못했어요. 영상에서 확인해 주세요.</span></div>'+
+        '<div class="btns">'+
+          '<a class="btn ghost" href="'+('https://map.kakao.com/?q='+encodeURIComponent(p.name)) +'" target="_blank" rel="noopener">카카오맵에서 상호 검색</a>'+
+        '</div>';
+    }
+
+    return ''+
+      '<div class="dh"><div>'+
+        '<h2 class="dname">'+esc(p.name)+'</h2>'+
+        '<div class="dmeta">'+esc([p.region||'지역 미확인', p.mapName&&p.mapName!==p.name?'지도 상호 '+p.mapName:''].filter(Boolean).join(' · '))+' '+tags+'</div>'+
+      '</div><button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div>'+
+      '<div class="dstars">'+starHtml+'</div>'+
+      (p.hangover?'<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.hangover)+'</div></div>':'')+
+      '<div class="sect"><h4>혈중알코올 (숙취남 측정)</h4>'+bacBlock(p)+'</div>'+
+      '<div class="sect"><h4>대표 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
+      (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
+      '<div class="sect"><h4>위치</h4>'+where+'</div>'+
+      '<div class="sect"><h4>영상에서 보기</h4><div class="videolist">'+(yt+ig || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div></div>'+
+      '<div class="dfoot">수치는 숙취남 영상 엔딩 카드에 표시된 값 그대로입니다. 별점은 숙취남 본인 기준. 위치·주소는 카카오·구글 지도에서 확인한 값이며, 지도 핀이 정확한 출입구와 다를 수 있습니다.</div>';
+  }
+
+  function openDetail(id, fromList){
+    var p = null;
+    for(var i=0;i<PLACES.length;i++) if(PLACES[i].id===id) p = PLACES[i];
+    if(!p) return;
+    state.sel = id;
+    var body = document.getElementById('detailBody');
+    body.innerHTML = detailHtml(p);
+    document.getElementById('detail').classList.add('on');
+    document.getElementById('scrim').classList.add('on');
+    var closeBtn = document.getElementById('detailClose');
+    if(closeBtn) closeBtn.addEventListener('click', closeDetail);
+    var showBtn = body.querySelector('[data-act="show"]');
+    if(showBtn) showBtn.addEventListener('click', function(){
+      closeDetail();
+      focusPlace(p);
+    });
+    document.getElementById('detail').scrollTop = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.row'), function(r){
+      r.classList.toggle('sel', r.getAttribute('data-id')===id);
+    });
+    try{ history.replaceState(null,'','#'+id); }catch(e){}
+    if(fromList && !isWide()) setSheet('collapsed');
+    highlight(id);
+    if(p.lat!=null || (p.area&&p.area.lat!=null)) panTo(p);
+  }
+  function closeDetail(){
+    state.sel = null;
+    document.getElementById('detail').classList.remove('on');
+    document.getElementById('scrim').classList.remove('on');
+    Array.prototype.forEach.call(document.querySelectorAll('.row.sel'), function(r){ r.classList.remove('sel'); });
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    highlight(null);
+  }
+  function highlight(id){
+    Object.keys(markers).forEach(function(k){
+      var el = markers[k].getElement();
+      if(el) el.classList.toggle('sel', k===id);
+    });
+  }
+  function panTo(p){
+    if(!map) return;
+    var ll = p.lat!=null ? [p.lat,p.lng] : [p.area.lat,p.area.lng];
+    var zoom = p.lat!=null ? Math.max(map.getZoom(),15) : Math.max(map.getZoom(),12);
+    map.flyTo(ll, zoom, {duration:0.75});
+    setTimeout(function(){
+      var bottom = isWide()?70:Math.min(window.innerHeight*0.5, 420);
+      if(map) map.panInside(ll, {paddingTopLeft:[60,70], paddingBottomRight:[60,bottom], animate:true});
+    }, 780);
+  }
+  function focusPlace(p){
+    if(!map) return;
+    var ll = p.lat!=null?[p.lat,p.lng]:(p.area?[p.area.lat,p.area.lng]:null);
+    if(!ll) return;
+    map.flyTo(ll, p.lat!=null?16:13, {duration:0.9});
+  }
+
+  /* ---------- mobile list sheet ---------- */
+  var sheetEl = document.getElementById('listSheet');
+  var sheetPos = 'collapsed';
+  function setSheet(pos){
+    sheetPos = pos;
+    sheetEl.classList.remove('collapsed','half','full');
+    sheetEl.classList.add(pos);
+    var btn = document.getElementById('sheetToggle');
+    btn.textContent = pos==='full' ? '접기' : (pos==='half' ? '펼치기' : '목록');
+    sheetEl.style.transform = '';
+  }
+  (function(){
+    var grab = document.getElementById('listGrab');
+    var startY=0, base=0, dragging=false, moved=false;
+    function curTranslate(){
+      try{
+        var m = new DOMMatrixReadOnly(getComputedStyle(sheetEl).transform);
+        return m.m42 || 0;
+      }catch(err){
+        return 0;
+      }
+    }
+    grab.addEventListener('pointerdown', function(e){
+      dragging = true; moved = false; startY = e.clientY; base = curTranslate();
+      sheetEl.classList.add('dragging'); grab.setPointerCapture(e.pointerId);
+    });
+    grab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      var dy = e.clientY - startY;
+      if(Math.abs(dy)>6) moved = true;
+      var h = sheetEl.getBoundingClientRect().height;
+      var y = Math.max(0, Math.min(h-64, base + dy));
+      sheetEl.style.transform = 'translateY('+y+'px)';
+    });
+    grab.addEventListener('pointerup', function(e){
+      if(!dragging) return;
+      dragging = false; sheetEl.classList.remove('dragging');
+      var h = sheetEl.getBoundingClientRect().height;
+      var y = curTranslate();
+      var targets = {collapsed:h-88, half:h*0.5, full:h*0.09};
+      var best='collapsed', bd=1e9;
+      Object.keys(targets).forEach(function(k){
+        var d = Math.abs(targets[k]-y);
+        if(d<bd){ bd=d; best=k; }
+      });
+      setSheet(best);
+    });
+    grab.addEventListener('click', function(){
+      if(moved) return;
+      if(sheetPos==='collapsed') setSheet('half');
+      else if(sheetPos==='half') setSheet('full');
+      else setSheet('collapsed');
+    });
+    document.getElementById('sheetToggle').addEventListener('click', function(){
+      setSheet(sheetPos==='full'?'collapsed':(sheetPos==='collapsed'?'half':'full'));
+    });
+  })();
+
+  /* ---------- detail drag to close (mobile) ---------- */
+  (function(){
+    var grab = document.getElementById('detailGrab');
+    var startY=0, dy=0, dragging=false;
+    grab.addEventListener('pointerdown', function(e){
+      dragging=true; startY=e.clientY; dy=0; grab.setPointerCapture(e.pointerId);
+      document.getElementById('detail').style.transition='none';
+    });
+    grab.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      dy = Math.max(0, e.clientY-startY);
+      document.getElementById('detail').style.transform='translateY('+dy+'px)';
+    });
+    grab.addEventListener('pointerup', function(){
+      if(!dragging) return;
+      dragging=false;
+      document.getElementById('detail').style.transition='';
+      document.getElementById('detail').style.transform='';
+      if(dy>80) closeDetail();
+    });
+  })();
+
+  /* ---------- theme ---------- */
+  function applyTheme(){
+    document.documentElement.setAttribute('data-theme', state.theme);
+    var dark = state.theme==='dark';
+    document.getElementById('themeBtn').textContent = dark?'☀':'☾';
+    document.getElementById('mapWrap').classList.toggle('dark', dark);
+    try{ localStorage.setItem('hm.theme', state.theme); }catch(e){}
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer=null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+  }
+
+  /* ---------- wiring ---------- */
+  var qEl = document.getElementById('q');
+  var qTimer=null;
+  qEl.addEventListener('input', function(){
+    document.getElementById('searchWrap').classList.toggle('has', !!qEl.value);
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ state.q = qEl.value; apply(false); }, 130);
+  });
+  qEl.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      state.q = qEl.value; apply(false);
+      var list = filtered();
+      var hit = list.filter(function(p){ return p.lat!=null||p.area; })[0];
+      if(hit){ openDetail(hit.id,false); }
+      else if(list[0]) openDetail(list[0].id,false);
+      qEl.blur();
+    }
+  });
+  document.getElementById('clr').addEventListener('click', function(){
+    qEl.value=''; state.q=''; document.getElementById('searchWrap').classList.remove('has'); apply(false); qEl.focus();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){ fitTo(filtered(), true, state.zone==='all'); });
+  document.getElementById('findBtn').addEventListener('click', function(){
+    if(!map) return;
+    if(!navigator.geolocation){ toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
+    toast('현재 위치를 찾는 중…');
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var ll = [pos.coords.latitude, pos.coords.longitude];
+      map.flyTo(ll, 14, {duration:0.9});
+      L.circleMarker(ll, {radius:8, color:'#0f6b5b', weight:3, fillColor:'#3ec9ab', fillOpacity:.9}).addTo(map)
+        .bindTooltip('내 위치', {permanent:false, direction:'top', className:'ptip'}).openTooltip();
+      toast('지도에서 14줌으로 이동했어요');
+    }, function(){ toast('위치 권한이 꺼져 있어요'); }, {timeout:8000, maximumAge:60000});
+  });
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    state.theme = state.theme==='dark'?'light':'dark'; applyTheme();
+  });
+  document.getElementById('scrim').addEventListener('click', closeDetail);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
+  window.addEventListener('resize', function(){
+    if(map) setTimeout(function(){ map.invalidateSize(); }, 120);
+    var wide = isWide();
+    if(wide && sheetPos!=='collapsed'){ /* desktop hides sheet */ }
+  });
+
+  /* ---------- start ---------- */
+  renderStats();
+  renderChips();
+  applyTheme();
+
+  window.__mapUnavailable = function(){
+    showMapNote('지도 라이브러리를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
+  };
+
+  window.__initMapApp = function(){
+    try{
+      initMap();
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return cluster;}, areaLayer:function(){return areaLayer;}, apply:apply, openDetail:openDetail, setZone:setZone};
+      if(location.hash){
+        var id = location.hash.slice(1);
+        if(/^p\d+$/.test(id)) setTimeout(function(){ openDetail(id,false); }, 400);
+      }
+    }catch(err){
+      console.error(err);
+      showMapNote('지도를 불러오지 못했어요. 목록은 정상적으로 사용할 수 있어요.');
+      apply(false, true);
+    }
+  };
+
+  // render the list immediately, then the map once Leaflet arrives
+  apply(false, true);
+  if(window.L && window.L.markerClusterGroup) window.__initMapApp();
+})();
+</script>
+<script>
+(function(){
+  // Load Leaflet + markercluster with a CDN fallback, then boot the map.
+  var CHAIN = [
+    ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'],
+    ['https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js']
+  ];
+  function boot(){
+    if(window.L && window.L.markerClusterGroup && window.__initMapApp) window.__initMapApp();
+    else if(window.__mapUnavailable) window.__mapUnavailable();
+  }
+  function load(i){
+    if(i>=CHAIN.length){ boot(); return; }
+    var s=document.createElement('script');
+    s.src=CHAIN[i][0]; s.async=false;
+    s.onload=function(){ load(i+1); };
+    s.onerror=function(){
+      var f=document.createElement('script');
+      f.src=CHAIN[i][1]; f.async=false;
+      f.onload=function(){ load(i+1); };
+      f.onerror=function(){ load(i+1); };
+      document.head.appendChild(f);
+    };
+    document.head.appendChild(s);
+  }
+  if(window.L && window.L.markerClusterGroup){ boot(); }
+  else { load(0); }
+})();
+</script>
+</body>
+</html>
