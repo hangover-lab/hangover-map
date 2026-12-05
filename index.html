@@ -1003,7 +1003,7 @@
     if(!hasBac(p)) {
       var why = p.ratingStatus==='not_checked' ? '이 편은 술 먹방 포맷이라 해장 측정·별점 카드가 없어요.'
               : (p.ratingStatus==='no_rating'||p.ratingStatus==='no_rating_instagram' ? '해장 편이지만 엔딩 카드에 별점·측정 수치가 없어요.' : '영상에 음주측정 수치가 남아 있지 않아요.');
-      if(p.kindNote) why = p.kindNote + ' · ' + why;
+      if(p.kindNote) why = p.kindNote;
       return '<div class="nonum">🔥 '+esc(why)+'</div>';
     }
     var rows = [['해장 전',p.bac.before,'a0'],['직후',p.bac.after,'a1'],['1시간 뒤',p.bac.hour,'a2']];
@@ -1093,7 +1093,7 @@
       '</div><button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div>'+
       '<div class="dstars">'+starHtml+'</div>'+
       (p.hangover?'<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.hangover)+'</div></div>':'')+
-      '<div class="sect"><h4>'+(drink?'🍺 한잔 맛집 소개':'혈중알코올 (숙취남 측정)')+'</h4>'+bacBlock(p)+'</div>'+
+      '<div class="sect"><h4>'+(drink?'🍺 한잔 맛집 소개':(hasBac(p)?'혈중알코올 (숙취남 측정)':'해장 측정·별점'))+'</h4>'+bacBlock(p)+'</div>'+
       '<div class="sect"><h4>대표 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
       '<div class="sect"><h4>위치</h4>'+where+'</div>'+
