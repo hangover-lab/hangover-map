@@ -662,7 +662,7 @@
       b.addEventListener('click', function(){ setZone(b.getAttribute('data-zone')); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('#types button'), function(b){
-      b.addEventListener('click', function(){ state.type = b.getAttribute('data-type'); syncChips(); apply(false); });
+      b.addEventListener('click', function(){ state.type = b.getAttribute('data-type'); syncChips(); apply(true); });
     });
   }
   function syncChips(){
@@ -840,7 +840,8 @@
   function inKorea(ll){ return ll[0]>32.5 && ll[0]<39.5 && ll[1]>124 && ll[1]<132.5; }
   function fitTo(list, animate, coordsOnly){
     if(!map) return;
-    var pts = pointsOf(coordsOnly===true ? list.filter(function(p){ return p.lat!=null; }) : list);
+    var coordPts = pointsOf(list.filter(function(p){ return p.lat!=null; }));
+    var pts = coordPts.length ? coordPts : pointsOf(list);
     if(state.zone==='all'){
       var kp = pts.filter(inKorea);
       if(kp.length) pts = kp;
