@@ -218,6 +218,16 @@
   .legend i.sq{width:9px; height:9px; border-radius:3px; background:var(--beer); color:#fff; font-size:7px;
                line-height:9px; text-align:center; margin-right:4px}
   .legend i.rd{width:9px; height:9px; background:var(--gochu)}
+  .legend i.lgpin{
+    display:inline-flex; align-items:center; justify-content:center; gap:1px;
+    width:auto; min-width:0; height:15px; padding:0 5px; border-radius:7.5px; margin-right:5px;
+    background:var(--pc,var(--pin-4)); color:#fff; font-size:8.5px; font-weight:800; line-height:1;
+    letter-spacing:-.2px; vertical-align:middle; border:1px solid rgba(0,0,0,.06); white-space:nowrap;
+  }
+  .legend i.lgpin .fl{font-size:8.5px; line-height:1}
+  .legend i.lgpin.s4{--pc:var(--pin-4)} .legend i.lgpin.s3{--pc:var(--pin-3)}
+  .legend i.lgpin.s2{--pc:var(--pin-2)} .legend i.lgpin.s1{--pc:var(--pin-1)}
+  .legend i.lgpin.numb{--pc:var(--pin-num)} .legend i.lgpin.beer{--pc:var(--beer); border-radius:4px; padding:0 4px}
   .legend .lg-sep{display:inline-block; width:1px; height:11px; background:var(--line); margin:0 1px}
   .legend .lg-title{font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
   .legend[hidden]{display:none}
@@ -243,6 +253,23 @@
   .pin i.b b{transform:rotate(45deg); color:#fff; font-size:11px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.2px}
   .pin.s4{--pc:var(--pin-4)} .pin.s3{--pc:var(--pin-3)} .pin.s2{--pc:var(--pin-2)}
   .pin.s1{--pc:var(--pin-1)} .pin.numb{--pc:var(--pin-num)} .pin.none{--pc:var(--pin-none)}
+  /* 해장집 핀: 물방울 배지 안에 불꽃 + 해장력 숫자 (아이콘 옆 숫자) */
+  .pin.hp{
+    position:absolute; left:50%; bottom:0; width:max-content; height:36px; transform:translateX(-50%);
+  }
+  .pin.hp i.b{
+    position:relative; left:auto; top:auto; width:auto; min-width:30px; height:30px; padding:0 7px 1px;
+    border-radius:15px; transform:none; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .pin.hp i.b b{
+    transform:none; display:inline-flex; align-items:center; gap:2px; white-space:nowrap; letter-spacing:-.2px;
+  }
+  .pin.hp .fl{font-size:11px; line-height:1; filter:drop-shadow(0 1px 0 rgba(0,0,0,.22))}
+  .pin.hp::after{
+    content:''; position:absolute; left:50%; bottom:3px; width:11px; height:11px; z-index:-1;
+    transform:translateX(-50%) rotate(45deg); background:var(--pc,#888);
+    border-right:2.5px solid #fff; border-bottom:2.5px solid #fff; border-radius:0 0 3px 0;
+  }
   .pin.drink{width:30px; height:30px}
   .pin.drink i.b{
     left:2px; top:2px; width:26px; height:26px; border-radius:9px; transform:none;
@@ -255,8 +282,9 @@
   }
   .pin.s4 i.b,.pin.s3 i.b,.pin.s4 i.b b,.pin.s3 i.b b{text-shadow:0 1px 1px rgba(0,0,0,.18)}
   .pinwrap.sel .pin{transform:scale(1.22) translateY(-2px); z-index:999}
+  .pinwrap.sel .pin.hp{transform:translateX(-50%) scale(1.22) translateY(-2px)}
   .pinwrap.sel .pin i.b{box-shadow:0 0 0 4px color-mix(in srgb, var(--pc, #888) 28%, transparent), inset 0 0 0 1px rgba(0,0,0,.06)}
-  .pin.pulse::after{
+  .pin.pulse::before{
     content:''; position:absolute; left:50%; bottom:2px; width:26px; height:10px; border-radius:50%;
     transform:translateX(-50%); background:radial-gradient(ellipse at center, rgba(0,0,0,.22), transparent 70%);
   }
@@ -282,6 +310,12 @@
   .apin.drink{border-radius:7px; border-style:dashed; border-color:var(--beer); background:var(--beer-soft); color:var(--beer);
               width:24px; height:24px; font-size:12px}
   .apin.drink b{transform:none}
+  .apin.hp{
+    width:auto; min-width:32px; height:21px; padding:0 5px; border-radius:11px; font-size:10px;
+    display:inline-flex; align-items:center; justify-content:center; gap:1px; line-height:1;
+  }
+  .apin.hp b{transform:none; display:inline-flex; align-items:center; gap:1px; white-space:nowrap}
+  .apin.hp .fl{font-size:9px; line-height:1; filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
   .leaflet-tooltip.ptip{
     background:var(--card); background:color-mix(in srgb, var(--card) 96%, transparent); border:1px solid var(--line); color:var(--ink);
     font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:8px; box-shadow:var(--shadow);
@@ -547,14 +581,13 @@
       <div class="mapbottom">
         <div class="legend" id="legend">
           <span class="lg-title">범례</span>
-          <span><i class="rd"></i>해장집</span>
-          <span><i style="background:var(--pin-4)"></i>★★★★</span>
-          <span><i style="background:var(--pin-3)"></i>★★★</span>
-          <span><i style="background:var(--pin-2)"></i>★★</span>
-          <span><i style="background:var(--pin-1)"></i>★</span>
-          <span><i style="background:var(--pin-num)"></i>수치만</span>
+          <span><i class="lgpin s4"><span class="fl">🔥</span>4</i>★★★★</span>
+          <span><i class="lgpin s3"><span class="fl">🔥</span>3</i>★★★</span>
+          <span><i class="lgpin s2"><span class="fl">🔥</span>2</i>★★</span>
+          <span><i class="lgpin s1"><span class="fl">🔥</span>1</i>★</span>
+          <span><i class="lgpin numb"><span class="fl">🔥</span>%</i>수치만</span>
           <span class="lg-sep"></span>
-          <span><i class="sq">🍺</i>한잔 맛집</span>
+          <span><i class="lgpin beer">🍺</i>한잔 맛집</span>
           <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
         </div>
       </div>
@@ -896,20 +929,25 @@
       });
     }
     var cls = clsOf(p);
-    var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'·');
-    var fs = String(label).length>1 ? 9 : 11;
+    var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'');
+    var fs = String(label).length>1 ? 10 : 11;
     return L.divIcon({
       className:'pinwrap',
-      html:'<div class="pin '+cls+'"><i class="b"><b style="font-size:'+fs+'px">'+esc(label)+'</b></i></div>',
-      iconSize:[30,40], iconAnchor:[15,38], tooltipAnchor:[0,-42]
+      html:'<div class="pin hp '+cls+'"><i class="b"><b style="font-size:'+fs+'px"><span class="fl">🔥</span>'+(label?'<span>'+esc(label)+'</span>':'')+'</b></i></div>',
+      iconSize:[50,36], iconAnchor:[25,36], tooltipAnchor:[0,-40]
     });
   }
   function areaIcon(p){
     var drink = p && isDrink(p);
+    if(drink) return L.divIcon({
+      className:'areawrap',
+      html:'<div class="apin drink"><b>🍺</b></div>',
+      iconSize:[24,24], iconAnchor:[12,12]
+    });
     return L.divIcon({
       className:'areawrap',
-      html:'<div class="apin'+(drink?' drink':'')+'"><b>'+(drink?'🍺':'?')+'</b></div>',
-      iconSize: drink?[24,24]:[22,22], iconAnchor: drink?[12,12]:[11,11]
+      html:'<div class="apin hp"><b><span class="fl">🔥</span>?</b></div>',
+      iconSize:[34,21], iconAnchor:[17,10]
     });
   }
   function clusterIcon(c){
