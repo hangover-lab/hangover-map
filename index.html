@@ -793,6 +793,7 @@
     });
 
     map.on('click', function(){ if(state.sel) closeDetail(); });
+    map.whenReady(function(){ setTimeout(function(){ map.invalidateSize({animate:false}); }, 60); });
 
     apply(true, true);
   }
@@ -1186,11 +1187,18 @@
   });
   document.getElementById('scrim').addEventListener('click', closeDetail);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
-  window.addEventListener('resize', function(){
-    if(map) setTimeout(function(){ map.invalidateSize(); }, 120);
-    var wide = isWide();
-    if(wide && sheetPos!=='collapsed'){ /* desktop hides sheet */ }
-  });
+  var invTimer=null;
+  function invalidateSoon(){
+    clearTimeout(invTimer);
+    invTimer = setTimeout(function(){ if(map) map.invalidateSize({animate:false}); }, 120);
+  }
+  window.addEventListener('resize', invalidateSoon);
+  window.addEventListener('orientationchange', invalidateSoon);
+  if(window.ResizeObserver){
+    try{ new ResizeObserver(invalidateSoon).observe(document.getElementById('map')); }catch(e){}
+  }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(invalidateSoon);
+  window.addEventListener('load', invalidateSoon);
 
   /* ---------- start ---------- */
   renderStats();
