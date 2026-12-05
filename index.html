@@ -694,7 +694,7 @@
       '<span class="stat pinonly"><b>'+located+'</b>곳 위치</span>'+
       '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
       '<span class="stat"><b>'+rated+'</b>곳 별점</span>';
-    document.getElementById('subline').textContent = '@hangover_lab · 해장 ' + hang + ' · 한잔 ' + drink + '곳';
+    document.getElementById('subline').textContent = '@hangover_lab · 해장 ' + hang + ' · 한잔 ' + drink;
   }
 
   /* ---------- chips ---------- */
@@ -998,8 +998,7 @@
   /* ---------- detail ---------- */
   function bacBlock(p){
     if(isDrink(p)){
-      return '<div class="nonum beer">🍺 <b>한잔하기 좋은 맛집 소개 편</b><br>'+
-        esc(p.kindNote || '해장 측정·별점 없이 술·안주 맛집으로 소개한 편이에요.')+'</div>';
+      return '<div class="nonum beer">'+esc(p.kindNote || '해장 측정·별점 없이 술·안주 맛집으로 소개한 편이에요.')+'</div>';
     }
     if(!hasBac(p)) {
       var why = p.ratingStatus==='not_checked' ? '이 편은 술 먹방 포맷이라 해장 측정·별점 카드가 없어요.'
