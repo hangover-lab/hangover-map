@@ -762,6 +762,8 @@
   /* ---------- list ---------- */
   function sorted(list){
     return list.slice().sort(function(a,b){
+      var da = isDrink(a)?1:0, db = isDrink(b)?1:0;
+      if(da!==db) return da-db;
       var sa = a.stars==null?-1:a.stars, sb = b.stars==null?-1:b.stars;
       if(sb!==sa) return sb-sa;
       var va = a.yt&&a.yt[0]?viewsNum(a.yt[0].views):0;
@@ -771,10 +773,11 @@
     });
   }
   function rowHtml(p){
-    var cls = clsOf(p);
-    var stampVal = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'—');
-    var stampSub = p.stars!=null ? '해장력' : (hasBac(p)?'수치':'미확인');
-    var tags = '';
+    var drink = isDrink(p);
+    var cls = drink ? 'beer' : clsOf(p);
+    var stampVal = drink ? '🍺' : (p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'—'));
+    var stampSub = drink ? '한잔' : (p.stars!=null ? '해장력' : (hasBac(p)?'수치':'미확인'));
+    var tags = drink ? '<i class="tag beer">🍺 한잔 맛집</i>' : '<i class="tag hang">🔥 해장</i>';
     if(p.unknown) tags += '<i class="tag vid">영상만</i>';
     else if(p.lat!=null) tags += '<i class="tag geo">지도</i>';
     else if(p.area) tags += '<i class="tag area">권역</i>';
