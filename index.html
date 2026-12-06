@@ -146,7 +146,7 @@
   .stat.visit b{color:var(--gochu)}
   .stat.visit.on{order:-1}
 
-  /* ---------- 보기 전환: 🗺️ 해장지도 / 🏠 방구석 해장 ---------- */
+  /* ---------- 보기 전환: 🏃 나가서 해장 / 🏠 방구석 해장 ---------- */
   .viewtabs{
     display:flex; gap:4px; padding:3px; border-radius:14px;
     background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow);
@@ -606,7 +606,7 @@
       <button class="iconbtn" id="themeBtn" type="button" aria-label="지도 테마 바꾸기" title="라이트/다크">☾</button>
     </div>
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
-      <button class="vtab" id="tabMap" type="button" role="tab" data-view="map" aria-pressed="true">🗺️ 해장지도<span class="n" id="tabMapN">74</span></button>
+      <button class="vtab" id="tabMap" type="button" role="tab" data-view="map" aria-pressed="true">🏃 나가서 해장<span class="n" id="tabMapN">74</span></button>
       <button class="vtab home" id="tabHome" type="button" role="tab" data-view="home" aria-pressed="false">🏠 방구석 해장<span class="n" id="tabHomeN">37</span></button>
     </div>
     <div class="stats" id="stats"></div>
@@ -1369,7 +1369,7 @@
       '<div class="btns" style="margin-top:11px">'+(vids || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div>'+
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
       '<div class="sect"><h4>해장력 별점·수치</h4><div class="nonum">집·편의점·밀키트로 해먹은 편이라 해장력 별점과 음주측정 수치가 남아 있지 않아요. 영상에서 결론을 바로 확인해 보세요.</div></div>'+
-      '<div class="sect"><h4>지도에서 보기</h4><div class="btns"><button class="btn ghost" type="button" data-act="tomap">🗺️ 해장집 지도 열기</button></div><div class="dnote">가게에서 먹은 해장집·한잔 맛집 74곳은 해장지도 탭에 있어요.</div></div>'+
+      '<div class="sect"><h4>지도에서 보기</h4><div class="btns"><button class="btn ghost" type="button" data-act="tomap">🏃 나가서 해장 지도 열기</button></div><div class="dnote">가게에서 먹은 해장집·한잔 맛집 74곳은 나가서 해장 탭에 있어요.</div></div>'+
       '<div class="dfoot">🏠 방구석 해장은 숙취남이 집·편의점에서 해본 해장과 해장 실험을 모은 목록입니다. 조회수는 유튜브·인스타 화면에 보이는 값으로, 확인된 편만 적었습니다.</div>';
   }
   function findItem(id){
