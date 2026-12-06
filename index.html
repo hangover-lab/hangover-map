@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="숙취남(@hangover_lab)이 다녀온 해장집 36곳과 한잔 맛집 38곳. 해장력 별점과 음주측정 수치, 영상으로 확인하는 해장 지도. 지도에 핀이 없는 집밥·편의점·밀키트 방구석 해장 37편도 한 탭에.">
+<meta name="description" content="숙취남(@hangover_lab)이 다녀온 오늘의해장 36곳과 오늘의음주 38곳. 해장력 별점과 음주측정 수치, 영상으로 확인하는 해장 지도. 지도에 핀이 없는 집밥·편의점·밀키트 방구석 해장 37편도 한 탭에.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="숙취남 해장지도 · @hangover_lab">
-<meta property="og:description" content="해장집 36곳(별점·음주측정 수치)과 한잔 맛집 38곳을 핀 모양·색으로 구분한 지도. 포항·부산·경북경남·전국. 집밥·편의점·밀키트 방구석 해장 37편도.">
+<meta property="og:description" content="오늘의해장 36곳(별점·음주측정 수치)과 오늘의음주 38곳을 핀 모양·색으로 구분한 지도. 포항·부산·경북경남·전국. 집밥·편의점·밀키트 방구석 해장 37편도.">
 <meta property="og:url" content="https://hangover-lab.github.io/hangover-map/">
 <meta property="og:site_name" content="숙취남 해장지도">
 <meta name="twitter:card" content="summary">
@@ -626,7 +626,7 @@
       <div class="logo" aria-hidden="true">해장</div>
       <div class="brandtxt">
         <h1>숙취남 해장지도</h1>
-        <div class="sub" id="subline">@hangover_lab · 해장 맛집 74곳</div>
+        <div class="sub" id="subline">@hangover_lab · 오늘의해장·오늘의음주 74곳</div>
       </div>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
@@ -650,7 +650,7 @@
     </div>
     <div class="filterline">
       <span class="flabel">종류</span>
-      <div class="chips" id="kinds" role="group" aria-label="해장집·한잔 맛집 필터"></div>
+      <div class="chips" id="kinds" role="group" aria-label="오늘의해장·오늘의음주 필터"></div>
     </div>
     <div class="filterline" id="typeLine">
       <span class="flabel">해장력</span>
@@ -689,7 +689,7 @@
           <span><i class="lgpin s1"><span class="fl">🔥</span>1</i>★</span>
           <span><i class="lgpin numb"><span class="fl">🔥</span>%</i>수치만</span>
           <span class="lg-sep"></span>
-          <span><i class="lgpin beer">🍺</i>한잔 맛집</span>
+          <span><i class="lgpin beer">🍺</i>오늘의음주</span>
           <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
         </div>
       </div>
@@ -752,8 +752,8 @@
   ];
   var KINDS = [
     {id:'all',   label:'전체'},
-    {id:'hang',  label:'🔥 해장집'},
-    {id:'drink', label:'🍺 한잔 맛집'}
+    {id:'hang',  label:'🔥 오늘의해장'},
+    {id:'drink', label:'🍺 오늘의음주'}
   ];
 
   /* ---------- helpers ---------- */
@@ -929,13 +929,13 @@
     var hang = PLACES.filter(function(p){ return !isDrink(p); }).length;
     var drink = PLACES.length - hang;
     document.getElementById('stats').innerHTML =
-      '<span class="stat hot"><b>'+hang+'</b>곳 해장</span>'+
-      '<span class="stat beer"><b>'+drink+'</b>곳 한잔</span>'+
+      '<span class="stat hot"><b>'+hang+'</b>곳 오늘의해장</span>'+
+      '<span class="stat beer"><b>'+drink+'</b>곳 오늘의음주</span>'+
       '<span class="stat pinonly"><b>'+located+'</b>곳 위치</span>'+
       '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
       '<span class="stat"><b>'+rated+'</b>곳 별점</span>'+
       visitChipHtml();
-    document.getElementById('subline').textContent = '@hangover_lab · 해장 ' + hang + ' · 한잔 ' + drink;
+    document.getElementById('subline').textContent = '@hangover_lab · 오늘의해장 ' + hang + ' · 오늘의음주 ' + drink;
     paintVisit();
   }
 
@@ -1024,7 +1024,7 @@
     if(tl){
       var off = state.kind==='drink';
       tl.classList.toggle('off', off);
-      tl.setAttribute('title', off ? '한잔 맛집은 해장 측정·별점이 없어 해장력 필터를 쓸 수 없어요' : '해장력(별점·수치)으로 거르기');
+      tl.setAttribute('title', off ? '오늘의음주는 해장 측정·별점이 없어 해장력 필터를 쓸 수 없어요' : '해장력(별점·수치)으로 거르기');
     }
   }
   function setZone(z){
@@ -1055,8 +1055,8 @@
     var drink = isDrink(p);
     var cls = drink ? 'beer' : clsOf(p);
     var stampVal = drink ? '🍺' : (p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'—'));
-    var stampSub = drink ? '한잔' : (p.stars!=null ? '해장력' : (hasBac(p)?'수치':'미확인'));
-    var tags = drink ? '<i class="tag beer">🍺 한잔 맛집</i>' : '<i class="tag hang">🔥 해장</i>';
+    var stampSub = drink ? '음주' : (p.stars!=null ? '해장력' : (hasBac(p)?'수치':'미확인'));
+    var tags = drink ? '<i class="tag beer">🍺 오늘의음주</i>' : '<i class="tag hang">🔥 오늘의해장</i>';
     if(p.unknown) tags += '<i class="tag vid">영상만</i>';
     else if(p.lat!=null) tags += '<i class="tag geo">지도</i>';
     else if(p.area) tags += '<i class="tag area">권역</i>';
@@ -1082,7 +1082,7 @@
   function renderList(list){
     var s = sorted(list);
     var html = s.map(rowHtml).join('');
-    var foot = '<div class="listfoot">🔥 <b>해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>한잔 맛집</b>은 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
+    var foot = '<div class="listfoot">🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
     var empty = '<div class="empty'+(s.length?'':' on')+'"><b>🍲</b>조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
@@ -1174,7 +1174,7 @@
   }
 
   function tooltipHtml(p){
-    if(isDrink(p)) return '<b>'+esc(p.name)+'</b><small>🍺 한잔 맛집'+(p.menu?' · '+esc(p.menu):'')+'</small>';
+    if(isDrink(p)) return '<b>'+esc(p.name)+'</b><small>🍺 오늘의음주'+(p.menu?' · '+esc(p.menu):'')+'</small>';
     var sub = p.stars!=null ? starText(p.stars)+' 해장력' : (hasBac(p)?'수치만':'별점 미표시');
     return '<b>'+esc(p.name)+'</b><small>🔥 '+esc(sub)+'</small>';
   }
@@ -1379,7 +1379,7 @@
   function detailHtml(p){
     var drink = isDrink(p);
     var cls = clsOf(p);
-    var tags = drink ? '<i class="tag beer">🍺 한잔 맛집</i>' : '<i class="tag hang">🔥 해장</i>';
+    var tags = drink ? '<i class="tag beer">🍺 오늘의음주</i>' : '<i class="tag hang">🔥 오늘의해장</i>';
     if(p.unknown) tags += '<i class="tag vid">영상만</i>';
     if(p.sponsor) tags += '<i class="tag">협찬</i>';
     else if(p.franchise) tags += '<i class="tag">프랜차이즈</i>';
@@ -1387,10 +1387,10 @@
     else if(p.area) tags += '<i class="tag area">권역</i>';
 
     var starHtml = drink
-      ? '<span class="kindline beer">🍺 한잔하기 좋은 맛집 소개 편</span>'
+      ? '<span class="kindline beer">🍺 오늘의음주 소개 편</span>'
       : (p.stars!=null
         ? '<span class="starline '+cls+'">'+starText(p.stars)+'</span><span class="dscore">'+p.stars+' / 5</span><span class="dhang">🔥 해장력</span>'
-        : '<span class="starline none">'+esc((hasBac(p)?'별점 없음 · 수치만':'🔥 해장 편 · 별점·수치 없음'))+'</span>');
+        : '<span class="starline none">'+esc((hasBac(p)?'별점 없음 · 수치만':'🔥 오늘의해장 편 · 별점·수치 없음'))+'</span>');
 
     var yt = (p.yt||[]).map(function(y){
       return '<a class="vrow" href="'+esc(y.url)+'" target="_blank" rel="noopener"><span class="ico">▶</span><span>유튜브 쇼츠</span><span class="vv">'+esc(y.views||'보기')+'</span></a>';
@@ -1437,12 +1437,12 @@
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
       '<div class="dstars">'+starHtml+'</div>'+
       (p.hangover?'<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.hangover)+'</div></div>':'')+
-      '<div class="sect"><h4>'+(drink?'🍺 한잔 맛집 소개':(hasBac(p)?'혈중알코올 (숙취남 측정)':'해장 측정·별점'))+'</h4>'+bacBlock(p)+'</div>'+
+      '<div class="sect"><h4>'+(drink?'🍺 오늘의음주 소개':(hasBac(p)?'혈중알코올 (숙취남 측정)':'해장 측정·별점'))+'</h4>'+bacBlock(p)+'</div>'+
       '<div class="sect"><h4>대표 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
       '<div class="sect"><h4>위치</h4>'+where+'</div>'+
       '<div class="sect"><h4>영상에서 보기</h4><div class="videolist">'+(yt+ig || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div></div>'+
-      '<div class="dfoot">🔥 해장은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 한잔 맛집은 술·안주가 좋은 집으로 소개한 편입니다. 수치는 숙취남 영상 엔딩 카드에 표시된 값 그대로, 별점은 숙취남 본인 기준. 위치·주소는 카카오·구글 지도에서 확인한 값이며, 지도 핀이 정확한 출입구와 다를 수 있습니다.</div>';
+      '<div class="dfoot">🔥 오늘의해장은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 오늘의음주는 술·안주가 좋은 집으로 소개한 편입니다. 수치는 숙취남 영상 엔딩 카드에 표시된 값 그대로, 별점은 숙취남 본인 기준. 위치·주소는 카카오·구글 지도에서 확인한 값이며, 지도 핀이 정확한 출입구와 다를 수 있습니다.</div>';
   }
 
   function homeDetailHtml(p){
@@ -1464,7 +1464,7 @@
       '<div class="btns" style="margin-top:11px">'+(vids || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div>'+
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
       '<div class="sect"><h4>해장력 별점·수치</h4><div class="nonum">집·편의점·밀키트로 해먹은 편이라 해장력 별점과 음주측정 수치가 남아 있지 않아요. 영상에서 결론을 바로 확인해 보세요.</div></div>'+
-      '<div class="sect"><h4>지도에서 보기</h4><div class="btns"><button class="btn ghost" type="button" data-act="tomap">🏃 나가서 해장 지도 열기</button></div><div class="dnote">가게에서 먹은 해장집·한잔 맛집 74곳은 나가서 해장 탭에 있어요.</div></div>'+
+      '<div class="sect"><h4>지도에서 보기</h4><div class="btns"><button class="btn ghost" type="button" data-act="tomap">🏃 나가서 해장 지도 열기</button></div><div class="dnote">가게에서 먹은 오늘의해장·오늘의음주 74곳은 나가서 해장 탭에 있어요.</div></div>'+
       '<div class="dfoot">🏠 방구석 해장은 숙취남이 집·편의점에서 해본 해장과 해장 실험을 모은 목록입니다. 조회수는 유튜브·인스타 화면에 보이는 값으로, 확인된 편만 적었습니다.</div>';
   }
   function findItem(id){
@@ -1726,8 +1726,8 @@
   }
   function shareMap(){
     var parts = [];
-    if(META && META.hangover) parts.push('해장집 '+META.hangover+'곳');
-    if(META && META.drink) parts.push('한잔 맛집 '+META.drink+'곳');
+    if(META && META.hangover) parts.push('오늘의해장 '+META.hangover+'곳');
+    if(META && META.drink) parts.push('오늘의음주 '+META.drink+'곳');
     if(META && META.home) parts.push('방구석 해장 '+META.home+'편');
     shareOut({
       title:'숙취남 해장지도 · @hangover_lab',
@@ -1741,7 +1741,7 @@
     if(isHome){
       text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 숙취남 해장지도';
     } else {
-      var kind = isDrink(p) ? '🍺 한잔 맛집' : '🔥 해장집';
+      var kind = isDrink(p) ? '🍺 오늘의음주' : '🔥 오늘의해장';
       text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 숙취남 해장지도';
     }
     shareOut({title:'숙취남 해장지도 · '+p.name, text:text, url:url});

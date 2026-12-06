@@ -2,7 +2,7 @@
   "id": "/hangover-map/",
   "name": "숙취남 해장지도",
   "short_name": "해장지도",
-  "description": "숙취남(@hangover_lab)이 다녀온 해장집과 한잔 맛집을 지도에서 보는 앱",
+  "description": "숙취남(@hangover_lab)이 다녀온 오늘의해장과 오늘의음주를 지도에서 보는 앱",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/hangover-map/",
