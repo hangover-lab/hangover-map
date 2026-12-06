@@ -1116,7 +1116,7 @@
       abox.innerHTML = '<div class="apin '+(isDrink(p)?'drink':'hp')+'"><b>'+(isDrink(p)?'🍺':'<span class="fl">🔥</span>?')+'</b></div>';
       var aov = new kakao.maps.CustomOverlay({
         position: new kakao.maps.LatLng(p.area.lat, p.area.lng), content: abox,
-        xAnchor:0.5, yAnchor:0.5, zIndex:3, clickable:true
+        xAnchor:0.5, yAnchor:0.5, zIndex:11, clickable:true
       });
       aov.__el = abox; aov.__p = p;
       abox.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); openDetail(p.id, false); });
@@ -1497,7 +1497,9 @@
   function highlight(id){
     Object.keys(markers).forEach(function(k){
       var ov = markers[k];
-      if(ov && ov.__el) ov.__el.classList.toggle('sel', k===id);
+      if(!ov) return;
+      if(ov.__el) ov.__el.classList.toggle('sel', k===id);
+      if(ov.setZIndex) ov.setZIndex(k===id ? 20 : (isDrink(ov.__p) ? 4 : 5));
     });
   }
   function panTo(p){
