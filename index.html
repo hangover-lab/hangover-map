@@ -21,11 +21,10 @@
 <meta name="apple-mobile-web-app-title" content="해장지도">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c63d1f'/%3E%3Cpath d='M32 13c-9.4 0-17 7.6-17 17 0 12.8 17 25 17 25s17-12.2 17-25c0-9.4-7.6-17-17-17z' fill='%23fff'/%3E%3Ccircle cx='32' cy='30' r='6.5' fill='%23c63d1f'/%3E%3C/svg%3E">
 <title>숙취남 해장지도 · @hangover_lab</title>
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
+<link rel="preconnect" href="https://t1.kakaocdn.net" crossorigin>
+<link rel="preconnect" href="https://mts.kakaocdn.net" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
 <style>
@@ -207,19 +206,25 @@
     border:1px solid var(--line); box-shadow:var(--shadow); background:var(--map-bg);
   }
   #map{position:absolute; inset:0; background:var(--map-bg); font-family:inherit}
-  .leaflet-container{background:var(--map-bg); font-family:inherit; font-size:12px}
-  .mapwrap.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.96) contrast(.9) saturate(.6)}
-  .leaflet-control-attribution{
-    font-size:9.5px !important; background:var(--card) !important; background:color-mix(in srgb, var(--card) 82%, transparent) !important;
-    color:var(--muted) !important; padding:2px 6px !important; border-radius:7px 0 0 0;
+  #map .kmap-tiles{transition:filter .18s ease}
+  .mapwrap.dark #map .kmap-tiles{filter:invert(1) hue-rotate(180deg) brightness(.96) contrast(.9) saturate(.6)}
+  .mapattr{
+    position:absolute; right:10px; bottom:10px; z-index:490; font-size:9.5px; font-weight:600;
+    background:var(--card); background:color-mix(in srgb, var(--card) 82%, transparent); color:var(--muted);
+    padding:2px 6px; border-radius:7px; line-height:1.3;
   }
-  .leaflet-control-attribution a{color:var(--ink-2) !important}
-  .leaflet-bar{border:1px solid var(--line) !important; box-shadow:var(--shadow) !important; border-radius:10px !important; overflow:hidden}
-  .leaflet-bar a{
-    background:var(--card) !important; color:var(--ink) !important; border-bottom-color:var(--line-2) !important;
-    width:32px !important; height:32px !important; line-height:32px !important; font-size:17px !important;
+  .mapattr a{color:var(--ink-2); text-decoration:none}
+  .mapzoom{
+    position:absolute; right:10px; bottom:38px; z-index:500; display:flex; flex-direction:column;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:var(--shadow); background:var(--card);
   }
-  .leaflet-bar a:hover{background:var(--card-2) !important}
+  .mapzoom button{
+    width:32px; height:32px; border:0; background:var(--card); color:var(--ink); font-size:17px; line-height:1;
+    font-family:inherit; cursor:pointer; display:grid; place-items:center;
+  }
+  .mapzoom button + button{border-top:1px solid var(--line-2)}
+  .mapzoom button:hover{background:var(--card-2)}
+  .mapzoom button:disabled{opacity:.35; cursor:default}
 
   .maptop{position:absolute; left:10px; right:10px; top:10px; z-index:500; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; pointer-events:none}
   .maptop > *{pointer-events:auto}
@@ -231,7 +236,7 @@
   }
   .mbtn:active{transform:scale(.97)}
   .mbtn b{color:var(--gochu); font-variant-numeric:tabular-nums}
-  .mapbottom{position:absolute; left:10px; bottom:10px; z-index:500; max-width:calc(100% - 90px); display:flex; pointer-events:none}
+  .mapbottom{position:absolute; left:10px; bottom:34px; z-index:500; max-width:calc(100% - 90px); display:flex; pointer-events:none}
   .legend{
     pointer-events:auto;
     background:var(--card); background:color-mix(in srgb, var(--card) 92%, transparent); border:1px solid var(--line);
@@ -263,7 +268,7 @@
   .legend[hidden]{display:none}
 
   .mapnote{
-    position:absolute; left:50%; bottom:50px; transform:translateX(-50%); z-index:480;
+    position:absolute; left:50%; bottom:74px; transform:translateX(-50%); z-index:480;
     max-width:calc(100% - 32px); text-align:center; font-size:12px; line-height:1.45;
     background:var(--card); background:color-mix(in srgb, var(--card) 94%, transparent); border:1px solid var(--line);
     color:var(--ink-2); border-radius:12px; padding:8px 12px; box-shadow:var(--shadow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
@@ -313,6 +318,13 @@
   .pin.s4 i.b,.pin.s3 i.b,.pin.s4 i.b b,.pin.s3 i.b b{text-shadow:0 1px 1px rgba(0,0,0,.18)}
   .pinwrap.sel .pin{transform:scale(1.22) translateY(-2px); z-index:999}
   .pinwrap.sel .pin.hp{transform:translateX(-50%) scale(1.22) translateY(-2px)}
+  /* Kakao CustomOverlay 핀 박스: Leaflet divIcon 과 같은 크기로 앵커를 맞춘다 */
+  .pinw-hp{position:relative; width:50px; height:36px}
+  .pinw-hp .pin.hp{position:absolute; left:50%; bottom:0; transform:translateX(-50%)}
+  .pinw-drink{position:relative; width:30px; height:33px}
+  .pinw-drink .pin.drink{position:absolute; left:0; top:0}
+  .memark{width:18px; height:18px; border-radius:50%; background:#3ec9ab; border:3px solid #0f6b5b;
+          box-shadow:0 0 0 4px rgba(62,201,171,.28); pointer-events:none}
   .pinwrap.sel .pin i.b{box-shadow:0 0 0 4px color-mix(in srgb, var(--pc, #888) 28%, transparent), inset 0 0 0 1px rgba(0,0,0,.06)}
   .pin.pulse::before{
     content:''; position:absolute; left:50%; bottom:2px; width:26px; height:10px; border-radius:50%;
@@ -346,14 +358,14 @@
   }
   .apin.hp b{transform:none; display:inline-flex; align-items:center; gap:1px; white-space:nowrap}
   .apin.hp .fl{font-size:9px; line-height:1; filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
-  .leaflet-tooltip.ptip{
+  .ptip{
     background:var(--card); background:color-mix(in srgb, var(--card) 96%, transparent); border:1px solid var(--line); color:var(--ink);
     font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:8px; box-shadow:var(--shadow);
     width:max-content; max-width:170px; white-space:normal; line-height:1.3; pointer-events:none; text-align:center;
   }
-  .leaflet-tooltip.ptip b{display:block; font-size:11.5px; font-weight:700}
-  .leaflet-tooltip.ptip::before{display:none}
-  .leaflet-tooltip.ptip small{display:block; font-weight:600; font-size:9.5px; color:var(--muted); letter-spacing:0}
+  .ptip b{display:block; font-size:11.5px; font-weight:700}
+  .ptip small{display:block; font-weight:600; font-size:9.5px; color:var(--muted); letter-spacing:0}
+  .ptipbox{pointer-events:none; width:max-content; text-align:center}
 
   /* ---------- side list (desktop) ---------- */
   .side{
@@ -641,6 +653,11 @@
 
     <div class="mapwrap" id="mapWrap">
       <div id="map" role="application" aria-label="숙취남 해장지도"></div>
+      <div class="mapzoom" id="mapZoom">
+        <button type="button" id="zoomIn" aria-label="지도 확대" title="확대">+</button>
+        <button type="button" id="zoomOut" aria-label="지도 축소" title="축소">−</button>
+      </div>
+      <div class="mapattr">지도 © <a href="https://map.kakao.com/" target="_blank" rel="noopener">Kakao Maps</a></div>
       <div class="maptop">
         <div class="mapbtns">
           <button class="mbtn" id="resetBtn" type="button" title="지도를 화면에 맞추기">⤢ 전체 보기</button>
@@ -1058,72 +1075,84 @@
     });
   }
 
-  /* ---------- Leaflet ---------- */
-  var map=null, cluster=null, areaLayer=null, tileLayer=null, fallbackUsed=false, tileErrors=0;
+  /* ---------- Kakao Maps ---------- */
+  var map=null, kready=false;
   var markers={}, areaMarkers={};
+  var clusterOverlays=[], tooltipOverlay=null, locOverlay=null;
+  var activeIds={};
+  var MIN_LV=1, MAX_LV=14, CLUSTER_FROM_LV=3, MAXZOOM_LV=5;
   var isWide = function(){ return window.innerWidth>=960; };
 
-  var TILE_PRIMARY = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  var TILE_FALLBACK = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
-  var ATTRIB = '지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자';
-
-  function tileLayerFor(){
-    return L.tileLayer(fallbackUsed?TILE_FALLBACK:TILE_PRIMARY, {
-      maxZoom:19, minZoom:4, attribution:ATTRIB, crossOrigin:true, detectRetina:false
-    });
+  function kmReady(){ return !!(map && kready); }
+  function llOf(p){
+    if(p.lat!=null && p.lng!=null) return new kakao.maps.LatLng(p.lat, p.lng);
+    if(p.area && p.area.lat!=null) return new kakao.maps.LatLng(p.area.lat, p.area.lng);
+    return null;
+  }
+  function pinInner(p){
+    if(isDrink(p)) return '<div class="pin drink"><i class="b"><b>🍺</b></i></div>';
+    var cls = clsOf(p);
+    var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'');
+    var fs = String(label).length>1 ? 10 : 11;
+    return '<div class="pin hp '+cls+'"><i class="b"><b style="font-size:'+fs+'px"><span class="fl">🔥</span>'+(label?'<span>'+esc(label)+'</span>':'')+'</b></i></div>';
+  }
+  function addPlaceOverlay(p){
+    if(p.lat!=null && p.lng!=null){
+      var box = document.createElement('div');
+      box.className = 'pinwrap '+(isDrink(p)?'pinw-drink':'pinw-hp');
+      box.innerHTML = pinInner(p);
+      var ov = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(p.lat, p.lng), content: box,
+        xAnchor:0.5, yAnchor:1, zIndex:isDrink(p)?4:5, clickable:true
+      });
+      ov.__el = box; ov.__p = p;
+      box.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); openDetail(p.id, false); });
+      box.addEventListener('mouseenter', function(){ showTip(p, false); });
+      box.addEventListener('mouseleave', hideTip);
+      markers[p.id] = ov;
+    } else if(p.area && p.area.lat!=null){
+      var abox = document.createElement('div');
+      abox.className = 'areawrap';
+      abox.innerHTML = '<div class="apin '+(isDrink(p)?'drink':'hp')+'"><b>'+(isDrink(p)?'🍺':'<span class="fl">🔥</span>?')+'</b></div>';
+      var aov = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(p.area.lat, p.area.lng), content: abox,
+        xAnchor:0.5, yAnchor:0.5, zIndex:3, clickable:true
+      });
+      aov.__el = abox; aov.__p = p;
+      abox.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); openDetail(p.id, false); });
+      abox.addEventListener('mouseenter', function(){ showTip(p, true); });
+      abox.addEventListener('mouseleave', hideTip);
+      areaMarkers[p.id] = aov;
+    }
+  }
+  function tagTiles(){
+    if(!map) return;
+    var img = document.querySelector('#map img[src*="/tile/"]');
+    if(!img) return;
+    var pane = img.parentElement;
+    if(pane && !pane.classList.contains('kmap-tiles')) pane.classList.add('kmap-tiles');
+  }
+  function syncZoomBtns(){
+    var zi = document.getElementById('zoomIn'), zo = document.getElementById('zoomOut');
+    if(!zi || !zo) return;
+    var lv = map ? map.getLevel() : 0;
+    zi.disabled = !map || lv<=MIN_LV;
+    zo.disabled = !map || lv>=MAX_LV;
   }
   function initMap(){
     if(map) return;
-    map = L.map('map', {
-      zoomControl:false, attributionControl:true, worldCopyJump:true,
-      minZoom:5, maxZoom:18, zoomSnap:0.5, wheelPxPerZoomLevel:120,
-      preferCanvas:false
+    if(!(window.kakao && kakao.maps && kakao.maps.Map && kakao.maps.CustomOverlay)) throw new Error('Kakao Maps SDK unavailable');
+    map = new kakao.maps.Map(document.getElementById('map'), {
+      center: new kakao.maps.LatLng(36.019, 129.343), level: 8, draggable:true, scrollwheel:true
     });
-    map.attributionControl.setPrefix(false);
-    L.control.zoom({position:'bottomright'}).addTo(map);
-    tileLayer = tileLayerFor().addTo(map);
-    tileLayer.on('tileerror', function(){
-      tileErrors++;
-      if(tileErrors>=4 && !fallbackUsed){
-        fallbackUsed = true;
-        map.removeLayer(tileLayer);
-        tileLayer = tileLayerFor().addTo(map);
-        tileErrors = 0;
-        toast('지도 타일을 대체 서버에서 불러왔어요');
-      }
-    });
-
-    cluster = L.markerClusterGroup({
-      showCoverageOnHover:false, maxClusterRadius:48, spiderfyOnMaxZoom:true,
-      disableClusteringAtZoom:17, chunkedLoading:false, animate:true,
-      iconCreateFunction: clusterIcon
-    });
-    areaLayer = L.layerGroup();
-    map.addLayer(cluster); map.addLayer(areaLayer);
-
-    PLACES.forEach(function(p){
-      if(p.lat!=null && p.lng!=null){
-        var m = L.marker([p.lat,p.lng], {
-          icon: pinIcon(p), title: p.name, riseOnHover:true, keyboard:true, pdata:p
-        });
-        m.bindTooltip(tooltipHtml(p), {direction:'top', offset:[0, isDrink(p)?-32:-42], className:'ptip', opacity:1});
-        m.on('click', function(){ openDetail(p.id, false); });
-        m.on('keypress', function(e){ if(e.originalEvent.key==='Enter') openDetail(p.id,false); });
-        markers[p.id]=m;
-        cluster.addLayer(m);
-      } else if(p.area && p.area.lat!=null){
-        var a = L.marker([p.area.lat, p.area.lng], { icon: areaIcon(p), title: p.name, pdata:p });
-        a.bindTooltip('<b>'+esc(p.name)+'</b><small>'+esc(p.area.label||'권역')+' · '+(isDrink(p)?'🍺 한잔':'🔥 해장')+'</small>', {direction:'top', offset:[0,-14], className:'ptip', opacity:1});
-        a.on('click', function(){ openDetail(p.id,false); });
-        areaMarkers[p.id]=a;
-        areaLayer.addLayer(a);
-      }
-    });
-
-    map.on('click', function(){ if(state.sel) closeDetail(); });
-    map.whenReady(function(){ setTimeout(function(){ map.invalidateSize({animate:false}); }, 60); });
-
+    map.setMinLevel(MIN_LV); map.setMaxLevel(MAX_LV);
+    kready = true;
+    PLACES.forEach(addPlaceOverlay);
+    kakao.maps.event.addListener(map, 'click', function(){ if(state.sel) closeDetail(); });
+    kakao.maps.event.addListener(map, 'idle', function(){ tagTiles(); renderPins(); syncZoomBtns(); });
+    syncZoomBtns();
     apply(true, true);
+    setTimeout(function(){ if(!map) return; map.relayout(); tagTiles(); renderPins(); syncZoomBtns(); }, 80);
   }
 
   function tooltipHtml(p){
@@ -1131,52 +1160,98 @@
     var sub = p.stars!=null ? starText(p.stars)+' 해장력' : (hasBac(p)?'수치만':'별점 미표시');
     return '<b>'+esc(p.name)+'</b><small>🔥 '+esc(sub)+'</small>';
   }
-  function pinIcon(p){
-    if(isDrink(p)){
-      return L.divIcon({
-        className:'pinwrap',
-        html:'<div class="pin drink"><i class="b"><b>🍺</b></i></div>',
-        iconSize:[30,34], iconAnchor:[15,30], tooltipAnchor:[0,-32]
-      });
-    }
-    var cls = clsOf(p);
-    var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'');
-    var fs = String(label).length>1 ? 10 : 11;
-    return L.divIcon({
-      className:'pinwrap',
-      html:'<div class="pin hp '+cls+'"><i class="b"><b style="font-size:'+fs+'px"><span class="fl">🔥</span>'+(label?'<span>'+esc(label)+'</span>':'')+'</b></i></div>',
-      iconSize:[50,36], iconAnchor:[25,36], tooltipAnchor:[0,-40]
-    });
+  function showTip(p, area){
+    if(!kmReady()) return;
+    var ll = llOf(p);
+    if(!ll) return;
+    hideTip();
+    var box = document.createElement('div');
+    box.className = 'ptipbox';
+    box.style.paddingBottom = (area ? 26 : (isDrink(p) ? 34 : 40))+'px';
+    box.innerHTML = '<div class="ptip">'+tooltipHtml(p)+'</div>';
+    tooltipOverlay = new kakao.maps.CustomOverlay({position:ll, content:box, xAnchor:0.5, yAnchor:1, zIndex:30, clickable:false});
+    tooltipOverlay.setMap(map);
+    // 툴팁 감싸는 레이어가 핀 클릭을 가로채지 않게 (Kakao 가 만드는 부모 div)
+    if(box.parentElement) box.parentElement.style.pointerEvents = 'none';
   }
-  function areaIcon(p){
-    var drink = p && isDrink(p);
-    if(drink) return L.divIcon({
-      className:'areawrap',
-      html:'<div class="apin drink"><b>🍺</b></div>',
-      iconSize:[24,24], iconAnchor:[12,12]
-    });
-    return L.divIcon({
-      className:'areawrap',
-      html:'<div class="apin hp"><b><span class="fl">🔥</span>?</b></div>',
-      iconSize:[34,21], iconAnchor:[17,10]
-    });
+  function hideTip(){
+    if(tooltipOverlay){ tooltipOverlay.setMap(null); tooltipOverlay=null; }
   }
-  function clusterIcon(c){
-    var kids = c.getAllChildMarkers();
-    var drinks = kids.filter(function(m){ return m.options.pdata && isDrink(m.options.pdata); }).length;
-    var rated = kids.filter(function(m){ return m.options.pdata && m.options.pdata.stars!=null; });
-    var top = rated.length ? Math.max.apply(null, rated.map(function(m){ return m.options.pdata.stars; })) : null;
-    var anyNum = kids.some(function(m){ return m.options.pdata && hasBac(m.options.pdata); });
-    var cls;
-    if(drinks===kids.length) cls = 'beer';
-    else if(drinks>0) cls = 'mixed';
-    else cls = top==null ? (anyNum?'numb':'none') : (top>=4?'s4':top>=3?'s3':top>=2?'s2':'s1');
-    var n = c.getChildCount();
+
+  function groupPins(items){
+    var proj = map.getProjection(), R = 48, groups = [];
+    items.forEach(function(m){
+      var pt = proj.containerPointFromCoords(m.getPosition());
+      var best = null, bd = R;
+      for(var i=0;i<groups.length;i++){
+        var g = groups[i];
+        var d = Math.sqrt(Math.pow(g.cx-pt.x,2) + Math.pow(g.cy-pt.y,2));
+        if(d<bd){ bd = d; best = g; }
+      }
+      if(best){
+        best.items.push(m); best.sx += pt.x; best.sy += pt.y;
+        best.cx = best.sx/best.items.length; best.cy = best.sy/best.items.length;
+      } else {
+        groups.push({items:[m], sx:pt.x, sy:pt.y, cx:pt.x, cy:pt.y});
+      }
+    });
+    return groups;
+  }
+  function clusterClassOf(kids){
+    var drinks = kids.filter(isDrink).length;
+    var rated = kids.filter(function(p){ return p.stars!=null; });
+    var top = rated.length ? Math.max.apply(null, rated.map(function(p){ return p.stars; })) : null;
+    var anyNum = kids.some(function(p){ return hasBac(p); });
+    if(drinks===kids.length) return 'beer';
+    if(drinks>0) return 'mixed';
+    if(top==null) return anyNum ? 'numb' : 'none';
+    return top>=4 ? 's4' : (top>=3 ? 's3' : (top>=2 ? 's2' : 's1'));
+  }
+  function addClusterOverlay(g){
+    var kids = g.items.map(function(m){ return m.__p; });
+    var n = kids.length;
     var size = n<10?36:(n<25?44:52);
-    return L.divIcon({
-      className:'clusterwrap',
-      html:'<div class="cluster '+cls+'" style="width:'+size+'px;height:'+size+'px"><b>'+n+'</b></div>',
-      iconSize:[size,size]
+    var lat=0, lng=0;
+    kids.forEach(function(p){ lat += p.lat; lng += p.lng; });
+    var box = document.createElement('div');
+    box.className = 'clusterwrap';
+    box.innerHTML = '<div class="cluster '+clusterClassOf(kids)+'" style="width:'+size+'px;height:'+size+'px"><b>'+n+'</b></div>';
+    var ov = new kakao.maps.CustomOverlay({
+      position: new kakao.maps.LatLng(lat/n, lng/n), content: box,
+      xAnchor:0.5, yAnchor:0.5, zIndex:9, clickable:true
+    });
+    box.addEventListener('click', function(e){ if(e && e.stopPropagation) e.stopPropagation(); zoomCluster(g); });
+    ov.setMap(map);
+    return ov;
+  }
+  function zoomCluster(g){
+    if(!map) return;
+    var before = map.getLevel();
+    var b = new kakao.maps.LatLngBounds();
+    g.items.forEach(function(m){ b.extend(m.getPosition()); });
+    map.setBounds(b, 70, 70, 70, 70);
+    if(map.getLevel() < MAXZOOM_LV) map.setLevel(MAXZOOM_LV, {animate:true});
+    if(map.getLevel() >= before) map.setLevel(Math.max(MIN_LV, before-1), {animate:true});
+  }
+  function renderPins(){
+    if(!kmReady()) return;
+    clusterOverlays.forEach(function(o){ o.setMap(null); });
+    clusterOverlays = [];
+    Object.keys(markers).forEach(function(id){ markers[id].setMap(null); });
+    Object.keys(areaMarkers).forEach(function(id){ if(activeIds[id]) areaMarkers[id].setMap(map); });
+    if(state.sel && markers[state.sel] && activeIds[state.sel]) markers[state.sel].setMap(map);
+    var items = [];
+    Object.keys(markers).forEach(function(id){
+      if(activeIds[id] && id!==state.sel) items.push(markers[id]);
+    });
+    if(!items.length) return;
+    if(map.getLevel() < CLUSTER_FROM_LV){
+      items.forEach(function(m){ m.setMap(map); });
+      return;
+    }
+    groupPins(items).forEach(function(g){
+      if(g.items.length===1) g.items[0].setMap(map);
+      else clusterOverlays.push(addClusterOverlay(g));
     });
   }
 
@@ -1189,8 +1264,8 @@
     return pts;
   }
   function inKorea(ll){ return ll[0]>32.5 && ll[0]<39.5 && ll[1]>124 && ll[1]<132.5; }
-  function fitTo(list, animate, coordsOnly){
-    if(!map) return;
+  function fitTo(list, animate){
+    if(!kmReady()) return;
     var coordPts = pointsOf(list.filter(function(p){ return p.lat!=null; }));
     var pts = coordPts.length ? coordPts : pointsOf(list);
     if(state.zone==='all'){
@@ -1200,12 +1275,14 @@
     if(!pts.length){ showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.'); return; }
     hideMapNote();
     if(pts.length===1){
-      map.flyTo(pts[0], 14, {duration: animate?0.9:0});
+      map.setCenter(new kakao.maps.LatLng(pts[0][0], pts[0][1]));
+      map.setLevel(MAXZOOM_LV, {animate:!!animate});
       return;
     }
-    var b = L.latLngBounds(pts);
-    if(animate) map.flyToBounds(b, {padding:[44,44], maxZoom:14, duration:0.9});
-    else map.fitBounds(b, {padding:[44,44], maxZoom:14, animate:false});
+    var b = new kakao.maps.LatLngBounds();
+    pts.forEach(function(c){ b.extend(new kakao.maps.LatLng(c[0], c[1])); });
+    map.setBounds(b, 44, 44, 44, 44);
+    if(map.getLevel() < MAXZOOM_LV) map.setLevel(MAXZOOM_LV);
   }
   function showMapNote(html){ var el=document.getElementById('mapNote'); el.innerHTML=html; el.classList.add('on'); }
   function hideMapNote(){ document.getElementById('mapNote').classList.remove('on'); }
@@ -1213,21 +1290,21 @@
   /* ---------- apply filters ---------- */
   function apply(animateFit, initial){
     var list = filtered();
-    if(map && cluster){
-      cluster.clearLayers(); areaLayer.clearLayers();
-      list.forEach(function(p){
-        if(markers[p.id]) cluster.addLayer(markers[p.id]);
-        else if(areaMarkers[p.id]) areaLayer.addLayer(areaMarkers[p.id]);
-      });
-      if(initial || animateFit) fitTo(list, !initial, state.zone==='all' && state.type==='all' && state.kind==='all' && !state.q);
+    activeIds = {};
+    list.forEach(function(p){ if(markers[p.id] || areaMarkers[p.id]) activeIds[p.id] = true; });
+    if(kmReady()){
+      if(initial || animateFit) fitTo(list, !initial);
+      renderPins();
       var hasPins = pointsOf(list).length>0;
       if(!initial && !animateFit && hasPins){
         var ptsNow = pointsOf(list);
-        var seen = ptsNow.filter(function(ll){ return map.getBounds().contains(ll); });
+        var seen = ptsNow.filter(function(ll){ return map.getBounds().contain(new kakao.maps.LatLng(ll[0], ll[1])); });
         if(!seen.length){
-          var pb = L.latLngBounds(ptsNow);
-          var spanLat = pb.getNorth()-pb.getSouth(), spanLng = pb.getEast()-pb.getWest();
-          if(spanLat<8 && spanLng<8) fitTo(list, true, false);
+          var pb = new kakao.maps.LatLngBounds();
+          ptsNow.forEach(function(ll){ pb.extend(new kakao.maps.LatLng(ll[0], ll[1])); });
+          var spanLat = pb.getNorthEast().getLat()-pb.getSouthWest().getLat();
+          var spanLng = pb.getNorthEast().getLng()-pb.getSouthWest().getLng();
+          if(spanLat<8 && spanLng<8) fitTo(list, true);
           else showMapNote('핀 <b>'+ptsNow.length+'곳</b>이 화면 밖에 흩어져 있어요. <b>전체 보기</b>나 권역을 골라 보세요.');
         }
       }
@@ -1381,6 +1458,7 @@
     var rec = findItem(id);
     if(!rec) return;
     var p = rec.p, isHome = rec.home;
+    hideTip();
     if(isHome && state.view!=='home') setView('home');
     state.sel = id;
     var body = document.getElementById('detailBody');
@@ -1418,25 +1496,58 @@
   }
   function highlight(id){
     Object.keys(markers).forEach(function(k){
-      var el = markers[k].getElement();
-      if(el) el.classList.toggle('sel', k===id);
+      var ov = markers[k];
+      if(ov && ov.__el) ov.__el.classList.toggle('sel', k===id);
     });
   }
   function panTo(p){
-    if(!map) return;
-    var ll = p.lat!=null ? [p.lat,p.lng] : [p.area.lat,p.area.lng];
-    var zoom = p.lat!=null ? Math.max(map.getZoom(),15) : Math.max(map.getZoom(),12);
-    map.flyTo(ll, zoom, {duration:0.75});
-    setTimeout(function(){
-      var bottom = isWide()?70:Math.min(window.innerHeight*0.5, 420);
-      if(map) map.panInside(ll, {paddingTopLeft:[60,70], paddingBottomRight:[60,bottom], animate:true});
-    }, 780);
+    if(!kmReady()) return;
+    var ll = llOf(p);
+    if(!ll) return;
+    var lv = Math.min(map.getLevel(), p.lat!=null ? 4 : 7);
+    var zoom = lv < map.getLevel();
+    if(map.getBounds().contain(ll)){
+      map.panTo(ll);
+      if(zoom){
+        setTimeout(function(){ if(kmReady() && map.getLevel() > lv) map.setLevel(lv, {animate:true}); }, 430);
+        setTimeout(keepVisible, 1250);
+      } else {
+        setTimeout(keepVisible, 900);
+      }
+    } else {
+      map.setCenter(ll);
+      if(zoom) map.setLevel(lv, {animate:true});
+      setTimeout(keepVisible, 950);
+    }
+  }
+  /* 상세 시트에 가려지지 않게 선택한 핀이 보이는 자리로 살짝 더 옮긴다 */
+  function keepVisible(){
+    if(!kmReady() || !state.sel) return;
+    var rec = findItem(state.sel);
+    if(!rec || rec.home) return;
+    var ll = llOf(rec.p);
+    if(!ll) return;
+    var el = document.getElementById('map');
+    var h = el.clientHeight, w = el.clientWidth;
+    if(!h || !w) return;
+    var proj = map.getProjection();
+    var pt = proj.containerPointFromCoords(ll);
+    var bottom = isWide() ? 70 : Math.min(window.innerHeight*0.5, 420);
+    var topPad = 70;
+    var targetY = Math.max(topPad+20, Math.min(h-bottom-60, h*0.34));
+    if(pt.x<-w || pt.x>2*w || pt.y<-h || pt.y>2*h) return;
+    if(pt.y > h-bottom-40 || pt.y < topPad){
+      var c = proj.containerPointFromCoords(map.getCenter());
+      var nc = proj.coordsFromContainerPoint(new kakao.maps.Point(c.x, c.y + (pt.y-targetY)));
+      map.panTo(nc);
+    }
   }
   function focusPlace(p){
-    if(!map) return;
-    var ll = p.lat!=null?[p.lat,p.lng]:(p.area?[p.area.lat,p.area.lng]:null);
+    if(!kmReady()) return;
+    var ll = llOf(p);
     if(!ll) return;
-    map.flyTo(ll, p.lat!=null?16:13, {duration:0.9});
+    map.setCenter(ll);
+    map.setLevel(p.lat!=null ? 3 : 7, {animate:true});
   }
 
   /* ---------- mobile list sheet ---------- */
@@ -1567,7 +1678,7 @@
     } else {
       apply(false);
       invalidateSoon();
-      setTimeout(function(){ if(map){ map.invalidateSize({animate:false}); fitTo(filtered(), false); } }, 140);
+      setTimeout(function(){ if(kmReady()){ map.relayout(); fitTo(filtered(), false); renderPins(); } }, 140);
     }
   }
   Array.prototype.forEach.call(document.querySelectorAll('#viewTabs .vtab'), function(b){
@@ -1601,17 +1712,24 @@
   document.getElementById('clr').addEventListener('click', function(){
     qEl.value=''; state.q=''; document.getElementById('searchWrap').classList.remove('has'); refresh(); qEl.focus();
   });
-  document.getElementById('resetBtn').addEventListener('click', function(){ fitTo(filtered(), true, state.zone==='all'); });
+  document.getElementById('resetBtn').addEventListener('click', function(){ fitTo(filtered(), true); });
+  document.getElementById('zoomIn').addEventListener('click', function(){ if(kmReady()) map.setLevel(Math.max(MIN_LV, map.getLevel()-1), {animate:true}); });
+  document.getElementById('zoomOut').addEventListener('click', function(){ if(kmReady()) map.setLevel(Math.min(MAX_LV, map.getLevel()+1), {animate:true}); });
   document.getElementById('findBtn').addEventListener('click', function(){
-    if(!map) return;
+    if(!kmReady()) return;
     if(!navigator.geolocation){ toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
     toast('현재 위치를 찾는 중…');
     navigator.geolocation.getCurrentPosition(function(pos){
-      var ll = [pos.coords.latitude, pos.coords.longitude];
-      map.flyTo(ll, 14, {duration:0.9});
-      L.circleMarker(ll, {radius:8, color:'#0f6b5b', weight:3, fillColor:'#3ec9ab', fillOpacity:.9}).addTo(map)
-        .bindTooltip('내 위치', {permanent:false, direction:'top', className:'ptip'}).openTooltip();
-      toast('지도에서 14줌으로 이동했어요');
+      var ll = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+      if(locOverlay){ locOverlay.setMap(null); locOverlay = null; }
+      var dot = document.createElement('div');
+      dot.className = 'memark';
+      locOverlay = new kakao.maps.CustomOverlay({position:ll, content:dot, xAnchor:0.5, yAnchor:0.5, zIndex:16, clickable:false});
+      locOverlay.setMap(map);
+      if(dot.parentElement) dot.parentElement.style.pointerEvents = 'none';
+      map.setCenter(ll);
+      map.setLevel(4, {animate:true});
+      toast('내 주변으로 지도를 옮겼어요');
     }, function(){ toast('위치 권한이 꺼져 있어요'); }, {timeout:8000, maximumAge:60000});
   });
   document.getElementById('themeBtn').addEventListener('click', function(){
@@ -1623,7 +1741,7 @@
   var invTimer=null;
   function invalidateSoon(){
     clearTimeout(invTimer);
-    invTimer = setTimeout(function(){ if(map) map.invalidateSize({animate:false}); }, 120);
+    invTimer = setTimeout(function(){ if(kmReady()){ map.relayout(); renderPins(); } }, 120);
   }
   window.addEventListener('resize', invalidateSoon);
   window.addEventListener('orientationchange', invalidateSoon);
@@ -1652,14 +1770,15 @@
   renderHome();
 
   window.__mapUnavailable = function(){
-    showMapNote('지도 라이브러리를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
+    showMapNote('지도(Kakao Maps)를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
   };
 
   window.__initMapApp = function(){
     try{
       initMap();
-      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return cluster;}, areaLayer:function(){return areaLayer;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinIcon, isDrink:isDrink, setView:setView, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome};
-      if(location.hash) openFromHash();
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome};
+      // 해시로 미리 연 상세는 지도가 준비된 뒤 한 번 더 열어 지도 이동까지 마무리한다
+      if(location.hash){ hashOpened = ''; openFromHash(); }
     }catch(err){
       console.error(err);
       showMapNote('지도를 불러오지 못했어요. 목록은 정상적으로 사용할 수 있어요.');
@@ -1667,40 +1786,41 @@
     }
   };
 
-  // render the list immediately, then the map once Leaflet arrives
+  // 목록은 먼저 그리고, Kakao Maps SDK 가 준비되면 지도를 켠다
   apply(false, true);
   if(/^h\d+$/.test((location.hash||'').slice(1))) openFromHash();
   else if(/^p\d+$/.test((location.hash||'').slice(1))) setTimeout(function(){ openFromHash(); }, 400);
-  if(window.L && window.L.markerClusterGroup) window.__initMapApp();
 })();
 </script>
 <script>
 (function(){
-  // Load Leaflet + markercluster with a CDN fallback, then boot the map.
-  var CHAIN = [
-    ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'],
-    ['https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js']
-  ];
+  // Kakao Maps JavaScript SDK (autoload=false) → kakao.maps.load → 지도 부트
+  var SRC = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=16080654e590b5cb76028e62db0b0eb6&libraries=clusterer&autoload=false';
+  var done = false;
+  function ready(){ return !!(window.kakao && kakao.maps && kakao.maps.load && window.__initMapApp); }
+  function fail(){
+    if(done) return;
+    done = true;
+    if(window.__mapUnavailable) window.__mapUnavailable();
+  }
   function boot(){
-    if(window.L && window.L.markerClusterGroup && window.__initMapApp) window.__initMapApp();
-    else if(window.__mapUnavailable) window.__mapUnavailable();
+    if(!ready()){ fail(); return; }
+    try{
+      kakao.maps.load(function(){
+        if(done) return;
+        try{ window.__initMapApp(); done = true; }
+        catch(e){ console.error(e); fail(); }
+      });
+    }catch(e){ console.error(e); fail(); }
   }
-  function load(i){
-    if(i>=CHAIN.length){ boot(); return; }
-    var s=document.createElement('script');
-    s.src=CHAIN[i][0]; s.async=false;
-    s.onload=function(){ load(i+1); };
-    s.onerror=function(){
-      var f=document.createElement('script');
-      f.src=CHAIN[i][1]; f.async=false;
-      f.onload=function(){ load(i+1); };
-      f.onerror=function(){ load(i+1); };
-      document.head.appendChild(f);
-    };
-    document.head.appendChild(s);
-  }
-  if(window.L && window.L.markerClusterGroup){ boot(); }
-  else { load(0); }
+  window.addEventListener('load', function(){
+    setTimeout(function(){ if(!done) fail(); }, 12000);
+  });
+  var s = document.createElement('script');
+  s.src = SRC; s.async = false;
+  s.onload = boot;
+  s.onerror = fail;
+  document.head.appendChild(s);
 })();
 </script>
 </body>
