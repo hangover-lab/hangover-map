@@ -666,7 +666,7 @@
     <section class="homepanel" id="homePanel" aria-label="방구석 해장 목록">
       <div class="hphead">
         <div class="hpt">🏠 방구석 해장 <b id="homeCount">37</b>편</div>
-        <div class="hps" id="homeHeadNote">지도에 핀이 없는 편<br>집·편의점·밀키트 해장</div>
+        <div class="hps" id="homeHeadNote">지도에 핀이 없는 편</div>
       </div>
       <div class="hpchips" id="homeCats" role="group" aria-label="방구석 해장 분류"></div>
       <div class="hpbody" id="homeList"></div>
@@ -828,7 +828,7 @@
       '<span class="stamp c-'+p.cat+'"><b>'+c.emoji+'</b><small>'+esc(c.short||c.label)+'</small></span>'+
       '<span class="rb">'+
         '<span class="rname">'+esc(p.name)+homeTags(p)+'</span>'+
-        '<span class="rmeta">'+esc(p.note || c.label)+'</span>'+
+        '<span class="rmeta">'+esc(p.note)+'</span>'+
         (micros?'<span class="rmicro">'+micros+'</span>':'')+
       '</span>'+
     '</button>';
