@@ -828,7 +828,7 @@
       '<span class="stamp c-'+p.cat+'"><b>'+c.emoji+'</b><small>'+esc(c.short||c.label)+'</small></span>'+
       '<span class="rb">'+
         '<span class="rname">'+esc(p.name)+homeTags(p)+'</span>'+
-        '<span class="rmeta">'+esc(p.note)+'</span>'+
+        (p.note?'<span class="rmeta">'+esc(p.note)+'</span>':'')+
         (micros?'<span class="rmicro">'+micros+'</span>':'')+
       '</span>'+
     '</button>';
