@@ -127,6 +127,9 @@
     flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--card);
     display:grid; place-items:center; cursor:pointer; font-size:15px; box-shadow:var(--shadow);
   }
+  .iconbtn svg{display:block; pointer-events:none}
+  .iconbtn.sharebtn{color:var(--gochu); border-color:color-mix(in srgb, var(--gochu) 34%, var(--line)); background:var(--gochu-soft)}
+  .iconbtn.sharebtn:active{transform:scale(.95)}
   .stats{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:1px}
   .stats::-webkit-scrollbar{display:none}
   .stat{
@@ -501,6 +504,16 @@
     flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:var(--card-2);
     color:var(--ink-2); font-size:17px; line-height:1; cursor:pointer; display:grid; place-items:center;
   }
+  .dhacts{flex:0 0 auto; display:flex; align-items:center; gap:6px}
+  .shbtn{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 11px; border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--gochu) 40%, var(--line)); background:var(--gochu-soft); color:var(--gochu);
+    font-size:11.5px; font-weight:800; line-height:1; letter-spacing:-.2px; cursor:pointer; white-space:nowrap;
+    box-shadow:0 1px 2px rgba(70,55,25,.06);
+  }
+  .shbtn svg{width:13px; height:13px; flex:0 0 auto; pointer-events:none}
+  .shbtn:active{transform:scale(.97)}
+  @media (max-width:359px){ .shbtn{padding:0 9px; font-size:11px} }
   .dstars{display:flex; align-items:center; gap:9px; margin:11px 0 2px; flex-wrap:wrap}
   .starline{font-size:19px; letter-spacing:-1px; color:var(--pin-2); line-height:1}
   .starline.s4{color:var(--pin-4)} .starline.s3{color:var(--pin-3)} .starline.s2{color:var(--pin-2)} .starline.s1{color:var(--pin-1)}
@@ -615,6 +628,9 @@
         <h1>숙취남 해장지도</h1>
         <div class="sub" id="subline">@hangover_lab · 해장 맛집 74곳</div>
       </div>
+      <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
+      </button>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="지도 테마 바꾸기" title="라이트/다크">☾</button>
     </div>
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
@@ -717,6 +733,8 @@
   var META = DATA.meta;
   var HOME = DATA.home || [];
   var HCATS = DATA.homeCats || [];
+  var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>';
+  var SHARE_BTN = '<button class="shbtn" type="button" data-act="share" aria-label="링크 공유하기" title="공유하기">'+SHARE_ICON+'공유</button>';
 
   var ZONES = [
     {id:'all',   label:'전체'},
@@ -1416,7 +1434,7 @@
       '<div class="dh"><div>'+
         '<h2 class="dname">'+esc(p.name)+'</h2>'+
         '<div class="dmeta">'+esc([p.region||'지역 미확인', p.mapName&&p.mapName!==p.name?'지도 상호 '+p.mapName:''].filter(Boolean).join(' · '))+' '+tags+'</div>'+
-      '</div><button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div>'+
+      '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
       '<div class="dstars">'+starHtml+'</div>'+
       (p.hangover?'<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.hangover)+'</div></div>':'')+
       '<div class="sect"><h4>'+(drink?'🍺 한잔 맛집 소개':(hasBac(p)?'혈중알코올 (숙취남 측정)':'해장 측정·별점'))+'</h4>'+bacBlock(p)+'</div>'+
@@ -1440,7 +1458,7 @@
       '<div class="dh"><div>'+
         '<h2 class="dname">'+esc(p.name)+'</h2>'+
         '<div class="dmeta">'+c.emoji+' 방구석 해장 '+tags+'</div>'+
-      '</div><button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div>'+
+      '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
       '<div class="dstars"><span class="kindline home">🏠 지도 핀 없이 영상으로 보는 편</span></div>'+
       (viewline.length?'<div class="dviewsline">'+viewline.join(' <span style="opacity:.4">·</span> ')+'</div>':'')+
       '<div class="btns" style="margin-top:11px">'+(vids || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div>'+
@@ -1477,6 +1495,8 @@
       closeDetail();
       setView('map');
     });
+    var shareBtn = body.querySelector('[data-act="share"]');
+    if(shareBtn) shareBtn.addEventListener('click', function(){ shareItem(p, isHome); });
     document.getElementById('detail').scrollTop = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.row'), function(r){
       r.classList.toggle('sel', r.getAttribute('data-id')===id);
@@ -1643,11 +1663,88 @@
 
   /* ---------- toast ---------- */
   var toastTimer=null;
-  function toast(msg){
+  function toast(msg, ms){
     var el = document.getElementById('toast');
     el.textContent = msg; el.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, ms || 2600);
+  }
+
+  /* ---------- share ---------- */
+  function rootUrl(){
+    try{
+      var href = location.href.split('#')[0].split('?')[0];
+      if(location.protocol==='file:') return href;
+      var path = location.pathname.replace(/index\.html$/,'');
+      return location.origin + path;
+    }catch(e){ return location.href.split('#')[0]; }
+  }
+  function pageUrl(id){
+    var base = rootUrl();
+    return id ? base + '#' + id : base;
+  }
+  function copyLink(url){
+    function ok(){ toast('링크를 복사했어요!', 2000); }
+    function legacy(){
+      var ta = null, done = false;
+      try{
+        ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly','');
+        ta.style.position='fixed'; ta.style.top='0'; ta.style.left='-9999px'; ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        if(ta.setSelectionRange) ta.setSelectionRange(0, url.length);
+        done = document.execCommand('copy');
+      }catch(e){ done = false; }
+      if(ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      if(done) ok();
+      else toast('링크 복사에 실패했어요. 주소창의 주소를 복사해 주세요.', 2600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(ok, legacy);
+    } else {
+      legacy();
+    }
+  }
+  function shareOut(data){
+    var url = data.url;
+    if(navigator.share){
+      try{
+        navigator.share({title:data.title, text:data.text, url:url}).then(null, function(err){
+          var name = (err && err.name) || '';
+          if(name==='AbortError') return;   /* 사용자가 공유를 취소한 경우: 아무 것도 띄우지 않는다 */
+          copyLink(url);
+        });
+        return;
+      }catch(e){
+        copyLink(url);
+        return;
+      }
+    }
+    copyLink(url);
+  }
+  function shareMap(){
+    var parts = [];
+    if(META && META.hangover) parts.push('해장집 '+META.hangover+'곳');
+    if(META && META.drink) parts.push('한잔 맛집 '+META.drink+'곳');
+    if(META && META.home) parts.push('방구석 해장 '+META.home+'편');
+    shareOut({
+      title:'숙취남 해장지도 · @hangover_lab',
+      text:(parts.length?parts.join(' · ')+'을 한 장에. ':'')+'숙취남 해장지도',
+      url:pageUrl()
+    });
+  }
+  function shareItem(p, isHome){
+    var url = pageUrl(p.id);
+    var text;
+    if(isHome){
+      text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 숙취남 해장지도';
+    } else {
+      var kind = isDrink(p) ? '🍺 한잔 맛집' : '🔥 해장집';
+      text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 숙취남 해장지도';
+    }
+    shareOut({title:'숙취남 해장지도 · '+p.name, text:text, url:url});
   }
 
   /* ---------- wiring ---------- */
@@ -1737,6 +1834,7 @@
   document.getElementById('themeBtn').addEventListener('click', function(){
     state.theme = state.theme==='dark'?'light':'dark'; applyTheme();
   });
+  document.getElementById('shareTopBtn').addEventListener('click', shareMap);
   document.getElementById('scrim').addEventListener('click', closeDetail);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
   window.addEventListener('hashchange', function(){ openFromHash(); });
@@ -1778,7 +1876,7 @@
   window.__initMapApp = function(){
     try{
       initMap();
-      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome};
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl};
       // 해시로 미리 연 상세는 지도가 준비된 뒤 한 번 더 열어 지도 이동까지 마무리한다
       if(location.hash){ hashOpened = ''; openFromHash(); }
     }catch(err){
