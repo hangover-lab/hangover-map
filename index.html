@@ -224,7 +224,7 @@
     background:var(--pc,var(--pin-4)); color:#fff; font-size:8.5px; font-weight:800; line-height:1;
     letter-spacing:-.2px; vertical-align:middle; border:1px solid rgba(0,0,0,.06); white-space:nowrap;
   }
-  .legend i.lgpin .fl{font-size:8.5px; line-height:1}
+  .legend i.lgpin .fl{font-size:8.5px; line-height:1; filter:brightness(0) invert(1)}
   .legend i.lgpin.s4{--pc:var(--pin-4)} .legend i.lgpin.s3{--pc:var(--pin-3)}
   .legend i.lgpin.s2{--pc:var(--pin-2)} .legend i.lgpin.s1{--pc:var(--pin-1)}
   .legend i.lgpin.numb{--pc:var(--pin-num)} .legend i.lgpin.beer{--pc:var(--beer); border-radius:4px; padding:0 4px}
@@ -264,7 +264,7 @@
   .pin.hp i.b b{
     transform:none; display:inline-flex; align-items:center; gap:2px; white-space:nowrap; letter-spacing:-.2px;
   }
-  .pin.hp .fl{font-size:11px; line-height:1; filter:drop-shadow(0 1px 0 rgba(0,0,0,.22))}
+  .pin.hp .fl{font-size:11px; line-height:1; filter:brightness(0) invert(1) drop-shadow(0 1px 0 rgba(0,0,0,.2))}
   .pin.hp::after{
     content:''; position:absolute; left:50%; bottom:3px; width:11px; height:11px; z-index:-1;
     transform:translateX(-50%) rotate(45deg); background:var(--pc,#888);
