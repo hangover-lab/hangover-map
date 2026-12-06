@@ -123,6 +123,7 @@
   h1{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.12; white-space:nowrap}
   .sub{margin-top:2px; font-size:10.5px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase;
       font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  @media (max-width:430px){ .sub .hd{display:none} }
   .iconbtn{
     flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--card);
     display:grid; place-items:center; cursor:pointer; font-size:15px; box-shadow:var(--shadow);
@@ -626,7 +627,7 @@
       <div class="logo" aria-hidden="true">해장</div>
       <div class="brandtxt">
         <h1>숙취남 해장지도</h1>
-        <div class="sub" id="subline">@hangover_lab · 오늘의해장·오늘의음주 74곳</div>
+        <div class="sub" id="subline"><span class="hd">@hangover_lab · </span><span id="substat">오늘의해장·오늘의음주 74곳</span></div>
       </div>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
@@ -770,6 +771,7 @@
   function kindLabel(id){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===id) return KINDS[i].label; return '전체'; }
   function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
   function typeLabel(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i].label; return '전체'; }
+  function setSub(t){ var el=document.getElementById('substat'); if(el) el.textContent = t; else document.getElementById('subline').textContent = t; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(v){
     if(v==null) return null;
@@ -919,7 +921,7 @@
         '<span class="stat pinonly"><b>'+ce+'</b>편 실험·기타</span>'+
         '<span class="stat teal"><b>'+vw+'</b>편 조회수</span>'+
         visitChipHtml();
-      document.getElementById('subline').textContent = '@hangover_lab · 방구석 해장 ' + HOME.length + '편';
+      setSub('방구석 해장 ' + HOME.length + '편');
       paintVisit();
       return;
     }
@@ -935,7 +937,7 @@
       '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
       '<span class="stat"><b>'+rated+'</b>곳 별점</span>'+
       visitChipHtml();
-    document.getElementById('subline').textContent = '@hangover_lab · 오늘의해장 ' + hang + ' · 오늘의음주 ' + drink;
+    setSub('오늘의해장 ' + hang + ' · 오늘의음주 ' + drink);
     paintVisit();
   }
 
