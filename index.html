@@ -140,6 +140,11 @@
   .stat.hot b{color:var(--gochu)}
   .stat.beer b{color:var(--beer)}
   .stat.teal b{color:var(--teal)}
+  .stat.visit{display:none; gap:5px}
+  .stat.visit.on{display:inline-flex}
+  .stat.visit .eye{font-size:11px; line-height:1; opacity:.85}
+  .stat.visit b{color:var(--gochu)}
+  @media (max-width:560px){ .stat.visit.on{order:-1} }
 
   .search{position:relative; display:flex}
   .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none}
@@ -733,8 +738,47 @@
       '<span class="stat beer"><b>'+drink+'</b>곳 한잔</span>'+
       '<span class="stat pinonly"><b>'+located+'</b>곳 위치</span>'+
       '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
-      '<span class="stat"><b>'+rated+'</b>곳 별점</span>';
+      '<span class="stat"><b>'+rated+'</b>곳 별점</span>'+
+      '<span class="stat visit" id="visitChip" title="사이트 누적 방문 수" aria-label="누적 방문 수"><span class="eye" aria-hidden="true">👀</span><b id="visitN">0</b>명 방문</span>';
     document.getElementById('subline').textContent = '@hangover_lab · 해장 ' + hang + ' · 한잔 ' + drink;
+    paintVisit();
+  }
+
+  /* ---------- 누적 방문 수 (Abacus 무료 카운터, 회원가입·서버 불필요) ---------- */
+  var VISIT_NS = 'hangover-lab.github.io';
+  var VISIT_LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var VISIT_KEY = VISIT_LOCAL ? 'hangover-map-preview' : 'hangover-map';
+  var visitN = null;
+
+  function paintVisit(){
+    var chip = document.getElementById('visitChip');
+    if(!chip) return;
+    if(visitN == null){ chip.className = 'stat visit'; return; }
+    var n = document.getElementById('visitN');
+    if(n) n.textContent = Number(visitN).toLocaleString('ko-KR');
+    chip.className = 'stat visit on';
+  }
+
+  function loadVisitCount(){
+    var acted = false;
+    try{ acted = sessionStorage.getItem('hm.visit') === '1'; }catch(e){}
+    var action = acted ? 'get' : 'hit';  /* 한 세션에 한 번만 +1, 이후 새로고침은 읽기만 */
+    var url = 'https://abacus.jasoncameron.dev/' + action + '/' +
+              encodeURIComponent(VISIT_NS) + '/' + encodeURIComponent(VISIT_KEY);
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 6000) : null;
+    function done(){ if(timer){ clearTimeout(timer); timer = null; } }
+    fetch(url, {cache:'no-store', signal: ctrl ? ctrl.signal : undefined})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){
+        var v = d && d.value;
+        if(typeof v !== 'number' || !isFinite(v)) throw new Error('bad payload');
+        visitN = v;
+        if(action === 'hit'){ try{ sessionStorage.setItem('hm.visit','1'); }catch(e){} }
+        paintVisit();
+        done();
+      })
+      .catch(function(){ done(); });  /* 카운터가 응답하지 않아도 지도·목록은 그대로 동작 */
   }
 
   /* ---------- chips ---------- */
@@ -1357,6 +1401,7 @@
   renderStats();
   renderChips();
   applyTheme();
+  loadVisitCount();
 
   window.__mapUnavailable = function(){
     showMapNote('지도 라이브러리를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
