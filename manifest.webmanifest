@@ -1,0 +1,40 @@
+{
+  "id": "/hangover-map/",
+  "name": "숙취남 해장지도",
+  "short_name": "해장지도",
+  "description": "숙취남(@hangover_lab)이 다녀온 해장집과 한잔 맛집을 지도에서 보는 앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/hangover-map/",
+  "scope": "/hangover-map/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f1e6",
+  "theme_color": "#c63d1f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
