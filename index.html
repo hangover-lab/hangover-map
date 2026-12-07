@@ -631,6 +631,7 @@
   }
   .lb.on{display:inline-block}
   .top5{margin:1px 0 2px; padding:7px 8px 4px; border:1px solid var(--line); border-radius:14px; background:var(--card)}
+  .t5wrap{grid-column:1/-1}
   .top5 .t5h{display:flex; align-items:baseline; gap:6px; padding:1px 3px 5px}
   .top5 .t5h b{font-size:12px; font-weight:800; letter-spacing:-.2px; color:var(--ink)}
   .top5 .t5h span{margin-left:auto; font-size:10px; color:var(--muted)}
@@ -1006,7 +1007,7 @@
   }
 
   /* ---------- state ---------- */
-  var state = { view:'map', hcat:'all', zone:'all', kind:'all', type:'all', q:'', sel:null, theme:'light', list:[] };
+  var state = { view:'map', hcat:'all', zone:'all', kind:'all', type:'all', q:'', sel:null, theme:'light', list:[], hlist:[] };
   try{
     var t = localStorage.getItem('hm.theme');
     if(t==='dark'||t==='light') state.theme=t;
@@ -1093,10 +1094,11 @@
     var el = document.getElementById('homeList');
     if(!el) return;
     var list = homeFiltered();
+    state.hlist = list;
     var html = list.map(homeRowHtml).join('');
     var empty = '<div class="empty'+(list.length?'':' on')+'" style="grid-column:1/-1"><b>🏠</b>조건에 맞는 방구석 해장이 없어요.<br>검색어나 분류를 풀어 보세요.</div>';
     var foot = '<div class="hpfoot">🏠 <b>방구석 해장</b>은 지도에 핀을 찍지 않는 편이에요. 집밥·편의점·밀키트로 해본 해장과 해장 실험을 모았고, 카드를 누르면 유튜브 쇼츠·인스타 릴스를 바로 볼 수 있어요. 조회수는 확인된 편만 표시하고 많은 순서대로 놓았습니다.</div>';
-    el.innerHTML = empty + html + (list.length?foot:'');
+    el.innerHTML = '<div class="t5wrap" id="top5Home">'+top5Html(list)+'</div>' + empty + html + (list.length?foot:'');
     Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
       b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
     });
@@ -2277,9 +2279,9 @@
       el.textContent = n > 0 ? ('❤️ ' + n) : '';
       el.classList.toggle('on', n > 0);
     });
-    ['top5Side','top5Mob'].forEach(function(wid){
-      var w = document.getElementById(wid); if(!w) return;
-      w.innerHTML = top5Html(state.list || []);
+    [['top5Side', state.list], ['top5Mob', state.list], ['top5Home', state.hlist]].forEach(function(pair){
+      var w = document.getElementById(pair[0]); if(!w) return;
+      w.innerHTML = top5Html(pair[1] || []);
       Array.prototype.forEach.call(w.querySelectorAll('.t5row'), function(b){
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
       });
@@ -2961,7 +2963,7 @@
   window.__initMapApp = function(){
     try{
       initMap();
-      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync};
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync, likes:function(){return LIKES;}, likeSync:likeSync, likeToggle:likeToggle, paintLikes:paintLikes, top5:function(){return top5Html(state.list||[]);}};
       // 해시로 미리 연 상세는 지도가 준비된 뒤 한 번 더 열어 지도 이동까지 마무리한다
       if(location.hash){ hashOpened = ''; openFromHash(); }
     }catch(err){
