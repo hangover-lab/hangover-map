@@ -10,6 +10,15 @@
 
 지도 © Kakao Maps
 
+## 📊 가게정보 — 구글 시트에서 바로 수정
+
+가게 이름·대표메뉴·한 줄 코멘트·별점·주소·좌표·수치·영상 링크를 구글 시트에서 고치면 사이트에 바로 반영됩니다. 첫 화면은 내장 데이터로 즉시 그리고, 백그라운드에서 시트를 받아 바뀐 것만 다시 그립니다.
+
+- 시트: **「숙취남 해장지도 가게정보」** (탭 `가게정보` · `안내`) — https://docs.google.com/spreadsheets/d/1E1w6Ixi8Aq1pn_0l0fwme6yjt4zcLJzwG70pB6yrv24/edit
+- 열: `id` · `tab`(나가서/방구석) · `place` · `category`(오늘의해장/오늘의음주/집밥·라면 등) · `region` · `menu` · `stars` · `comment` · `hangover` · `address` · `lat` · `lng` · `bac_before` · `bac_after` · `bac_1h` · `youtube_url` · `insta_url` · `status`(visible/hidden)
+- 행을 지우지 않고 `status`를 `hidden`으로 두면 숨김, `visible`로 되돌리면 다시 보입니다. 맨 아래에 행을 추가하면 새 가게·편이 목록에 나옵니다.
+- 서버: 같은 Apps Script 웹 앱의 `?mode=places` (JSONP `callback` 지원). 한줄평 API(`place_id`, POST 등록)는 그대로입니다.
+
 ## 💬 한줄평(댓글) — 구글 시트 연동
 
 가게·방구석 해장 상세 시트 맨 아래에서 **로그인 없이** 닉네임(최대 20자)·한줄평(최대 300자)을 남길 수 있습니다.

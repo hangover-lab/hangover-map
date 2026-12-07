@@ -1958,6 +1958,219 @@
     });
   }
 
+  /* ---------- 가게정보(구글 시트) 연동 ---------- */
+  var PLACES_SEQ = 0;
+  function sheetNum(v){
+    if(v==null || v==='') return null;
+    var n = parseFloat(String(v).replace(/[^0-9.\-]/g,''));
+    return isNaN(n) ? null : n;
+  }
+  function sheetBac(v){
+    if(v==null || v==='') return null;
+    var s = String(v).trim();
+    if(/^-?\d+(\.\d+)?$/.test(s)) s = s + '%';
+    return s;
+  }
+  function sheetYT(r, oldYt){
+    var u = String(r.youtube_url||'').trim();
+    if(!u) return [];
+    var old = (oldYt||[])[0];
+    return [{url:u, views:(old && old.url===u) ? old.views : null}];
+  }
+  function sheetIG(r){
+    var u = String(r.insta_url||'').trim();
+    return u ? [u] : [];
+  }
+  function sheetStars(r){
+    if(r.stars==null || r.stars==='') return null;
+    var n = Number(r.stars);
+    return isNaN(n) ? null : n;
+  }
+  function sheetId(r){
+    var id = String(r.id||'').trim();
+    if(id) return id;
+    var s = String(r.place||'') + '|' + String(r.region||'');
+    var h = 0;
+    for(var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; }
+    return 'u' + h.toString(36);
+  }
+  function sheetBlank(){
+    return {id:'', name:'', menu:'', region:null, addr:null, note:'', hangover:'', stars:null, ratingStatus:null,
+      bac:null, yt:[], ig:[], lat:null, lng:null, area:null, unknown:false, conf:null, coordNote:null,
+      mapsUrl:null, mapName:null, franchise:false, sponsor:false, kind:'hangover', kindNote:''};
+  }
+  function mergePlace(p, r){
+    var drink = String(r.category||'').indexOf('음주')>=0;
+    var lat = sheetNum(r.lat), lng = sheetNum(r.lng);
+    var hasPin = lat!=null && lng!=null;
+    var before = sheetBac(r.bac_before), after = sheetBac(r.bac_after), hour = sheetBac(r.bac_1h);
+    var bac = (before||after||hour) ? {before:before, after:after, hour:hour, note:null} : null;
+    return {
+      id: p.id,
+      name: String(r.place||'').trim() || p.name,
+      menu: String(r.menu||'').trim(),
+      region: String(r.region||'').trim() || null,
+      addr: String(r.address||'').trim() || null,
+      note: String(r.comment||'').trim(),
+      hangover: String(r.hangover||'').trim(),
+      stars: drink ? null : sheetStars(r),
+      ratingStatus: p.ratingStatus,
+      bac: bac,
+      yt: sheetYT(r, p.yt),
+      ig: sheetIG(r),
+      lat: lat, lng: lng,
+      area: hasPin ? null : p.area,
+      unknown: false,
+      conf: p.conf,
+      coordNote: p.coordNote,
+      mapsUrl: p.mapsUrl,
+      mapName: p.mapName,
+      franchise: p.franchise,
+      sponsor: p.sponsor,
+      kind: drink ? 'drink' : 'hangover',
+      kindNote: p.kindNote
+    };
+  }
+  function rowToPlace(r){
+    var p = sheetBlank();
+    p.id = sheetId(r);
+    return mergePlace(p, r);
+  }
+  function mergeHome(h, r){
+    var url = String(r.youtube_url||'').trim();
+    var keep = !!(h && h.yt && h.yt===url);
+    return {
+      id: h ? h.id : sheetId(r),
+      name: String(r.place||'').trim() || (h?h.name:''),
+      cat: h ? h.cat : '',
+      catLabel: String(r.category||'').trim() || (h?h.catLabel:''),
+      note: String(r.comment||'').trim(),
+      yt: url || (h?h.yt:null),
+      ig: String(r.insta_url||'').trim() || (h?h.ig:null),
+      views: keep ? h.views : null,
+      viewsN: keep ? h.viewsN : 0,
+      igViews: keep ? h.igViews : null,
+      badge: h ? h.badge : null,
+      sourceKind: h ? h.sourceKind : null
+    };
+  }
+  function rowToHome(r){ return mergeHome(null, r); }
+  function isHidden(r){
+    var st = String(r.status||'').trim().toLowerCase();
+    return !!st && st !== 'visible';
+  }
+  function sheetApply(rows){
+    var byId = {}, seen = {};
+    for(var i=0;i<rows.length;i++){
+      var rid = sheetId(rows[i]);
+      if(!rid || byId[rid]) continue;
+      byId[rid] = rows[i];
+    }
+    var places = [], home = [];
+    PLACES.forEach(function(p){
+      var r = byId[p.id];
+      if(!r){ places.push(p); return; }
+      seen[p.id] = 1;
+      if(isHidden(r)) return;
+      places.push(mergePlace(p, r));
+    });
+    HOME.forEach(function(h){
+      var r = byId[h.id];
+      if(!r){ home.push(h); return; }
+      seen[h.id] = 1;
+      if(isHidden(r)) return;
+      home.push(mergeHome(h, r));
+    });
+    for(var k=0;k<rows.length;k++){
+      var row = rows[k], id = sheetId(row);
+      if(!id || seen[id] || isHidden(row)) continue;
+      seen[id] = 1;
+      if(String(row.tab||'').indexOf('방구석')>=0) home.push(rowToHome(row));
+      else places.push(rowToPlace(row));
+    }
+    PLACES.length = 0; Array.prototype.push.apply(PLACES, places);
+    HOME.length = 0; Array.prototype.push.apply(HOME, home);
+    var byLabel = {};
+    HCATS.forEach(function(c){ byLabel[c.label] = c; });
+    home.forEach(function(p){
+      var label = p.catLabel || '방구석';
+      p.catLabel = label;
+      var c = byLabel[label];
+      if(!c){
+        c = {id:'x'+label, label:label, emoji:'🏠', short:label, n:0};
+        byLabel[label] = c; HCATS.push(c);
+      }
+      p.cat = c.id;
+    });
+    HCATS.forEach(function(c){ c.n = (c.id==='all') ? home.length : home.filter(function(p){ return p.cat===c.id; }).length; });
+    META.total = PLACES.length;
+    META.home = HOME.length;
+    META.hangover = PLACES.filter(function(p){ return !isDrink(p); }).length;
+    META.drink = PLACES.length - META.hangover;
+    var catOk = false;
+    for(var m=0;m<HCATS.length;m++) if(HCATS[m].id===state.hcat) catOk = true;
+    if(!catOk) state.hcat = 'all';
+  }
+  function rebuildPins(){
+    if(!kmReady()) return;
+    Object.keys(markers).forEach(function(id){ try{ markers[id].setMap(null); }catch(e){} delete markers[id]; });
+    Object.keys(areaMarkers).forEach(function(id){ try{ areaMarkers[id].setMap(null); }catch(e){} delete areaMarkers[id]; });
+    PLACES.forEach(addPlaceOverlay);
+  }
+  function sheetRedraw(){
+    if(state.sel && !findItem(state.sel)) closeDetail();
+    rebuildPins();
+    renderStats();
+    renderChips();
+    apply(false);
+    renderHomeChips();
+    renderHome();
+    if(state.sel){
+      var rec = findItem(state.sel);
+      if(rec){
+        var body = document.getElementById('detailBody');
+        body.innerHTML = rec.home ? homeDetailHtml(rec.p) : detailHtml(rec.p);
+        if(typeof cmtBind === 'function') cmtBind(rec.p);
+        var xb = document.getElementById('detailClose');
+        if(xb) xb.addEventListener('click', closeDetail);
+        var sb = body.querySelector('[data-act="show"]');
+        if(sb) sb.addEventListener('click', function(){ closeDetail(); focusPlace(rec.p); });
+        var mb = body.querySelector('[data-act="tomap"]');
+        if(mb) mb.addEventListener('click', function(){ closeDetail(); setView('map'); });
+        var shb = body.querySelector('[data-act="share"]');
+        if(shb) shb.addEventListener('click', function(){ shareItem(rec.p, rec.home); });
+      }
+    }
+  }
+  function sheetLoad(){
+    return new Promise(function(resolve){
+      var name = '__plc' + (++PLACES_SEQ) + '_' + Math.floor(Math.random()*1e6);
+      var sc = document.createElement('script'), done = false;
+      var timer = setTimeout(function(){ fin({ok:false, error:'timeout'}); }, 12000);
+      function fin(d){
+        if(done) return; done = true; clearTimeout(timer);
+        try{ delete window[name]; }catch(e){ window[name] = null; }
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        resolve(d || {ok:false, error:'empty'});
+      }
+      window[name] = fin;
+      sc.onerror = function(){ fin({ok:false, error:'network'}); };
+      sc.src = CMT_API + '?mode=places&callback=' + name + '&_=' + Date.now();
+      document.head.appendChild(sc);
+    });
+  }
+  function sheetSync(){
+    return sheetLoad().then(function(res){
+      if(!res || !res.ok || !res.rows) throw new Error((res && res.error) || 'bad payload');
+      sheetApply(res.rows);
+      sheetRedraw();
+      return res.rows.length;
+    }).catch(function(err){
+      try{ console.warn('[가게정보] 시트를 불러오지 못해 내장 데이터로 표시합니다', err); }catch(e){}
+      return -1;
+    });
+  }
+
   /* ---------- share ---------- */
   function rootUrl(){
     try{
@@ -2157,6 +2370,9 @@
   renderHomeChips();
   renderHome();
 
+  /* 가게정보 시트는 첫 화면을 그린 뒤 백그라운드로 받아 반영한다 (초기 로딩은 내장 데이터로 0ms 유지) */
+  setTimeout(function(){ if(typeof sheetSync === 'function') sheetSync(); }, 60);
+
   window.__mapUnavailable = function(){
     showMapNote('지도(Kakao Maps)를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
   };
@@ -2164,7 +2380,7 @@
   window.__initMapApp = function(){
     try{
       initMap();
-      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl};
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync};
       // 해시로 미리 연 상세는 지도가 준비된 뒤 한 번 더 열어 지도 이동까지 마무리한다
       if(location.hash){ hashOpened = ''; openFromHash(); }
     }catch(err){
