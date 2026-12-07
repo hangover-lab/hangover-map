@@ -198,8 +198,33 @@
   .chip[aria-pressed="true"] .n{opacity:.75}
   .chip.zone[aria-pressed="true"]{background:var(--gochu); border-color:var(--gochu); color:#fff}
   .chip.type[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
-  .chip.kind[aria-pressed="true"].k-hang{background:var(--gochu); border-color:var(--gochu); color:#fff}
-  .chip.kind[aria-pressed="true"].k-drink{background:var(--beer); border-color:var(--beer); color:#fff}
+  /* 종류 필터: 지도 핀 색과 통일 — 🔥 오늘의해장 = --pin-4, 🍺 오늘의음주 = --beer, 🙋 유저 제보 = #059669 */
+  .chip.kind{--kc:var(--ink); --kink:var(--ink)}
+  .chip.kind.k-hang{--kc:var(--pin-4); --kink:var(--pin-4)}
+  .chip.kind.k-drink{--kc:var(--beer); --kink:var(--beer)}
+  .chip.kind.k-report{--kc:#059669; --kink:#047857}
+  html[data-theme="dark"] .chip.kind.k-report{--kink:#34d399}
+  .chip.kind:is(.k-hang,.k-drink,.k-report):not([aria-pressed="true"]){
+    background:color-mix(in srgb, var(--kc) 9%, var(--card));
+    border-color:color-mix(in srgb, var(--kc) 44%, var(--line));
+    color:var(--kink);
+  }
+  html[data-theme="dark"] .chip.kind:is(.k-hang,.k-drink,.k-report):not([aria-pressed="true"]){
+    background:color-mix(in srgb, var(--kc) 16%, var(--card));
+    border-color:color-mix(in srgb, var(--kc) 40%, var(--line));
+  }
+  .chip.kind:is(.k-hang,.k-drink,.k-report):not([aria-pressed="true"]) .n{color:var(--kink); opacity:.72}
+  .chip.kind[aria-pressed="true"]{
+    background:var(--kc); border-color:var(--kc);
+    box-shadow:0 1px 2px color-mix(in srgb, var(--kc) 30%, transparent), 0 4px 12px color-mix(in srgb, var(--kc) 22%, transparent);
+  }
+  .chip.kind:is(.k-hang,.k-drink,.k-report)[aria-pressed="true"]{color:#fff}
+  .chip.kind:is(.k-hang,.k-drink,.k-report)[aria-pressed="true"] .n{color:#fff; opacity:.85}
+  /* 다크모드에서 밝은 핀 색(주황·보라) 위 흰 글씨는 대비가 약해 어두운 글씨로 */
+  html[data-theme="dark"] .chip.kind.k-hang[aria-pressed="true"],
+  html[data-theme="dark"] .chip.kind.k-drink[aria-pressed="true"]{color:#1b1109}
+  html[data-theme="dark"] .chip.kind.k-hang[aria-pressed="true"] .n,
+  html[data-theme="dark"] .chip.kind.k-drink[aria-pressed="true"] .n{color:#1b1109; opacity:.7}
   .filterline.off{opacity:.4; filter:grayscale(.5)}
   .filterline.off .chips{pointer-events:none}
 
@@ -703,7 +728,7 @@
   .tag.report{background:rgba(5,150,105,.12); color:#047857; font-size:9.5px}
   .stamp.report{--pc:#059669; --pc-soft:rgba(5,150,105,.12)}
   .stamp.report b{font-size:16px; letter-spacing:0}
-  .chip.kind[aria-pressed="true"].k-report{background:#059669; border-color:#059669; color:#fff}
+  .chip.kind.k-report[aria-pressed="true"]{background:#059669; border-color:#059669; color:#fff}
   .stat.report b{color:#059669}
   .conf.report{background:rgba(5,150,105,.12); color:#047857}
   .kindline.report{background:rgba(5,150,105,.12); color:#047857}
