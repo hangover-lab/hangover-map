@@ -1211,8 +1211,12 @@
       }
       return true;
     }).sort(function(a,b){
+      /* 해장력 별표 많은 순(별표 없는 편은 뒤) → 같은 별표면 조회수 많은 순 → 이름 */
+      var sa = a.stars==null ? -1 : a.stars, sb = b.stars==null ? -1 : b.stars;
+      if(sb!==sa) return sb-sa;
       var va = a.viewsN||0, vb = b.viewsN||0;
-      return vb-va;
+      if(vb!==va) return vb-va;
+      return a.name.localeCompare(b.name,'ko');
     });
   }
   function homeTags(p){
@@ -1259,7 +1263,7 @@
     state.hlist = list;
     var html = list.map(homeRowHtml).join('');
     var empty = '<div class="empty'+(list.length?'':' on')+'" style="grid-column:1/-1"><b>🏠</b>조건에 맞는 방구석 해장이 없어요.<br>검색어나 분류를 풀어 보세요.</div>';
-    var foot = '<div class="hpfoot">🏠 <b>방구석 해장</b>은 지도에 핀을 찍지 않는 편이에요. 집밥·편의점·밀키트로 해본 해장과 해장 실험을 모았고, 카드를 누르면 유튜브 쇼츠·인스타 릴스를 바로 볼 수 있어요. 조회수는 확인된 편만 표시하고 많은 순서대로 놓았습니다.</div>';
+    var foot = '<div class="hpfoot">🏠 <b>방구석 해장</b>은 지도에 핀을 찍지 않는 편이에요. 집밥·편의점·밀키트로 해본 해장과 해장 실험을 모았고, 카드를 누르면 유튜브 쇼츠·인스타 릴스를 바로 볼 수 있어요. 목록은 해장력 별표가 많은 순서로 놓았고, 별표가 같으면 조회수가 많은 순서예요. 조회수는 확인된 편만 표시합니다.</div>';
     el.innerHTML = '<div class="t5wrap" id="top5Home">'+top5Html(list)+'</div>' + empty + html + (list.length?foot:'');
     Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
       b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
