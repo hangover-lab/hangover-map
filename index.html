@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="숙취남(@hangover_lab)이 다녀온 오늘의해장 40곳과 오늘의음주 39곳. 해장력 별점과 음주측정 수치, 영상으로 확인하는 해장 지도. 지도에 핀이 없는 집밥·편의점·밀키트 방구석 해장 33편도 한 탭에.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="숙취남 해장지도 · @hangover_lab">
+<meta property="og:title" content="해장지도">
 <meta property="og:description" content="오늘의해장 40곳(별점·음주측정 수치)과 오늘의음주 39곳을 핀 모양·색으로 구분한 지도. 포항·부산·경북경남·전국. 집밥·편의점·밀키트 방구석 해장 33편도.">
 <meta property="og:url" content="https://hangover-lab.github.io/hangover-map/">
-<meta property="og:site_name" content="숙취남 해장지도">
+<meta property="og:site_name" content="해장지도">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#c63d1f">
 <meta name="theme-color" content="#f2ecdd" media="(display-mode: browser)">
@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="해장지도">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c63d1f'/%3E%3Cpath d='M32 13c-9.4 0-17 7.6-17 17 0 12.8 17 25 17 25s17-12.2 17-25c0-9.4-7.6-17-17-17z' fill='%23fff'/%3E%3Ccircle cx='32' cy='30' r='6.5' fill='%23c63d1f'/%3E%3C/svg%3E">
-<title>숙취남 해장지도 · @hangover_lab</title>
+<title>해장지도</title>
 <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
 <link rel="preconnect" href="https://t1.kakaocdn.net" crossorigin>
 <link rel="preconnect" href="https://mts.kakaocdn.net" crossorigin>
@@ -837,7 +837,7 @@
     <div class="brandline">
       <div class="logo" aria-hidden="true">해장</div>
       <div class="brandtxt">
-        <h1>숙취남 해장지도</h1>
+        <h1>해장지도</h1>
         <div class="sub" id="subline"><span class="hd">@hangover_lab · </span><span id="substat">오늘의해장·오늘의음주 79곳</span></div>
       </div>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
@@ -880,7 +880,7 @@
     </aside>
 
     <div class="mapwrap" id="mapWrap">
-      <div id="map" role="application" aria-label="숙취남 해장지도"></div>
+      <div id="map" role="application" aria-label="해장지도"></div>
       <div class="mapzoom" id="mapZoom">
         <button type="button" id="zoomIn" aria-label="지도 확대" title="확대">+</button>
         <button type="button" id="zoomOut" aria-label="지도 축소" title="축소">−</button>
@@ -3069,8 +3069,8 @@
     if(META && META.home) parts.push('방구석 해장 '+META.home+'편');
     if(REPORTS.length) parts.push('유저 제보 '+REPORTS.length+'곳');
     shareOut({
-      title:'숙취남 해장지도 · @hangover_lab',
-      text:(parts.length?parts.join(' · ')+'을 한 장에. ':'')+'숙취남 해장지도',
+      title:'해장지도',
+      text:(parts.length?parts.join(' · ')+'을 한 장에. ':'')+'해장지도',
       url:pageUrl()
     });
   }
@@ -3078,12 +3078,12 @@
     var url = pageUrl(p.id);
     var text;
     if(isHome){
-      text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 숙취남 해장지도';
+      text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 해장지도';
     } else {
       var kind = isDrink(p) ? '🍺 오늘의음주' : '🔥 오늘의해장';
-      text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 숙취남 해장지도';
+      text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
     }
-    shareOut({title:'숙취남 해장지도 · '+p.name, text:text, url:url});
+    shareOut({title:'해장지도 · '+p.name, text:text, url:url});
   }
 
   /* ---------- wiring ---------- */
