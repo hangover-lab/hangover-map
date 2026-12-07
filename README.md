@@ -27,3 +27,13 @@
 - 열: `id` · `place_id` · `place_name` · `nickname` · `comment` · `created_at` · `status`
 - **관리 방법**: `status`가 `visible`(또는 빈칸)인 행만 지도에 보입니다. `hidden`으로 바꾸거나 행을 지우면 즉시 사라집니다.
 - 서버: Apps Script 웹 앱 **「숙취남 해장지도 댓글 API」** (실행: 나 · 액세스: 모든 사용자). 조회는 JSONP(`/exec?place_id=p75&callback=cb`), 등록은 `text/plain` POST.
+
+## 🙋 유저 제보 — 방문자가 로그인 없이 핀 찍기
+
+방문자가 가게를 추천하면 지도에 **🙋 유저 제보** 핀(청록색)이 바로 뜹니다. 숙취남이 직접 다녀온 🔥 오늘의해장·🍺 오늘의음주 핀과 색·모양·아이콘으로 구분됩니다.
+
+- 저장 위치: 구글 시트 **「숙취남 해장지도 댓글」** (탭 `유저제보`) — https://docs.google.com/spreadsheets/d/1dCiRkap94dU6JIamO0fYO4mZyJmrzE2tG5u2hr78EoM/edit
+- 열: `id` · `place` · `region` · `menu` · `comment` · `address` · `lat` · `lng` · `nickname` · `created_at` · `status`
+- **관리 방법**: `status`가 `visible`(또는 빈칸)인 행만 지도에 보입니다. `hidden`으로 바꾸거나 행을 지우면 즉시 사라집니다.
+- 입력: 지도 위 **`📍 제보하기`** → 가게 이름(필수)·동네/지역·추천 메뉴·한줄 추천 이유·주소·닉네임(비우면 익명) → **`📍 지도에서 위치 찍기`**로 지도를 한 번 눌러 좌표를 지정(안 찍어도 목록에는 등록).
+- 서버: 같은 Apps Script 웹 앱의 `?mode=reports`(JSONP) 조회, `{"action":"report", ...}` `text/plain` POST 등록. 길이 제한: 가게명 50 · 지역 40 · 메뉴 60 · 추천이유 200 · 주소 100 · 닉네임 20자.
