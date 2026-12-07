@@ -2020,7 +2020,7 @@
       ig: sheetIG(r),
       lat: lat, lng: lng,
       area: hasPin ? null : p.area,
-      unknown: false,
+      unknown: hasPin ? false : p.unknown,
       conf: p.conf,
       coordNote: p.coordNote,
       mapsUrl: p.mapsUrl,
