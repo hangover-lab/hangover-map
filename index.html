@@ -609,6 +609,43 @@
   .cmtbtn{flex:0 0 auto; margin-left:auto; padding:9px 15px}
   .cmtbtn[disabled]{opacity:.55; cursor:default; transform:none}
   @media (max-width:359px){ .cmtform input,.cmtform textarea{font-size:12.5px} .cmthint{font-size:10px} }
+  /* ❤️ 인정(좋아요) */
+  .likerow{display:flex; align-items:center; gap:8px; margin:9px 0 0; flex-wrap:wrap}
+  .likebtn{
+    display:inline-flex; align-items:center; gap:7px; padding:8px 14px 8px 12px; border-radius:12px; cursor:pointer;
+    border:1px solid var(--line); background:var(--card-2); color:var(--ink-2); font:inherit; font-size:12.5px; font-weight:800;
+    line-height:1.1; transition:background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .likebtn .li{font-size:14px; line-height:1}
+  .likebtn b{font-variant-numeric:tabular-nums; font-size:12.5px; font-weight:800; color:var(--muted); letter-spacing:-.2px}
+  .likebtn:hover{border-color:var(--line)}
+  .likebtn:active{transform:scale(.97)}
+  .likebtn[aria-pressed="true"]{
+    background:var(--gochu-soft); border-color:color-mix(in srgb, var(--gochu) 38%, var(--line)); color:var(--gochu);
+  }
+  .likebtn[aria-pressed="true"] b{color:var(--gochu)}
+  .likehint{font-size:10.5px; color:var(--muted); line-height:1.35}
+  .lb{
+    display:none; margin-left:5px; padding:1px 6px 2px; border-radius:999px; background:var(--gochu-soft); color:var(--gochu);
+    font-size:10px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; font-variant-numeric:tabular-nums; vertical-align:1px;
+  }
+  .lb.on{display:inline-block}
+  .top5{margin:1px 0 2px; padding:7px 8px 4px; border:1px solid var(--line); border-radius:14px; background:var(--card)}
+  .top5 .t5h{display:flex; align-items:baseline; gap:6px; padding:1px 3px 5px}
+  .top5 .t5h b{font-size:12px; font-weight:800; letter-spacing:-.2px; color:var(--ink)}
+  .top5 .t5h span{margin-left:auto; font-size:10px; color:var(--muted)}
+  .t5row{
+    display:flex; align-items:center; gap:8px; width:100%; text-align:left; font:inherit; color:var(--ink);
+    background:transparent; border:0; border-top:1px solid var(--line-2); padding:6px 3px; cursor:pointer; border-radius:8px;
+  }
+  .t5row:active{background:var(--card-2)}
+  .t5r{
+    flex:0 0 auto; width:17px; height:17px; border-radius:6px; display:grid; place-items:center; background:var(--card-2);
+    color:var(--ink-2); font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums;
+  }
+  .t5row:first-of-type .t5r{background:var(--gochu); color:#fff}
+  .t5n{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:700; letter-spacing:-.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .t5c{flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--gochu); font-variant-numeric:tabular-nums; white-space:nowrap}
 
   /* ---------- 🙋 유저 제보 (방문자 제보 핀·제보 시트) ---------- */
   .pin.report{width:30px; height:30px}
@@ -969,7 +1006,7 @@
   }
 
   /* ---------- state ---------- */
-  var state = { view:'map', hcat:'all', zone:'all', kind:'all', type:'all', q:'', sel:null, theme:'light' };
+  var state = { view:'map', hcat:'all', zone:'all', kind:'all', type:'all', q:'', sel:null, theme:'light', list:[] };
   try{
     var t = localStorage.getItem('hm.theme');
     if(t==='dark'||t==='light') state.theme=t;
@@ -1032,7 +1069,7 @@
     return '<button class="row home'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+p.id+'">'+
       '<span class="stamp c-'+p.cat+'"><b>'+c.emoji+'</b><small>'+esc(c.short||c.label)+'</small></span>'+
       '<span class="rb">'+
-        '<span class="rname">'+esc(p.name)+homeTags(p)+'</span>'+
+        '<span class="rname">'+esc(p.name)+homeTags(p)+'<span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
         (p.note?'<span class="rmeta">'+esc(p.note)+'</span>':'')+
         (micros?'<span class="rmicro">'+micros+'</span>':'')+
       '</span>'+
@@ -1238,7 +1275,7 @@
       return '<button class="row'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+esc(p.id)+'">'+
         '<span class="stamp report"><b>🙋</b><small>제보</small></span>'+
         '<span class="rb">'+
-          '<span class="rname">'+esc(p.name)+'<i class="tag report">🙋 유저 제보</i></span>'+
+          '<span class="rname">'+esc(p.name)+'<i class="tag report">🙋 유저 제보</i><span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
           '<span class="rmeta">'+esc(rmeta)+'</span>'+
           (p.note?'<span class="rmeta">'+esc(p.note)+'</span>':'')+
           '<span class="rmicro">'+rmicro+'</span>'+
@@ -1266,7 +1303,7 @@
     return '<button class="row'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+p.id+'">'+
       '<span class="stamp '+cls+'"><b>'+esc(stampVal)+'</b><small>'+stampSub+'</small></span>'+
       '<span class="rb">'+
-        '<span class="rname">'+esc(p.name)+tags+'</span>'+
+        '<span class="rname">'+esc(p.name)+tags+'<span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
         '<span class="rmeta">'+esc(meta)+'</span>'+
         (micros?'<span class="rmicro">'+micros+'</span>':'')+
       '</span>'+
@@ -1281,7 +1318,7 @@
       : '조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.')+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
-      el.innerHTML = empty + html + (s.length?foot:'');
+      el.innerHTML = '<div class="t5wrap" id="'+(id==='sideList'?'top5Side':'top5Mob')+'">'+top5Html(list)+'</div>' + empty + html + (s.length?foot:'');
       Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
       });
@@ -1649,7 +1686,9 @@
           : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
       }
     }
+    state.list = list;
     renderList(list);
+    paintLikes();
     document.getElementById('sideCount').textContent = list.length;
     document.getElementById('sideLabel').textContent = zoneLabel(state.zone) + (state.kind!=='all'?' · '+kindLabel(state.kind):'') + (state.type!=='all'?' · '+typeLabel(state.type):'') + (state.q?' · “'+state.q+'”':'');
     document.getElementById('sheetCount').textContent = list.length;
@@ -1755,6 +1794,7 @@
         '<div class="dmeta">'+esc([p.region||'지역 미확인', p.mapName&&p.mapName!==p.name?'지도 상호 '+p.mapName:''].filter(Boolean).join(' · '))+' '+tags+'</div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
       '<div class="dstars">'+starHtml+'</div>'+
+      '<div class="likerow">'+likeBtnHtml(p)+'</div>'+
       (p.hangover?'<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.hangover)+'</div></div>':'')+
       '<div class="sect"><h4>'+(drink?'🍺 오늘의음주 소개':(hasBac(p)?'혈중알코올 (숙취남 측정)':'해장 측정·별점'))+'</h4>'+bacBlock(p)+'</div>'+
       '<div class="sect"><h4>대표 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
@@ -1780,6 +1820,7 @@
         '<div class="dmeta">'+c.emoji+' 방구석 해장 '+tags+'</div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
       '<div class="dstars"><span class="kindline home">🏠 지도 핀 없이 영상으로 보는 편</span></div>'+
+      '<div class="likerow">'+likeBtnHtml(p)+'</div>'+
       (viewline.length?'<div class="dviewsline">'+viewline.join(' <span style="opacity:.4">·</span> ')+'</div>':'')+
       '<div class="btns" style="margin-top:11px">'+(vids || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div>'+
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
@@ -1812,6 +1853,7 @@
     var body = document.getElementById('detailBody');
     body.innerHTML = isHome ? homeDetailHtml(p) : detailHtml(p);
     if(typeof cmtBind === 'function') cmtBind(p);
+    likeBindAll(); paintLikes();
     document.getElementById('detail').classList.add('on');
     document.getElementById('scrim').classList.add('on');
     var closeBtn = document.getElementById('detailClose');
@@ -2140,6 +2182,119 @@
     });
   }
 
+  /* ---------- ❤️ 인정(좋아요) ---------- */
+  var LIKES = {};
+  var LK_SEQ = 0;
+  function likesStore(){
+    try{
+      var o = JSON.parse(localStorage.getItem('hm.likes') || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    }catch(e){ return {}; }
+  }
+  function likesSave(o){ try{ localStorage.setItem('hm.likes', JSON.stringify(o)); }catch(e){} }
+  function likeCount(id){ var n = Number(LIKES[id]); return (isFinite(n) && n > 0) ? Math.round(n) : 0; }
+  function likeMine(id){ return !!likesStore()[id]; }
+  function likeBtnHtml(p){
+    var id = String((p && p.id) || ''), on = likeMine(id), n = likeCount(id);
+    return '<button class="likebtn" type="button" data-like="'+esc(id)+'" aria-pressed="'+on+'" aria-label="이 집 인정하기">'+
+      '<span class="li">'+(on?'❤️':'🤍')+'</span><span>인정</span><b>'+n+'</b></button>';
+  }
+  function likeJsonp(){
+    return new Promise(function(resolve){
+      var name = '__lk' + (++LK_SEQ) + '_' + Math.floor(Math.random()*1e6);
+      var sc = document.createElement('script'), done = false;
+      var timer = setTimeout(function(){ fin({ok:false, error:'timeout'}); }, 12000);
+      function fin(d){
+        if(done) return; done = true; clearTimeout(timer);
+        try{ delete window[name]; }catch(e){ window[name] = null; }
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        resolve(d || {ok:false, error:'empty'});
+      }
+      window[name] = fin;
+      sc.onerror = function(){ fin({ok:false, error:'network'}); };
+      sc.src = CMT_API + '?mode=likes&callback=' + name + '&_=' + Date.now();
+      document.head.appendChild(sc);
+    });
+  }
+  function likePost(id, delta){
+    return fetch(CMT_API, {
+      method:'POST', mode:'no-cors', cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({action:'like', place_id:id, delta:delta})
+    });
+  }
+  function likeSync(){
+    return likeJsonp().then(function(res){
+      if(!res || !res.ok) throw new Error((res && res.error) || 'load');
+      var o = res.likes || {}, next = {};
+      Object.keys(o).forEach(function(k){ var n = Number(o[k]); if(isFinite(n) && n > 0) next[k] = Math.round(n); });
+      LIKES = next;
+      paintLikes();
+      return LIKES;
+    }).catch(function(err){
+      try{ console.warn('[인정] 좋아요 수를 불러오지 못했습니다', err); }catch(e){}
+      return null;
+    });
+  }
+  function likeToggle(id){
+    if(!id) return;
+    var mine = likesStore(), on = !!mine[id];
+    LIKES[id] = Math.max(0, likeCount(id) + (on ? -1 : 1));
+    if(on) delete mine[id]; else mine[id] = 1;
+    likesSave(mine);
+    paintLikes();
+    likePost(id, on ? -1 : 1).then(function(){
+      setTimeout(function(){ likeSync(); }, 1000);
+    }).catch(function(){
+      toast('인정을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      likeSync();
+    });
+  }
+  function top5Html(list){
+    var arr = (list || []).filter(function(p){ return likeCount(p.id) > 0; });
+    if(!arr.length) return '';
+    arr.sort(function(a,b){ return likeCount(b.id) - likeCount(a.id); });
+    return '<div class="top5">'+
+      '<div class="t5h"><b>🏆 인기 TOP 5</b><span>❤️ 인정 많은 순</span></div>'+
+      arr.slice(0,5).map(function(p,i){
+        return '<button class="t5row" type="button" data-id="'+esc(p.id)+'">'+
+          '<span class="t5r">'+(i+1)+'</span>'+
+          '<span class="t5n">'+esc(p.name)+'</span>'+
+          '<span class="t5c">❤️ '+likeCount(p.id)+'</span></button>';
+      }).join('')+
+    '</div>';
+  }
+  function paintLikes(){
+    Array.prototype.forEach.call(document.querySelectorAll('.likebtn'), function(b){
+      var id = b.getAttribute('data-like'); if(!id) return;
+      var on = likeMine(id), n = likeCount(id);
+      b.setAttribute('aria-pressed', String(on));
+      var ic = b.querySelector('.li'); if(ic) ic.textContent = on ? '❤️' : '🤍';
+      var nb = b.querySelector('b'); if(nb) nb.textContent = n;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lb]'), function(el){
+      var n = likeCount(el.getAttribute('data-lb'));
+      el.textContent = n > 0 ? ('❤️ ' + n) : '';
+      el.classList.toggle('on', n > 0);
+    });
+    ['top5Side','top5Mob'].forEach(function(wid){
+      var w = document.getElementById(wid); if(!w) return;
+      w.innerHTML = top5Html(state.list || []);
+      Array.prototype.forEach.call(w.querySelectorAll('.t5row'), function(b){
+        b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
+      });
+    });
+  }
+  function likeBindAll(){
+    Array.prototype.forEach.call(document.querySelectorAll('.likebtn'), function(b){
+      if(b.__lk) return; b.__lk = 1;
+      b.addEventListener('click', function(ev){
+        if(ev && ev.preventDefault) ev.preventDefault();
+        likeToggle(b.getAttribute('data-like'));
+      });
+    });
+  }
+
   /* ---------- 가게정보(구글 시트) 연동 ---------- */
   var PLACES_SEQ = 0;
   function sheetNum(v){
@@ -2313,6 +2468,7 @@
         var body = document.getElementById('detailBody');
         body.innerHTML = rec.home ? homeDetailHtml(rec.p) : detailHtml(rec.p);
         if(typeof cmtBind === 'function') cmtBind(rec.p);
+        likeBindAll(); paintLikes();
         var xb = document.getElementById('detailClose');
         if(xb) xb.addEventListener('click', closeDetail);
         var sb = body.querySelector('[data-act="show"]');
@@ -2572,6 +2728,7 @@
         '<div class="dmeta">'+esc([p.region||'지역 미확인', '제보 '+String(p.nick||'익명')].join(' · '))+' <i class="tag report">🙋 유저 제보</i></div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
       '<div class="dstars"><span class="kindline report">🙋 유저 제보 · '+esc(String(p.nick||'익명'))+'</span>'+(p.createdAt?'<span class="dscore">'+esc(cmtFmt(p.createdAt))+'</span>':'')+'</div>'+
+      '<div class="likerow">'+likeBtnHtml(p)+'</div>'+
       '<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.note||'방문자가 추천한 집이에요.')+'</div></div>'+
       '<div class="sect"><h4>추천 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
       '<div class="sect"><h4>위치</h4>'+where+'</div>'+
@@ -2795,6 +2952,7 @@
 
   /* 가게정보 시트는 첫 화면을 그린 뒤 백그라운드로 받아 반영한다 (초기 로딩은 내장 데이터로 0ms 유지) */
   setTimeout(function(){ if(typeof sheetSync === 'function') sheetSync(); }, 60);
+  setTimeout(function(){ if(typeof likeSync === 'function') likeSync(); }, 120);
 
   window.__mapUnavailable = function(){
     showMapNote('지도(Kakao Maps)를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
