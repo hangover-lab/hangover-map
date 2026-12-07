@@ -1276,7 +1276,9 @@
     var s = sorted(list);
     var html = s.map(rowHtml).join('');
     var foot = '<div class="listfoot">🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
-    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>🍲</b>조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.</div>';
+    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(state.kind==='report'?'🙋':'🍲')+'</b>'+(state.kind==='report'
+      ? '아직 유저 제보가 없어요.<br>📍 제보하기로 첫 맛집을 추천해 주세요.'
+      : '조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.')+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
       el.innerHTML = empty + html + (s.length?foot:'');
@@ -1639,7 +1641,9 @@
       }
       if(!hasPins && !initial){
         showMapNote(state.kind==='report'
-          ? '<b>유저 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
+          ? (list.length
+            ? '<b>유저 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
+            : '아직 유저 제보가 없어요. <b>📍 제보하기</b>로 첫 맛집을 추천해 주세요!')
           : (state.type==='vid'
           ? '<b>영상만 '+list.length+'곳</b> — 상호·위치가 영상 안에만 있어 지도에 찍지 못했어요. 목록에서 메뉴와 영상으로 확인하세요.'
           : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
