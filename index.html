@@ -1096,7 +1096,7 @@
     }
     if(p.yt && p.yt[0] && p.yt[0].views) micros += '<em class="yt">▶ '+esc(p.yt[0].views)+'</em>';
     else if(p.yt && p.yt[0]) micros += '<em class="yt">▶ 쇼츠</em>';
-    else if(p.ig && p.ig[0]) micros += '<em class="yt">릴스</em>';
+    else if(p.ig && p.ig[0]) micros += '<em class="yt">'+(String(p.ig[0]).indexOf('/p/')>-1?'게시물':'릴스')+'</em>';
     return '<button class="row'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+p.id+'">'+
       '<span class="stamp '+cls+'"><b>'+esc(stampVal)+'</b><small>'+stampSub+'</small></span>'+
       '<span class="rb">'+
@@ -1534,7 +1534,7 @@
       return '<a class="vrow" href="'+esc(y.url)+'" target="_blank" rel="noopener"><span class="ico">▶</span><span>유튜브 쇼츠</span><span class="vv">'+esc(y.views||'보기')+'</span></a>';
     }).join('');
     var ig = (p.ig||[]).map(function(u){
-      return '<a class="vrow" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ico ig">IG</span><span>인스타 릴스</span><span class="vv">보기</span></a>';
+      return '<a class="vrow" href="'+esc(u)+'" target="_blank" rel="noopener"><span class="ico ig">IG</span><span>'+(String(u).indexOf('/p/')>-1?'인스타 게시물':'인스타 릴스')+'</span><span class="vv">보기</span></a>';
     }).join('');
 
     var where;
@@ -1589,7 +1589,7 @@
     var tags = homeTags(p);
     var vids = '';
     if(p.yt) vids += '<a class="btn primary" href="'+esc(p.yt)+'" target="_blank" rel="noopener">▶ 유튜브 쇼츠</a>';
-    if(p.ig) vids += '<a class="btn ig" href="'+esc(p.ig)+'" target="_blank" rel="noopener">IG 인스타 릴스</a>';
+    if(p.ig) vids += '<a class="btn ig" href="'+esc(p.ig)+'" target="_blank" rel="noopener">IG '+(String(p.ig).indexOf('/p/')>-1?'인스타 게시물':'인스타 릴스')+'</a>';
     var viewline = [];
     if(p.views) viewline.push('유튜브 <b>'+esc(p.views)+'</b>');
     if(p.igViews) viewline.push('인스타 <b>'+esc(p.igViews)+'</b>');
