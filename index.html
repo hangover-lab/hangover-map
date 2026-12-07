@@ -113,7 +113,15 @@
 
   /* ================= header ================= */
   .top{flex:0 0 auto; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; display:flex; flex-direction:column; gap:9px}
-  .brandline{display:flex; align-items:center; gap:10px}
+  .brandline{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"logo text share theme" ". tag tag tag";
+    align-items:center; column-gap:10px;
+  }
+  .brandline>.logo{grid-area:logo}
+  .brandline>.brandtxt{grid-area:text}
+  .brandline>#shareTopBtn{grid-area:share}
+  .brandline>#themeBtn{grid-area:theme}
   .logo{
     flex:0 0 auto; width:42px; height:42px; border-radius:13px; background:var(--gochu); color:#fff;
     display:grid; place-items:center; font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:-.5px;
@@ -141,10 +149,19 @@
   .igbadge:hover{background:color-mix(in srgb, var(--gochu) 17%, var(--card)); box-shadow:var(--shadow)}
   .igbadge:active{transform:scale(.96)}
   .igbadge:focus-visible{outline:2px solid var(--gochu); outline-offset:2px}
+  /* 헤더 소개글: 인스타 배지 바로 아래, 배지 밖 별도 줄 (배지 탭 영역 침범 없음) */
+  .tagline{
+    grid-area:tag; justify-self:start; margin:6px 0 0; max-width:100%;
+    font-size:12.5px; line-height:1.38; letter-spacing:-.15px;
+    color:color-mix(in srgb, var(--muted) 78%, var(--ink));
+    word-break:keep-all; overflow-wrap:break-word; text-wrap:balance;
+  }
   @media (max-width:430px){
     .sub{margin-top:4px; gap:5px}
     .igbadge{font-size:11.5px; min-height:34px; padding:0 13px 0 11px}
+    .tagline{font-size:12px; line-height:1.35; margin-top:5px}
   }
+  @media (max-width:380px){ .tagline{font-size:11.5px} }
   .iconbtn{
     flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--card);
     display:grid; place-items:center; cursor:pointer; font-size:15px; box-shadow:var(--shadow);
@@ -861,6 +878,7 @@
         <h1>해장지도</h1>
         <div class="sub" id="subline"><a class="igbadge" id="igTop" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a></div>
       </div>
+      <p class="tagline" id="tagline">🍻 즐겁게 마시고 맛있게 해장하려고 술쟁이들이 직접 모으는 지도</p>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
       </button>
