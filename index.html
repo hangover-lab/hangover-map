@@ -121,9 +121,30 @@
   }
   .brandtxt{min-width:0; flex:1}
   h1{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.12; white-space:nowrap}
-  .sub{margin-top:2px; font-size:10.5px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase;
-      font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  @media (max-width:430px){ .sub .hd{display:none} }
+  .sub{margin-top:3px; display:flex; align-items:center; gap:6px; min-width:0;
+      font-size:10.5px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase;
+      font-variant-numeric:tabular-nums}
+  .substat{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .igbadge{
+    position:relative;
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:4px;
+    padding:2px 8px 2px 6px; border-radius:999px; text-decoration:none; white-space:nowrap;
+    border:1px solid color-mix(in srgb, var(--gochu) 32%, var(--line));
+    background:var(--gochu-soft); color:var(--gochu);
+    font-size:10.5px; font-weight:800; letter-spacing:.01em; text-transform:none; line-height:1.35;
+    box-shadow:0 1px 2px rgba(70,55,25,.05);
+    transition:background .15s, box-shadow .15s, transform .12s;
+  }
+  .igbadge svg{flex:0 0 auto; display:block; opacity:.95}
+  .igbadge::after{content:''; position:absolute; inset:-11px -8px; border-radius:999px}
+  .igbadge:hover{background:color-mix(in srgb, var(--gochu) 17%, var(--card)); box-shadow:var(--shadow)}
+  .igbadge:active{transform:scale(.95)}
+  .igbadge:focus-visible{outline:2px solid var(--gochu); outline-offset:2px}
+  @media (max-width:430px){
+    .sub{margin-top:2px; gap:5px}
+    .substat{display:none}
+    .igbadge{font-size:11px; padding:3px 9px 3px 7px; min-height:23px}
+  }
   .iconbtn{
     flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--card);
     display:grid; place-items:center; cursor:pointer; font-size:15px; box-shadow:var(--shadow);
@@ -838,7 +859,7 @@
       <div class="logo" aria-hidden="true">해장</div>
       <div class="brandtxt">
         <h1>해장지도</h1>
-        <div class="sub" id="subline"><span class="hd">@hangover_lab · </span><span id="substat">오늘의해장·오늘의음주 79곳</span></div>
+        <div class="sub" id="subline"><a class="igbadge" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a><span class="substat" id="substat">오늘의해장·오늘의음주 79곳</span></div>
       </div>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
@@ -1043,7 +1064,7 @@
   function kindLabel(id){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===id) return KINDS[i].label; return '전체'; }
   function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
   function typeLabel(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i].label; return '전체'; }
-  function setSub(t){ var el=document.getElementById('substat'); if(el) el.textContent = t; else document.getElementById('subline').textContent = t; }
+  function setSub(t){ var el=document.getElementById('substat'); if(el) el.textContent = t; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(v){
     if(v==null) return null;
