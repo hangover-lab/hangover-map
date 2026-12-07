@@ -121,29 +121,29 @@
   }
   .brandtxt{min-width:0; flex:1}
   h1{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.12; white-space:nowrap}
-  .sub{margin-top:3px; display:flex; align-items:center; gap:6px; min-width:0;
-      font-size:10.5px; letter-spacing:.09em; color:var(--muted); text-transform:uppercase;
+  .sub{margin-top:5px; display:flex; align-items:center; gap:6px; min-width:0;
+      font-size:10.5px; letter-spacing:.09em; color:var(--muted);
       font-variant-numeric:tabular-nums}
-  .substat{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* 인스타 배지: ::after 로 터치 영역을 늘리면 iOS에서 탭이 안 먹는 경우가 있어
+     <a> 자체가 실제 버튼 크기(최소 32px)를 갖도록 만든다. */
   .igbadge{
-    position:relative;
-    flex:0 0 auto; display:inline-flex; align-items:center; gap:4px;
-    padding:2px 8px 2px 6px; border-radius:999px; text-decoration:none; white-space:nowrap;
+    flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    min-height:32px; padding:0 12px 0 10px; border-radius:999px;
+    text-decoration:none; white-space:nowrap; cursor:pointer;
+    touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
     border:1px solid color-mix(in srgb, var(--gochu) 32%, var(--line));
     background:var(--gochu-soft); color:var(--gochu);
-    font-size:10.5px; font-weight:800; letter-spacing:.01em; text-transform:none; line-height:1.35;
+    font-size:11.5px; font-weight:800; letter-spacing:.01em; text-transform:none; line-height:1;
     box-shadow:0 1px 2px rgba(70,55,25,.05);
     transition:background .15s, box-shadow .15s, transform .12s;
   }
-  .igbadge svg{flex:0 0 auto; display:block; opacity:.95}
-  .igbadge::after{content:''; position:absolute; inset:-11px -8px; border-radius:999px}
+  .igbadge svg{flex:0 0 auto; display:block; opacity:.95; width:12px; height:12px}
   .igbadge:hover{background:color-mix(in srgb, var(--gochu) 17%, var(--card)); box-shadow:var(--shadow)}
-  .igbadge:active{transform:scale(.95)}
+  .igbadge:active{transform:scale(.96)}
   .igbadge:focus-visible{outline:2px solid var(--gochu); outline-offset:2px}
   @media (max-width:430px){
-    .sub{margin-top:2px; gap:5px}
-    .substat{display:none}
-    .igbadge{font-size:11px; padding:3px 9px 3px 7px; min-height:23px}
+    .sub{margin-top:4px; gap:5px}
+    .igbadge{font-size:11.5px; min-height:34px; padding:0 13px 0 11px}
   }
   .iconbtn{
     flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--card);
@@ -859,7 +859,7 @@
       <div class="logo" aria-hidden="true">해장</div>
       <div class="brandtxt">
         <h1>해장지도</h1>
-        <div class="sub" id="subline"><a class="igbadge" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a><span class="substat" id="substat">오늘의해장·오늘의음주 79곳</span></div>
+        <div class="sub" id="subline"><a class="igbadge" id="igTop" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a></div>
       </div>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
@@ -1064,7 +1064,6 @@
   function kindLabel(id){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===id) return KINDS[i].label; return '전체'; }
   function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
   function typeLabel(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i].label; return '전체'; }
-  function setSub(t){ var el=document.getElementById('substat'); if(el) el.textContent = t; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(v){
     if(v==null) return null;
@@ -1320,7 +1319,6 @@
         '<span class="stat pinonly"><b>'+ce+'</b>편 실험·기타</span>'+
         '<span class="stat teal pinonly"><b>'+vw+'</b>편 조회수</span>'+
         visitChipHtml();
-      setSub('방구석 해장 ' + HOME.length + '편');
       paintVisit();
       return;
     }
@@ -1338,7 +1336,6 @@
       '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
       '<span class="stat"><b>'+rated+'</b>곳 별점</span>'+
       visitChipHtml();
-    setSub('오늘의해장 ' + hang + ' · 오늘의음주 ' + drink + (rep ? ' · 유저 제보 ' + rep : ''));
     paintVisit();
   }
 
@@ -3187,6 +3184,26 @@
   });
   document.getElementById('shareTopBtn').addEventListener('click', shareMap);
   document.getElementById('scrim').addEventListener('click', closeDetail);
+  /* ---------- 바깥 링크(인스타·유튜브)를 홈 화면 앱에서도 열리게 ----------
+     iOS를 홈 화면에 추가한 웹앱(standalone)에서는 target="_blank" / window.open 이
+     새 창을 못 만들어 아무 일도 일어나지 않는다. 그때는 같은 창으로 이동하면
+     iOS가 닫기 버튼 있는 인앱 브라우저(SafariViewController)로 띄워 준다.
+     일반 브라우저·데스크톱에서는 지금처럼 새 탭으로 연다. */
+  function isStandaloneApp(){
+    try{ if(window.navigator && window.navigator.standalone === true) return true; }catch(e){}
+    try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
+    return false;
+  }
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    var a = (el && el.closest) ? el.closest('a[href]') : null;
+    if(!a || a.getAttribute('target') !== '_blank') return;
+    var href = a.href || a.getAttribute('href') || '';
+    if(!/^https?:\/\//i.test(href)) return;
+    if(!isStandaloneApp()) return;
+    if(e.preventDefault) e.preventDefault();
+    window.location.href = href;
+  }, false);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
   window.addEventListener('hashchange', function(){ openFromHash(); });
   var invTimer=null;
