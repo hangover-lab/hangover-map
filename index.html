@@ -585,6 +585,31 @@
   }
   .toast.on{opacity:1; transform:translate(-50%,0)}
 
+  /* ---------- 한줄평(구글 시트 댓글) ---------- */
+  .cmtcount{font-size:11px; color:var(--gochu); font-weight:800; letter-spacing:0; text-transform:none}
+  .cmtlist{display:flex; flex-direction:column; gap:7px; max-height:250px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+  .cmtrow{background:var(--card-2); border:1px solid var(--line-2); border-radius:11px; padding:8px 10px}
+  .cmtrow.new{animation:cmtpop .42s ease}
+  @keyframes cmtpop{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+  .cmtmeta{display:flex; align-items:baseline; gap:6px; font-size:11.5px; color:var(--ink-2)}
+  .cmtmeta b{font-weight:800; color:var(--ink); font-size:12px; letter-spacing:-.1px}
+  .cmttime{margin-left:auto; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .cmtbody{margin-top:3px; font-size:12.5px; color:var(--ink); line-height:1.5; white-space:pre-wrap; word-break:break-word}
+  .cmtempty{font-size:11.5px; color:var(--muted); background:var(--card-2); border-radius:10px; padding:9px 11px; line-height:1.5}
+  .cmtform{margin-top:9px; display:flex; flex-direction:column; gap:6px}
+  .cmtform input,.cmtform textarea{
+    font-family:inherit; font-size:13px; color:var(--ink); background:var(--card); border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; width:100%; outline:none; -webkit-appearance:none; appearance:none;
+  }
+  .cmtform input:focus,.cmtform textarea:focus{border-color:var(--gochu); box-shadow:0 0 0 3px var(--gochu-soft)}
+  .cmtform textarea{resize:vertical; min-height:46px; line-height:1.45; max-height:150px}
+  .cmtform input::placeholder,.cmtform textarea::placeholder{color:var(--muted)}
+  .cmtfoot{display:flex; align-items:center; gap:8px; margin-top:1px}
+  .cmthint{font-size:10.5px; color:var(--muted); line-height:1.4; flex:1 1 auto; min-width:0}
+  .cmtbtn{flex:0 0 auto; margin-left:auto; padding:9px 15px}
+  .cmtbtn[disabled]{opacity:.55; cursor:default; transform:none}
+  @media (max-width:359px){ .cmtform input,.cmtform textarea{font-size:12.5px} .cmthint{font-size:10px} }
+
   /* ================= desktop ================= */
   @media (min-width:960px){
     .top{padding:14px 18px 10px}
@@ -1555,6 +1580,7 @@
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
       '<div class="sect"><h4>위치</h4>'+where+'</div>'+
       '<div class="sect"><h4>영상에서 보기</h4><div class="videolist">'+(yt+ig || '<div class="nonum">연결된 영상이 없어요.</div>')+'</div></div>'+
+      '<div class="sect cmtsect"><h4>💬 한줄평 <span class="cmtcount" id="cmtCount"></span></h4>'+cmtBlock(p)+'</div>'+
       '<div class="dfoot">🔥 오늘의해장은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 오늘의음주는 술·안주가 좋은 집으로 소개한 편입니다. 수치는 숙취남 영상 엔딩 카드에 표시된 값 그대로, 별점은 숙취남 본인 기준. 위치·주소는 카카오·구글 지도에서 확인한 값이며, 지도 핀이 정확한 출입구와 다를 수 있습니다.</div>';
   }
 
@@ -1578,7 +1604,16 @@
       (p.note?'<div class="sect"><h4>한 줄 메모</h4><div class="memo">'+esc(p.note)+'</div></div>':'')+
       '<div class="sect"><h4>해장력 별점·수치</h4><div class="nonum">집·편의점·밀키트로 해먹은 편이라 해장력 별점과 음주측정 수치가 남아 있지 않아요. 영상에서 결론을 바로 확인해 보세요.</div></div>'+
       '<div class="sect"><h4>지도에서 보기</h4><div class="btns"><button class="btn ghost" type="button" data-act="tomap">🏃 나가서 해장 지도 열기</button></div><div class="dnote">가게에서 먹은 오늘의해장·오늘의음주 74곳은 나가서 해장 탭에 있어요.</div></div>'+
+      '<div class="sect cmtsect"><h4>💬 한줄평 <span class="cmtcount" id="cmtCount"></span></h4>'+cmtBlock(p)+'</div>'+
       '<div class="dfoot">🏠 방구석 해장은 숙취남이 집·편의점에서 해본 해장과 해장 실험을 모은 목록입니다. 조회수는 유튜브·인스타 화면에 보이는 값으로, 확인된 편만 적었습니다.</div>';
+  }
+  function cmtBlock(p){
+    return '<div class="cmtlist" id="cmtList" data-pid="'+esc(p.id)+'"><div class="cmtempty">한줄평을 불러오는 중…</div></div>'+
+      '<form class="cmtform" id="cmtForm" autocomplete="off">'+
+        '<input class="cmtnick" id="cmtNick" type="text" maxlength="20" placeholder="닉네임 (비우면 익명)" aria-label="닉네임" enterkeyhint="next">'+
+        '<textarea class="cmttext" id="cmtText" maxlength="300" rows="2" placeholder="이 집 어떠셨나요? 한줄평을 남겨 주세요 (최대 300자)" aria-label="한줄평"></textarea>'+
+        '<div class="cmtfoot"><span class="cmthint" id="cmtHint">로그인 없이 바로 등록됩니다</span><button class="btn primary cmtbtn" id="cmtSubmit" type="submit">등록</button></div>'+
+      '</form>';
   }
   function findItem(id){
     for(var i=0;i<PLACES.length;i++) if(PLACES[i].id===id) return {p:PLACES[i], home:false};
@@ -1594,6 +1629,7 @@
     state.sel = id;
     var body = document.getElementById('detailBody');
     body.innerHTML = isHome ? homeDetailHtml(p) : detailHtml(p);
+    if(typeof cmtBind === 'function') cmtBind(p);
     document.getElementById('detail').classList.add('on');
     document.getElementById('scrim').classList.add('on');
     var closeBtn = document.getElementById('detailClose');
@@ -1782,6 +1818,144 @@
     el.textContent = msg; el.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove('on'); }, ms || 2600);
+  }
+
+  /* ---------- 한줄평(구글 시트 연동) ---------- */
+  var CMT_API = 'https://script.google.com/macros/s/AKfycbxcxjtPZk5ovvxMMFsMAZXVvX051q-NQPdBKxY7OR6DidWeNORhCfn7CxNAZnJgHU0MUA/exec';
+  var cmtSeq = 0;
+  function cmtFmt(s){
+    if(!s) return '';
+    var raw = String(s);
+    var d = new Date(raw.replace(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/, '$1/$2/$3 $4:$5:$6'));
+    if(isNaN(d.getTime())) d = new Date(raw);
+    if(isNaN(d.getTime())) return raw;
+    function p(n){ return n<10 ? '0'+n : ''+n; }
+    return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function cmtJsonp(placeId){
+    return new Promise(function(resolve){
+      var name = '__cmt' + (++cmtSeq) + '_' + Math.floor(Math.random()*1e6);
+      var sc = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function(){ finish({ok:false, error:'timeout'}); }, 12000);
+      function finish(data){
+        if(done) return; done = true;
+        clearTimeout(timer);
+        try{ delete window[name]; }catch(e){ window[name] = null; }
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        resolve(data || {ok:false, error:'empty'});
+      }
+      window[name] = finish;
+      sc.onerror = function(){ finish({ok:false, error:'network'}); };
+      sc.src = CMT_API + '?place_id=' + encodeURIComponent(placeId) + '&callback=' + name + '&_=' + Date.now();
+      document.head.appendChild(sc);
+    });
+  }
+  function cmtPost(p, nickname, comment){
+    var body = JSON.stringify({ place_id: p.id, place_name: p.name, nickname: nickname, comment: comment });
+    return fetch(CMT_API, {
+      method: 'POST', mode: 'no-cors', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    });
+  }
+  function cmtRender(placeId, comments, fresh){
+    var list = document.getElementById('cmtList');
+    if(!list || list.getAttribute('data-pid') !== placeId) return;
+    list.textContent = '';
+    var arr = (comments || []).slice().reverse();
+    if(!arr.length){
+      var e = document.createElement('div'); e.className = 'cmtempty';
+      e.textContent = '아직 한줄평이 없어요. 이 집의 첫 한줄평을 남겨 보세요!';
+      list.appendChild(e);
+      updateCmtCount(0);
+      return;
+    }
+    for(var i=0;i<arr.length;i++){
+      var c = arr[i] || {};
+      var row = document.createElement('div');
+      row.className = 'cmtrow' + (i === 0 && fresh ? ' new' : '');
+      var meta = document.createElement('div'); meta.className = 'cmtmeta';
+      var who = document.createElement('b'); who.textContent = String(c.nickname || '익명').slice(0,20);
+      var when = document.createElement('span'); when.className = 'cmttime'; when.textContent = cmtFmt(c.created_at);
+      meta.appendChild(who); meta.appendChild(when);
+      var bodyEl = document.createElement('div'); bodyEl.className = 'cmtbody'; bodyEl.textContent = String(c.comment || '').slice(0,300);
+      row.appendChild(meta); row.appendChild(bodyEl);
+      list.appendChild(row);
+    }
+    updateCmtCount(arr.length);
+  }
+  function updateCmtCount(n){
+    var el = document.getElementById('cmtCount');
+    if(el) el.textContent = n ? '(' + n + ')' : '';
+  }
+  function cmtLoad(placeId, fresh){
+    return cmtJsonp(placeId).then(function(res){
+      if(!res || !res.ok) throw new Error((res && res.error) || 'load');
+      var list = document.getElementById('cmtList');
+      if(!list || list.getAttribute('data-pid') !== placeId) return res;
+      cmtRender(placeId, res.comments || [], !!fresh);
+      return res;
+    });
+  }
+  function cmtBind(p){
+    var form = document.getElementById('cmtForm');
+    if(!form || !p || !p.id) return;
+    var nickEl = document.getElementById('cmtNick');
+    var textEl = document.getElementById('cmtText');
+    var btn = document.getElementById('cmtSubmit');
+    var hint = document.getElementById('cmtHint');
+    var defaultHint = '로그인 없이 바로 등록됩니다';
+    try{ var saved = localStorage.getItem('hm.nick'); if(saved) nickEl.value = saved; }catch(e){}
+    textEl.addEventListener('input', function(){
+      hint.textContent = textEl.value.length + ' / 300자';
+    });
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      if(btn.disabled) return;
+      var comment = String(textEl.value || '').replace(/\s+/g,' ').trim().slice(0,300);
+      var nick = String(nickEl.value || '').replace(/\s+/g,' ').trim().slice(0,20) || '익명';
+      if(!comment){ textEl.focus(); hint.textContent = '한줄평을 먼저 적어 주세요.'; return; }
+      btn.disabled = true; btn.textContent = '등록 중…'; hint.textContent = '등록하고 있어요…';
+      try{ localStorage.setItem('hm.nick', nick); }catch(e){}
+      var resetBtn = function(){ btn.disabled = false; btn.textContent = '등록'; };
+      cmtPost(p, nick, comment).then(function(){
+        textEl.value = '';
+        hint.textContent = '등록 확인 중…';
+        var tries = 0;
+        (function check(){
+          tries++;
+          cmtLoad(p.id, true).then(function(res){
+            var ok = (res.comments || []).some(function(c){
+              return String(c.comment) === comment && String(c.nickname || '익명') === nick;
+            });
+            if(ok){
+              resetBtn(); hint.textContent = defaultHint;
+              toast('한줄평을 남겼어요. 고맙습니다!');
+            } else if(tries < 4){
+              setTimeout(check, 1200);
+            } else {
+              resetBtn();
+              hint.textContent = '전송했지만 확인이 늦어지고 있어요. 잠시 뒤 새로고침해 보세요.';
+            }
+          }).catch(function(){
+            if(tries < 4){ setTimeout(check, 1500); }
+            else { resetBtn(); hint.textContent = '등록 확인에 실패했어요. 잠시 뒤 다시 시도해 주세요.'; }
+          });
+        })();
+      }).catch(function(){
+        resetBtn();
+        hint.textContent = '등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+      });
+    });
+    cmtLoad(p.id).catch(function(){
+      var list = document.getElementById('cmtList');
+      if(!list || list.getAttribute('data-pid') !== p.id) return;
+      list.textContent = '';
+      var e = document.createElement('div'); e.className = 'cmtempty';
+      e.textContent = '한줄평을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+      list.appendChild(e);
+    });
   }
 
   /* ---------- share ---------- */
