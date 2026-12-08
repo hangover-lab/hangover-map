@@ -1372,7 +1372,7 @@
       <div class="rpresults" id="rpResults" hidden></div>
     </div>
     <form class="rpform" id="rpForm" autocomplete="off">
-      <label class="rplab">가게 이름 <span class="req">*</span>
+      <label class="rplab"><span>가게 이름 <span class="req">*</span></span>
         <input id="rpPlace" type="text" maxlength="50" placeholder="예) 장성동 본가꼬막짬뽕" enterkeyhint="next">
       </label>
       <label class="rplab">동네 / 지역
@@ -3830,7 +3830,7 @@
     var toks = t.split(' '), out = [];
     for(var i=0;i<toks.length;i++){
       var s = toks[i];
-      if(i===0){
+      if(!out.length){
         if(PROV[s]) continue;
         if(METRO[s]) s = METRO[s];
         else if(s.length>=3 && /(시|군)$/.test(s)) s = s.replace(/(시|군)$/,'');
