@@ -1215,13 +1215,11 @@
   var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>';
   var SHARE_BTN = '<button class="shbtn" type="button" data-act="share" aria-label="링크 공유하기" title="공유하기">'+SHARE_ICON+'공유</button>';
 
+  /* 권역 필터는 초심플 3개: 전체 · 🇰🇷 국내 · 🌏 해외 */
   var ZONES = [
-    {id:'all',   label:'전체'},
-    {id:'pohang',label:'포항'},
-    {id:'busan', label:'부산'},
-    {id:'gs',    label:'대구·경북·경남'},
-    {id:'etc',   label:'기타·전국'},
-    {id:'world', label:'🌏 해외'}
+    {id:'all',     label:'전체'},
+    {id:'domestic',label:'🇰🇷 국내'},
+    {id:'world',   label:'🌏 해외'}
   ];
   var TYPES = [
     {id:'all', label:'전체'},
@@ -1247,13 +1245,9 @@
     if(p.lat!=null && p.lng!=null && !(p.lat>32.5 && p.lat<39.5 && p.lng>124 && p.lng<132.5)) return true;
     return false;
   }
+  /* 해외가 아니면 모두 국내(포항·부산·대구경북경남·기타·전국·유저 제보 포함) */
   function zoneOf(p){
-    if(isOverseas(p)) return 'world';
-    var r = (p.region||'') + ' ' + (p.addr||'') + ' ' + (p.area&&p.area.label||'');
-    if(/포항/.test(r)) return 'pohang';
-    if(/부산/.test(r)) return 'busan';
-    if(/경북|경남|대구|경주|창녕|통영|청도|양산|울릉|안동|김천|구미|영덕|울진|문경|상주|영주|칠곡|성주|고령|의성|청송|영양|봉화|예천|군위/.test(r)) return 'gs';
-    return 'etc';
+    return isOverseas(p) ? 'world' : 'domestic';
   }
   function hasStars(p){ return p.stars != null; }
   function hasBac(p){ return p.bac && (p.bac.before!=null || p.bac.after!=null || p.bac.hour!=null); }
@@ -2073,7 +2067,7 @@
   }
 
   /* ---------- 🌏 해외 보기 (오픈스트리트맵 / Leaflet) ----------
-     국내(전체·포항·부산·대구·경북·경남·기타·전국)는 카카오맵을 그대로 쓰고,
+     국내(전체·🇰🇷 국내)는 카카오맵을 그대로 쓰고,
      '🌏 해외' 필터를 고를 때만 Leaflet 지도를 카카오맵 위에 띄운다. */
   var omap = null, otile = null, oworld = {markers:{}}, oleaflet = null, ocluster = null, omcPromise = null;
   var TILE_PRIMARY = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
