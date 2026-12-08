@@ -578,24 +578,71 @@
   .dviewsline{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; font-size:11.5px; color:var(--muted)}
   .dviewsline b{color:var(--ink-2); font-variant-numeric:tabular-nums}
 
-  /* ---------- mobile list sheet ---------- */
+  /* ---------- mobile list sheet (3단: 접힘 / 반 열기 / 전체) ---------- */
   .listsheet{
     display:none; position:fixed; left:0; right:0; bottom:0; z-index:900; height:88vh; height:88dvh;
     background:var(--card); border-radius:22px 22px 0 0; box-shadow:0 -12px 40px rgba(30,22,8,.22);
-    border-top:1px solid var(--line); transform:translateY(calc(88vh - 88px)); transform:translateY(calc(88dvh - 88px));
+    border-top:1px solid var(--line);
+    /* 접힘 기본값(JS가 실제 px로 다시 잡는다): 손잡이 22 + 헤더 52 + 미리보기 40 = 114px만 남긴다 */
+    transform:translateY(calc(88dvh - 114px - env(safe-area-inset-bottom)));
     transition:transform .28s cubic-bezier(.22,.8,.24,1); display:flex; flex-direction:column;
     padding-bottom:env(safe-area-inset-bottom); will-change:transform;
   }
-  .listsheet.half{transform:translateY(44vh); transform:translateY(44dvh)}
-  .listsheet.full{transform:translateY(8vh); transform:translateY(8dvh)}
+  .listsheet.half{transform:translateY(40dvh)}   /* 화면 아래 48% */
+  .listsheet.full{transform:translateY(6dvh)}
   .listsheet.dragging{transition:none}
-  .grabzone{flex:0 0 auto; padding:9px 0 6px; cursor:grab; touch-action:none; background:var(--card); border-radius:22px 22px 0 0}
-  .grabzone i{display:block; width:40px; height:4.5px; border-radius:99px; background:var(--line); margin:0 auto}
-  .lhead{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:0 15px 9px}
-  .lhead .lt{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.02em}
+  /* 손잡이 + 헤더 바: 어디를 눌러도, 위아래로 끌어도 열고 닫힌다 */
+  .sheetbar{flex:0 0 auto; position:relative; background:var(--card); border-radius:22px 22px 0 0;
+    cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none}
+  .sheetbar:active{cursor:grabbing}
+  .sheetbar .grabzone{height:22px; padding:0; display:flex; align-items:center; justify-content:center;
+    cursor:inherit; touch-action:none; background:transparent; border-radius:22px 22px 0 0}
+  .grabzone i{display:block; width:44px; height:5px; border-radius:99px; background:var(--line); margin:0 auto}
+  .lhead{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    height:52px; padding:0 14px}
+  .lhead .lt{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.02em;
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .lhead .lt b{color:var(--ink); font-size:14.5px; font-variant-numeric:tabular-nums}
-  .lhead .lbtn{border:1px solid var(--line); background:var(--card-2); color:var(--ink-2); font-size:11px; font-weight:700;
-    padding:5px 9px; border-radius:8px; cursor:pointer}
+  .lhead .lacts{flex:0 0 auto; display:flex; align-items:center; gap:6px}
+  .lhead .nearbtn{height:34px; padding:0 11px; font-size:11.5px}
+  /* 크고 누르기 쉬운 열기/닫기 버튼 */
+  .lbtn{
+    flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    height:38px; padding:0 16px; border-radius:999px; border:1px solid var(--gochu);
+    background:var(--gochu); color:#fff; font-family:inherit; font-size:13px; font-weight:800; letter-spacing:-.2px;
+    white-space:nowrap; cursor:pointer; box-shadow:0 2px 8px var(--gochu-soft);
+    transition:transform .12s, background .15s, border-color .15s, color .15s;
+  }
+  .lbtn:active{transform:scale(.96)}
+  .listsheet.half .lbtn, .listsheet.full .lbtn{
+    background:var(--teal-soft); border-color:color-mix(in srgb, var(--teal) 40%, var(--line));
+    color:var(--teal); box-shadow:none;
+  }
+  @media (max-width:359px){ .lbtn{height:36px; padding:0 12px; font-size:12.5px} .lhead{padding:0 11px} }
+  /* 접힌 상태 한 줄 미리보기: 인기 1위 */
+  .peekrow{display:none; flex:0 0 auto; align-items:center; gap:7px; height:40px; padding:0 15px;
+    font-size:12px; color:var(--ink-2); overflow:hidden}
+  .listsheet.collapsed .peekrow{display:flex}
+  .peekrow .pkm{flex:0 0 auto; font-size:13px; line-height:1}
+  .peekrow .pkn{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-weight:800; color:var(--ink); font-size:12.5px; letter-spacing:-.2px}
+  .peekrow .pkc{flex:0 0 auto; font-size:11px; font-weight:800; color:var(--gochu); font-variant-numeric:tabular-nums}
+  .peekrow .pkh{margin-left:auto; flex:0 0 auto; font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:-.1px}
+  .listsheet .list{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  /* 목록을 스크롤할 때 하단 중앙에 뜨는 플로팅 지도 보기 */
+  .fabmap{
+    position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:905;
+    transform:translate(-50%, 14px); opacity:0; pointer-events:none;
+    display:inline-flex; align-items:center; gap:6px; height:46px; padding:0 19px; border-radius:999px;
+    border:1px solid var(--line); background:var(--ink); color:var(--bg);
+    font-family:inherit; font-size:13px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; cursor:pointer;
+    box-shadow:0 8px 24px rgba(30,22,8,.3);
+    transition:opacity .2s, transform .22s;
+  }
+  .fabmap.on{opacity:1; pointer-events:auto; transform:translate(-50%, 0)}
+  .fabmap:active{transform:translate(-50%, 0) scale(.97)}
+  body.view-home .fabmap, body.view-talk .fabmap{display:none}
+  .detail.on ~ .fabmap{opacity:0 !important; pointer-events:none !important}
 
   /* ================= detail ================= */
   .scrim{
@@ -984,6 +1031,7 @@
     .layout{padding:0 18px 16px; gap:14px}
     .side{display:flex}
     .listsheet{display:none !important}
+    .fabmap{display:none !important}
     .detail{
       left:auto; right:22px; bottom:22px; width:392px; max-height:calc(100dvh - 130px);
       border-radius:20px; border:1px solid var(--line); transform:translateY(24px) scale(.98); opacity:0;
@@ -1138,14 +1186,17 @@
 </div>
 
 <!-- mobile list -->
-<section class="listsheet" id="listSheet" aria-label="가게 목록">
-  <div class="grabzone" id="listGrab"><i></i></div>
-  <div class="lhead">
-    <div class="lt"><b id="sheetCount">70</b>곳 · <span id="sheetLabel">전체</span></div>
-    <div class="lacts">
-      <button class="nearbtn" id="nearBtnM" type="button" aria-pressed="false" title="내 위치에서 가까운 순으로 보기">📍 내 주변</button>
-      <button class="lbtn" id="sheetToggle" type="button">펼치기</button>
+<section class="listsheet collapsed" id="listSheet" aria-label="가게 목록">
+  <div class="sheetbar" id="sheetBar">
+    <div class="grabzone" id="listGrab" aria-hidden="true"><i></i></div>
+    <div class="lhead">
+      <div class="lt"><b id="sheetCount">70</b>곳 · <span id="sheetLabel">전체</span></div>
+      <div class="lacts">
+        <button class="nearbtn" id="nearBtnM" type="button" aria-pressed="false" title="내 위치에서 가까운 순으로 보기">📍 내 주변</button>
+        <button class="lbtn" id="sheetToggle" type="button" aria-expanded="false" aria-controls="mobileList">목록 보기 ▲</button>
+      </div>
     </div>
+    <div class="peekrow" id="sheetPeek"></div>
   </div>
   <div class="list" id="mobileList"></div>
 </section>
@@ -1161,6 +1212,9 @@
   <img id="tkViewImg" alt="첨부 사진">
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 목록을 스크롤할 때 뜨는 플로팅 지도 보기 (접혀 있으면 숨김) -->
+<button class="fabmap" id="mapFab" type="button" aria-hidden="true" tabindex="-1">🗺️ 지도 보기</button>
 
 <!-- 🙋 술쟁이 제보: 지도 위치 찍기 안내 바 -->
 <div class="rpbar" id="rpBar" role="status">
@@ -1737,6 +1791,7 @@
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
       });
     });
+    updateFab();
   }
 
   /* ---------- Kakao Maps ---------- */
@@ -2624,64 +2679,154 @@
     map.setLevel(p.lat!=null ? 3 : 7, {animate:true});
   }
 
-  /* ---------- mobile list sheet ---------- */
+  /* ---------- mobile list sheet (3단: 접힘 / 반 열기 / 전체) ---------- */
   var sheetEl = document.getElementById('listSheet');
   var sheetPos = 'collapsed';
   var sheetBackPos = null;
+  var fabEl = document.getElementById('mapFab');
+  var mobListEl = document.getElementById('mobileList');
+  var sheetPeekPx = 114;
+
+  function sheetH(){ return sheetEl.offsetHeight || Math.round(window.innerHeight * 0.88); }
+  /* 접힌 바 높이(손잡이 + 헤더 + 미리보기 한 줄)를 실제로 재어 둔다 */
+  function peekPx(){
+    var g = document.getElementById('listGrab');
+    var hd = sheetEl.querySelector('.lhead');
+    var pk = document.getElementById('sheetPeek');
+    var padB = parseFloat(getComputedStyle(sheetEl).paddingBottom) || 0;  /* 아이폰 홈바 여백 */
+    var v = (g ? g.offsetHeight : 0) + (hd ? hd.offsetHeight : 0) + (pk ? pk.offsetHeight : 0) + padB;
+    if(v > 70) sheetPeekPx = v;
+    return sheetPeekPx;
+  }
+  /* 반 열기: 화면 아래 48% — 단, 지도 핀을 누를 수 있게 지도는 150px 이상 남긴다 */
+  function halfOffset(){
+    var vh = window.innerHeight;
+    var visible = Math.round(vh * 0.48);
+    var wrap = document.getElementById('mapWrap');
+    if(wrap){
+      var r = wrap.getBoundingClientRect();
+      if(r.height > 0){
+        var maxVisible = Math.round(vh - r.top - 150);
+        if(maxVisible > 0 && visible > maxVisible) visible = Math.max(Math.round(vh * 0.38), maxVisible);
+      }
+    }
+    return Math.max(0, sheetH() - visible);
+  }
+  function posY(pos){
+    if(pos === 'half') return halfOffset();
+    if(pos === 'full') return Math.max(0, Math.round(window.innerHeight * 0.06));
+    return Math.max(0, sheetH() - peekPx());
+  }
   function setSheet(pos){
     sheetPos = pos;
     sheetEl.classList.remove('collapsed','half','full');
     sheetEl.classList.add(pos);
+    sheetEl.style.transform = 'translateY(' + posY(pos) + 'px)';
     var btn = document.getElementById('sheetToggle');
-    btn.textContent = pos==='full' ? '접기' : (pos==='half' ? '펼치기' : '목록');
-    sheetEl.style.transform = '';
+    var open = pos !== 'collapsed';
+    btn.textContent = open ? '지도 보기 ▼' : '목록 보기 ▲';
+    btn.setAttribute('aria-expanded', String(open));
+    updateFab();
+  }
+  /* 목록을 스크롤해 내렸을 때만 하단 중앙 플로팅 지도 보기 버튼을 띄운다 */
+  function updateFab(){
+    if(!fabEl || !mobListEl) return;
+    var show = sheetPos !== 'collapsed' && mobListEl.scrollTop > 24 &&
+      !document.body.classList.contains('view-home') && !document.body.classList.contains('view-talk');
+    fabEl.classList.toggle('on', show);
+    fabEl.setAttribute('aria-hidden', String(!show));
+    fabEl.tabIndex = show ? 0 : -1;
+  }
+  /* 접힌 바 미리보기: 인기 1위 한 줄 */
+  function renderPeek(){
+    var el = document.getElementById('sheetPeek');
+    if(!el) return;
+    var list = state.list || [];
+    var top = null, n = 0;
+    for(var i = 0; i < list.length; i++){
+      var c = likeCount(list[i].id);
+      if(c > n){ n = c; top = list[i]; }
+    }
+    if(top && n > 0){
+      el.innerHTML = '<span class="pkm">🥇</span><span class="pkn">' + esc(top.name) + '</span>' +
+        '<span class="pkc">❤️ ' + n + '</span><span class="pkh">인기 1위</span>';
+    } else {
+      el.innerHTML = '<span class="pkm">🍲</span><span class="pkn">' +
+        (list.length ? list.length + '곳 · 위로 올려 목록 보기' : '조건에 맞는 가게가 없어요') +
+        '</span><span class="pkh">▲</span>';
+    }
   }
   (function(){
-    var grab = document.getElementById('listGrab');
-    var startY=0, base=0, dragging=false, moved=false;
-    function curTranslate(){
+    var bar = document.getElementById('sheetBar');
+    var startY = 0, base = 0, startT = 0, dragging = false, moved = false;
+    function curY(){
       try{
         var m = new DOMMatrixReadOnly(getComputedStyle(sheetEl).transform);
         return m.m42 || 0;
       }catch(err){
-        return 0;
+        return posY(sheetPos);
       }
     }
-    grab.addEventListener('pointerdown', function(e){
-      dragging = true; moved = false; startY = e.clientY; base = curTranslate();
-      sheetEl.classList.add('dragging'); grab.setPointerCapture(e.pointerId);
+    bar.addEventListener('pointerdown', function(e){
+      if(e.target.closest('button,a,input,select,textarea,label')) return;  /* 내 주변·목록 보기 버튼은 그대로 */
+      if(e.pointerType === 'mouse' && e.button) return;
+      dragging = true; moved = false; startY = e.clientY; base = curY(); startT = Date.now();
+      sheetEl.classList.add('dragging');
+      try{ bar.setPointerCapture(e.pointerId); }catch(err){}
     });
-    grab.addEventListener('pointermove', function(e){
+    bar.addEventListener('pointermove', function(e){
       if(!dragging) return;
       var dy = e.clientY - startY;
-      if(Math.abs(dy)>6) moved = true;
-      var h = sheetEl.getBoundingClientRect().height;
-      var y = Math.max(0, Math.min(h-64, base + dy));
-      sheetEl.style.transform = 'translateY('+y+'px)';
+      if(!moved && Math.abs(dy) < 4) return;
+      moved = true;
+      var y = Math.max(0, Math.min(sheetH() - 54, base + dy));
+      sheetEl.style.transform = 'translateY(' + y + 'px)';
+      if(e.cancelable) e.preventDefault();
     });
-    grab.addEventListener('pointerup', function(e){
+    function endDrag(e){
       if(!dragging) return;
-      dragging = false; sheetEl.classList.remove('dragging');
-      var h = sheetEl.getBoundingClientRect().height;
-      var y = curTranslate();
-      var targets = {collapsed:h-88, half:h*0.5, full:h*0.09};
-      var best='collapsed', bd=1e9;
-      Object.keys(targets).forEach(function(k){
-        var d = Math.abs(targets[k]-y);
-        if(d<bd){ bd=d; best=k; }
-      });
-      setSheet(best);
-    });
-    grab.addEventListener('click', function(){
-      if(moved) return;
-      if(sheetPos==='collapsed') setSheet('half');
-      else if(sheetPos==='half') setSheet('full');
-      else setSheet('collapsed');
+      dragging = false;
+      sheetEl.classList.remove('dragging');
+      var dy = (e && typeof e.clientY === 'number' ? e.clientY : startY) - startY;
+      var dt = Math.max(1, Date.now() - startT);
+      var speed = Math.abs(dy) / dt;
+      var next = sheetPos;
+      var order = ['collapsed','half','full'];
+      if(moved){
+        if(Math.abs(dy) > 24 && speed > 0.22){
+          /* 빠르게 튕기면 한 칸씩 */
+          var i = order.indexOf(sheetPos);
+          next = order[Math.max(0, Math.min(order.length - 1, i + (dy < 0 ? 1 : -1)))];
+        }else{
+          var y = curY(), bd = 1e9;
+          order.forEach(function(k){
+            var d = Math.abs(posY(k) - y);
+            if(d < bd){ bd = d; next = k; }
+          });
+        }
+      }else{
+        /* 탭: 한 단계씩 위로, 전체에서 한 번 더 누르면 접힘 */
+        next = sheetPos === 'collapsed' ? 'half' : (sheetPos === 'half' ? 'full' : 'collapsed');
+      }
+      setSheet(next);
+    }
+    bar.addEventListener('pointerup', endDrag);
+    bar.addEventListener('pointercancel', function(){
+      if(!dragging) return;
+      dragging = false;
+      sheetEl.classList.remove('dragging');
+      setSheet(sheetPos);
     });
     document.getElementById('sheetToggle').addEventListener('click', function(){
-      setSheet(sheetPos==='full'?'collapsed':(sheetPos==='collapsed'?'half':'full'));
+      setSheet(sheetPos === 'collapsed' ? 'half' : 'collapsed');
     });
+    if(fabEl) fabEl.addEventListener('click', function(){ setSheet('collapsed'); });
+    if(mobListEl) mobListEl.addEventListener('scroll', updateFab, {passive:true});
+    window.addEventListener('resize', function(){ if(!isWide()) setSheet(sheetPos); });
+    window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(!isWide()) setSheet(sheetPos); }, 260); });
   })();
+  setSheet('collapsed');
+  renderPeek();
 
   /* ---------- detail drag to close (mobile) ---------- */
   (function(){
@@ -3019,6 +3164,7 @@
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
       });
     });
+    renderPeek();
   }
   function likeBindAll(){
     Array.prototype.forEach.call(document.querySelectorAll('.likebtn'), function(b){
@@ -4051,6 +4197,7 @@
     state.view = v;
     document.body.classList.toggle('view-home', v==='home');
     document.body.classList.toggle('view-talk', v==='talk');
+    updateFab();
     var tm = document.getElementById('tabMap'), th = document.getElementById('tabHome'), tt = document.getElementById('tabTalk');
     if(tm) tm.setAttribute('aria-pressed', String(v==='map'));
     if(th) th.setAttribute('aria-pressed', String(v==='home'));
@@ -4222,7 +4369,7 @@
   window.__initMapApp = function(){
     try{
       initMap();
-      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync, likes:function(){return LIKES;}, likeSync:likeSync, likeToggle:likeToggle, paintLikes:paintLikes, top5:function(){return top5Html(state.list||[]);}, topBlock:function(){return topBlockHtml(state.list||[], false);}, near:function(){return {on:state.near, pos:state.pos};}, me:function(){return locOverlay;}, locateNear:locateNear, clearNear:clearNear, distOf:distOf, distText:distText, isOverseas:isOverseas, zoneOf:zoneOf, worldMode:worldMode, omap:function(){return omap;}, omarkers:function(){return oworld.markers;}, drawWorld:drawWorld, fitWorld:fitWorld, ensureLeaflet:ensureLeaflet};
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync, sheetSet:setSheet, sheetPos:function(){return sheetPos;}, sheetY:function(){return sheetEl.getBoundingClientRect().top;}, fab:function(){return fabEl;}, likes:function(){return LIKES;}, likeSync:likeSync, likeToggle:likeToggle, paintLikes:paintLikes, top5:function(){return top5Html(state.list||[]);}, topBlock:function(){return topBlockHtml(state.list||[], false);}, near:function(){return {on:state.near, pos:state.pos};}, me:function(){return locOverlay;}, locateNear:locateNear, clearNear:clearNear, distOf:distOf, distText:distText, isOverseas:isOverseas, zoneOf:zoneOf, worldMode:worldMode, omap:function(){return omap;}, omarkers:function(){return oworld.markers;}, drawWorld:drawWorld, fitWorld:fitWorld, ensureLeaflet:ensureLeaflet};
       // 해시로 미리 연 상세는 지도가 준비된 뒤 한 번 더 열어 지도 이동까지 마무리한다
       if(location.hash){ hashOpened = ''; openFromHash(); }
     }catch(err){
