@@ -1684,10 +1684,14 @@
       sync: function(){
         var st = history.state || {};
         var cur = (st.hmBackTok == null) ? 0 : st.hmBackTok;
+        var before = stack.slice();   /* 이 순간 열려 있던 창들 — 닫힌 칸 하나에 하나만 */
         var n = 0;
-        while(stack.length && stack[stack.length-1].t > cur){
-          var e = stack.pop();
-          var fn = closers[e.n];
+        for(var i = before.length - 1; i >= 0; i--){
+          if(before[i].t <= cur) break;
+          var at = idxOf(before[i].n);
+          if(at < 0) continue;        /* 이미 다른 창을 닫으며 함께 걷힌 창 */
+          stack.splice(at, 1);
+          var fn = closers[before[i].n];
           if(fn){ try{ fn(); }catch(err){ try{ console.error(err); }catch(e2){} } }
           n++;
         }
