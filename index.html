@@ -2255,6 +2255,7 @@
     else hideMapNote();
   }
   /* 지도 엔진 전환: 카카오맵 ↔ 오픈스트리트맵 */
+  var wasWorld = false;
   function syncMapEngine(){
     var w = worldMode();
     var wrap = document.getElementById('mapWrap');
@@ -2265,7 +2266,12 @@
     if(ak) ak.hidden = w;
     if(ao) ao.hidden = !w;
     if(w){ hideTip(); }
-    else { paintWorldSel(); }
+    else {
+      /* 해외 보기에 있는 동안 창 크기가 바뀌었을 수 있어 카카오맵 크기를 다시 잡는다 */
+      if(wasWorld && kmReady()){ try{ map.relayout(); }catch(e){} }
+      paintWorldSel();
+    }
+    wasWorld = w;
   }
   /* + / − 버튼: 지금 떠 있는 지도를 움직인다 (카카오는 레벨이 작을수록 확대) */
   function zoomBy(closer){
