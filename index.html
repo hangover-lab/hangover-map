@@ -115,14 +115,17 @@
   /* ================= header ================= */
   .top{flex:0 0 auto; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; display:flex; flex-direction:column; gap:9px}
   .brandline{
-    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
-    grid-template-areas:"logo text share theme" ". tag tag tag";
-    align-items:center; column-gap:10px;
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"logo text share refresh theme" ". tag tag tag tag";
+    align-items:center; column-gap:8px;
   }
   .brandline>.logo{grid-area:logo}
   .brandline>.brandtxt{grid-area:text}
   .brandline>#shareTopBtn{grid-area:share}
+  .brandline>#refreshTopBtn{grid-area:refresh}
   .brandline>#themeBtn{grid-area:theme}
+  /* 좁은 폰(≤380)에서는 아이콘 세 개가 들어가도록 간격을 조금 줄인다 */
+  @media (max-width:380px){ .brandline{column-gap:6px} }
   .logo{
     flex:0 0 auto; width:42px; height:42px; border-radius:13px; background:var(--gochu); color:#fff;
     display:grid; place-items:center; font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:-.5px;
@@ -170,6 +173,12 @@
   .iconbtn svg{display:block; pointer-events:none}
   .iconbtn.sharebtn{color:var(--gochu); border-color:color-mix(in srgb, var(--gochu) 34%, var(--line)); background:var(--gochu-soft)}
   .iconbtn.sharebtn:active{transform:scale(.95)}
+  /* ↻ 새로고침: 홈 화면 앱(standalone)에는 주소창·당겨서 새로고침이 없어 상단에 둔다 */
+  .iconbtn.refreshbtn{color:var(--ink-2)}
+  .iconbtn.refreshbtn:active{transform:scale(.95)}
+  .iconbtn.refreshbtn>.rgl{display:block; line-height:1; transform-origin:50% 50%}
+  .iconbtn.refreshbtn.spin>.rgl{animation:hmSpin .62s cubic-bezier(.34,.05,.24,1) 1}
+  @keyframes hmSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
   /* 👀 방문 배지: 인스타 배지 바로 오른쪽에 나란히 (서브 줄 안) */
   .vchip{
     flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:4px;
@@ -1130,6 +1139,9 @@
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="해장지도 링크 공유하기" title="공유하기">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>
       </button>
+      <button class="iconbtn refreshbtn" id="refreshTopBtn" type="button" aria-label="새로고침" title="새로고침">
+        <span class="rgl" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
+      </button>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="지도 테마 바꾸기" title="라이트/다크">☾</button>
     </div>
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
@@ -1666,13 +1678,24 @@
   }
   /* 인스타 배지 옆 방문 배지가 공유 버튼을 침범하지 않도록 좁은 화면에서는 '방문'·'명'을 접는다 */
   function fitVisitChip(){
-    var chip = document.getElementById('visitChip'), share = document.getElementById('shareTopBtn');
-    if(!chip || chip.hidden) return;
+    var chip = document.getElementById('visitChip');
+    if(!chip || visitN == null) return;  /* 카운터를 못 받았으면 칩은 숨긴 상태 그대로 */
+    chip.hidden = false;
     chip.classList.remove('tight','tighter','mini');
-    var maxRight = (share ? share.getBoundingClientRect().left : Infinity) - 4;
+    /* 오른쪽 아이콘 줄에서 가장 왼쪽 버튼(공유·새로고침·테마)의 왼쪽 끝을 기준으로 접는다 */
+    var maxRight = Infinity;
+    ['shareTopBtn','refreshTopBtn','themeBtn'].forEach(function(id){
+      var b = document.getElementById(id);
+      if(!b) return;
+      var r = b.getBoundingClientRect();
+      if(r.width > 0 && r.left < maxRight) maxRight = r.left;
+    });
+    maxRight -= 4;
     if(chip.getBoundingClientRect().right > maxRight) chip.classList.add('tight');
     if(chip.getBoundingClientRect().right > maxRight) chip.classList.add('tighter');
     if(chip.getBoundingClientRect().right > maxRight) chip.classList.add('mini');
+    /* 320px 같은 극단 폭에서는 접어도 자리가 없다: 아이콘과 겹치느니 칩을 숨긴다 */
+    if(chip.getBoundingClientRect().right > maxRight) chip.hidden = true;
   }
 
   function loadVisitCount(){
@@ -4506,6 +4529,18 @@
     state.theme = state.theme==='dark'?'light':'dark'; applyTheme();
   });
   document.getElementById('shareTopBtn').addEventListener('click', shareMap);
+  /* ↻ 새로고침: 아이콘을 한 바퀴 돌린 뒤 location.reload().
+     홈 화면 앱(iOS standalone)에서는 주소창·당겨서 새로고침이 없어 이 버튼이 유일한 새로고침이다. */
+  (function(){
+    var rb = document.getElementById('refreshTopBtn');
+    if(!rb) return;
+    var busy = false;
+    rb.addEventListener('click', function(){
+      if(busy) return; busy = true;
+      rb.classList.add('spin');
+      setTimeout(function(){ try{ location.reload(); }catch(e){} busy = false; }, 380);
+    });
+  })();
   document.getElementById('scrim').addEventListener('click', closeDetail);
   /* ---------- 바깥 링크(인스타·유튜브)를 홈 화면 앱에서도 열리게 ----------
      iOS를 홈 화면에 추가한 웹앱(standalone)에서는 target="_blank" / window.open 이
