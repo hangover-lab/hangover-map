@@ -977,6 +977,18 @@
   .rpres i{font-style:normal; font-size:9.5px; font-weight:800; color:#047857; background:rgba(5,150,105,.12); border-radius:6px; padding:1px 5px; align-self:flex-start}
   .rpres:active{background:var(--card-2)}
   .rpmsg{padding:10px 11px; font-size:11px; color:var(--muted); line-height:1.45}
+  /* 🚫 이미 지도에 있는 가게 — 새 제보 대신 기존 가게로 안내 */
+  .rpdup{display:flex; flex-direction:column; gap:7px; margin-top:10px; padding:11px 12px;
+    background:linear-gradient(180deg, rgba(5,150,105,.12), rgba(5,150,105,.05));
+    border:1.5px solid rgba(5,150,105,.5); border-radius:13px; box-shadow:0 4px 14px rgba(5,150,105,.12)}
+  .rpdup[hidden]{display:none}
+  .rpdupmsg{font-size:12.5px; font-weight:800; color:#065f46; line-height:1.5; letter-spacing:-.1px}
+  .rpdupmsg b{color:#047857}
+  .rpdupname{display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:11px; color:var(--ink-2); line-height:1.4}
+  .rpdupname b{font-size:13px; color:var(--ink); letter-spacing:-.2px}
+  .rpdupname .tag{font-style:normal}
+  .rpdup .btn{justify-content:center; width:100%; padding:10px 12px; font-size:13px}
+  .rpsubmit.dupd{background:var(--muted) !important; border-color:var(--muted) !important; color:#fff !important; box-shadow:none !important}
   .rpmini{position:relative; width:100%; height:168px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--card-2)}
   .rpminihint{font-size:10px; color:var(--muted); line-height:1.45}
   /* 검색으로 고른 가게 주소 한 줄 미리보기 (입력칸 없이 읽기 전용) */
@@ -1372,6 +1384,12 @@
         <button class="btn primary" id="rpSearchBtn" type="button">검색</button>
       </div>
       <div class="rpresults" id="rpResults" hidden></div>
+    </div>
+    <!-- 🚫 이미 지도에 등록된 가게: 새 제보를 만들지 않고 기존 가게 상세로 보낸다 -->
+    <div class="rpdup" id="rpDup" role="alert" hidden>
+      <div class="rpdupmsg">이미 지도에 등록된 곳이에요!<br>기존 가게에서 <b>❤️ 인정</b>이나 <b>한줄평</b>을 남겨 보세요 😊</div>
+      <div class="rpdupname" id="rpDupName"></div>
+      <button class="btn primary" id="rpDupGo" type="button">기존 가게 상세 보기</button>
     </div>
     <form class="rpform" id="rpForm" autocomplete="off">
       <label class="rplab"><span>가게 이름 <span class="req">*</span></span>
@@ -3648,6 +3666,7 @@
   var RP_PLACES = null;             /* kakao.maps.services.Places() */
   var rpMiniMap = null, rpMiniMarker = null;
   var RPW = null;                   /* 🗑️ 삭제 확인 중인 제보 */
+  var RP_DUP = null;                /* 🚫 중복으로 판정된 기존 가게(있으면 제보 대신 상세로 보낸다) */
 
   function rpEl(id){ return document.getElementById(id); }
   function setRpHint(t, warn){
@@ -3655,6 +3674,128 @@
     if(!el) return;
     el.textContent = t;
     el.style.color = warn ? 'var(--gochu)' : '';
+  }
+
+  /* ---------- 🚫 이미 있는 가게인지 확인 (오탐 방지 규칙) ----------
+     · 이름 비교는 소문자로 바꾸고 공백·괄호·특수문자를 지운 뒤 한다(예: '몽짬뽕 포항직영점'→'몽짬뽕포항직영점').
+     · 이름이 서로 같거나 한쪽이 다른 쪽을 통째로 품고 있고 150m 안이면 같은 가게.
+       좌표가 없는 쪽이 있으면 같은 시/구(region 앞 두 마디)일 때만 같은 가게로 본다.
+     · 35m 안이면서 이름이 2글자 이상 겹치고 그게 짧은 이름의 절반 이상이면(오타·다른 표기) 같은 가게.
+     · '전주콩나루콩나물국밥' 두 지점처럼 이름은 같아도 1km 떨어져 있으면 다른 집으로 둔다. */
+  function rpNormName(s){
+    return String(s==null ? '' : s).toLowerCase()
+      .replace(/[\s\u00a0]+/g, '')
+      .replace(/[^0-9a-z\u3131-\u318e\uac00-\ud7a3]/g, '');
+  }
+  function rpDistM(la1, ln1, la2, ln2){
+    var R = 6371000, rad = Math.PI/180;
+    var dLa = (la2-la1)*rad, dLn = (ln2-ln1)*rad;
+    var a = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(la1*rad)*Math.cos(la2*rad)*Math.sin(dLn/2)*Math.sin(dLn/2);
+    return 2*R*Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  /* '경북 포항시 북구 양학천로 75' → '포항북구' (앞 두 마디만) */
+  function rpRegionKey(s){
+    var t = String(s==null ? '' : s).toLowerCase().replace(/[^0-9a-z\u3131-\u318e\uac00-\ud7a3\s]/g, ' ').split(/\s+/);
+    var out = [];
+    for(var i=0;i<t.length && out.length<2;i++){ if(t[i]) out.push(t[i]); }
+    return out.join('');
+  }
+  /* 두 이름에서 가장 길게 겹치는 글자 수 */
+  function rpLcs(a, b){
+    if(!a || !b) return 0;
+    var best = 0, prev = [], cur = [], x, y;
+    for(y=0;y<=b.length;y++) prev[y] = 0;
+    for(x=1;x<=a.length;x++){
+      cur = [0];
+      for(y=1;y<=b.length;y++){
+        if(a.charAt(x-1) === b.charAt(y-1)){
+          cur[y] = prev[y-1] + 1;
+          if(cur[y] > best) best = cur[y];
+        } else cur[y] = 0;
+      }
+      prev = cur;
+    }
+    return best;
+  }
+  /* 비교 대상: 나가서 해장 전체 + 술쟁이 제보 전체 (단, 수정 중인 자기 제보는 뺀다. 폐업한 집은 다시 추천받을 수 있게 뺀다) */
+  function rpDupPool(){
+    var out = [], i;
+    for(i=0;i<PLACES.length;i++){ if(!PLACES[i].closed) out.push(PLACES[i]); }
+    for(i=0;i<REPORTS.length;i++){ if(RP_EDIT && REPORTS[i].id === RP_EDIT.id) continue; out.push(REPORTS[i]); }
+    return out;
+  }
+  function rpFindDup(name, lat, lng, region){
+    var nn = rpNormName(name);
+    if(nn.length < 2) return null;
+    var rk = rpRegionKey(region);
+    var pool = rpDupPool();
+    for(var i=0;i<pool.length;i++){
+      var p = pool[i], en = rpNormName(p.name);
+      if(en.length < 2) continue;
+      var plat = (p.lat==null || p.lat==='') ? null : Number(p.lat);
+      var plng = (p.lng==null || p.lng==='') ? null : Number(p.lng);
+      var dist = null;
+      if(lat!=null && lng!=null && plat!=null && plng!=null && isFinite(lat) && isFinite(lng) && isFinite(plat) && isFinite(plng)){
+        dist = rpDistM(lat, lng, plat, plng);
+      }
+      var contained = (nn === en) || (nn.indexOf(en) >= 0) || (en.indexOf(nn) >= 0);
+      if(contained && dist!=null && dist <= 150) return {p:p, dist:dist, how:'이름+거리'};
+      if(contained && dist==null && Math.min(nn.length, en.length) >= 3){
+        var erk = rpRegionKey(p.region || p.addr);
+        if(rk && erk && rk === erk) return {p:p, dist:null, how:'이름+지역'};
+      }
+      if(dist!=null && dist <= 35){
+        var sh = rpLcs(nn, en);
+        if(sh >= 2 && sh >= Math.min(nn.length, en.length) * 0.5) return {p:p, dist:dist, how:'이름일부+거리'};
+      }
+    }
+    return null;
+  }
+  function rpShowDup(hit){
+    RP_DUP = hit || null;
+    var box = rpEl('rpDup');
+    if(!box) return;
+    var btn = rpEl('rpSubmit');
+    if(!RP_DUP){
+      box.hidden = true;
+      if(btn && !RP_EDIT){ btn.disabled = false; btn.classList.remove('dupd'); btn.textContent = '추천 등록'; }
+      return;
+    }
+    var p = RP_DUP.p;
+    var nm = rpEl('rpDupName');
+    if(nm){
+      var tag = isReport(p) ? '🙋 술쟁이 제보' : ('🔥 ' + (isDrink(p) ? '오늘의음주' : '오늘의해장'));
+      var distTxt = (RP_DUP.dist!=null && RP_DUP.dist < 1000) ? (' · ' + Math.max(1, Math.round(RP_DUP.dist/10)*10) + 'm') : '';
+      nm.innerHTML = '<b>' + esc(p.name) + '</b>' + (p.region ? '<span>' + esc(p.region) + distTxt + '</span>' : '') +
+        '<i class="tag ' + (isReport(p) ? 'report' : '') + '">' + tag + '</i>';
+    }
+    box.hidden = false;
+    if(btn && !RP_EDIT){ btn.disabled = true; btn.classList.add('dupd'); btn.textContent = '이미 등록된 가게'; }
+  }
+  function rpClearDup(){ rpShowDup(null); }
+  function rpCheckDup(){
+    if(RP_EDIT){ rpShowDup(null); return null; }
+    var place = String((rpEl('rpPlace')||{}).value||'').replace(/\s+/g,' ').trim();
+    var region = String((rpEl('rpRegion')||{}).value||'').replace(/\s+/g,' ').trim();
+    var lat = PICK ? PICK.lat : null, lng = PICK ? PICK.lng : null;
+    var hit = rpFindDup(place, lat, lng, region);
+    rpShowDup(hit);
+    return hit;
+  }
+  /* [기존 가게 상세 보기] — 제보 창을 닫고 그 가게로 지도를 옮긴 뒤 상세 시트를 연다 */
+  function rpGoDup(){
+    if(!RP_DUP) return;
+    var id = RP_DUP.p.id;
+    closeReport();
+    rpClearDup();
+    if(state.view !== 'map') setView('map');
+    var shown = filtered().some(function(x){ return x.id === id; });
+    if(!shown){
+      state.zone = 'all'; state.kind = 'all';
+      if(state.q){ state.q = ''; if(qEl) qEl.value = ''; }
+      syncChips(); refresh(false);
+    }
+    setTimeout(function(){ openDetail(id); }, 130);
   }
   function reportPlace(r){
     var lat = r.lat, lng = r.lng;
@@ -3725,6 +3866,8 @@
     if(!rpSheet) return;
     closeDetail();
     RP_EDIT = null;
+    RP_DUP = null;
+    rpShowDup(null);
     rpMode(false);
     var nick = rpEl('rpNick');
     if(nick && !nick.value){ try{ var sv = localStorage.getItem('hm.nick'); if(sv) nick.value = sv; }catch(e){} }
@@ -3751,6 +3894,8 @@
   function openEditReport(p){
     if(!rpSheet || !p) return;
     RP_EDIT = p;
+    RP_DUP = null;
+    rpShowDup(null);
     closeDetail();
     rpMode(true);
     function set(id, v){ var el = rpEl(id); if(el) el.value = (v==null ? '' : String(v)); }
@@ -3891,6 +4036,8 @@
     PICK = {lat: lat, lng: lng};
     setRpLoc();
     rpMiniMarkerAt(lat, lng);
+    /* 제보 창을 열어 둔 채 위치만 옮기면 중복 판정이 달라질 수 있다 */
+    if(rpSheet && rpSheet.classList.contains('on') && !src) rpCheckDup();
     if(src !== 'main' && !pickMode){
       if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
       if(kmReady() && !worldMode()){
@@ -3935,6 +4082,9 @@
     if(isFinite(lat) && isFinite(lng)) rpSetPick(lat, lng, 'search');
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
     setRpHint('‘'+name+'’ 정보를 채웠어요. 위치가 다르면 미니 지도에서 핀을 옮겨 주세요.');
+    /* 검색으로 고른 곳이 이미 지도에 있으면 바로 안내 + 제출 잠금 */
+    var dup = rpCheckDup();
+    if(dup) setRpHint('이미 지도에 등록된 곳이에요. 아래 ‘기존 가게 상세 보기’로 기존 가게에 인정·한줄평을 남겨 주세요.', true);
   }
   function rpSearch(){
     var q = String((rpEl('rpSearch')||{}).value||'').replace(/\s+/g,' ').trim();
@@ -4074,10 +4224,11 @@
     ['rpPlace','rpRegion','rpMenu','rpComment','rpPin','rpSearch'].forEach(function(id){ var el = rpEl(id); if(el) el.value = ''; });
     setRpAddr('');
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
+    RP_DUP = null; rpShowDup(null);
     PICK = null;
     if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
     setRpLoc();
-    var btn = rpEl('rpSubmit'); if(btn){ btn.disabled = false; btn.textContent = '추천 등록'; }
+    var btn = rpEl('rpSubmit'); if(btn){ btn.disabled = false; btn.classList.remove('dupd'); btn.textContent = '추천 등록'; }
     setRpHint(RP_HINT_DEFAULT);
   }
   function rpSubmit(ev){
@@ -4111,6 +4262,15 @@
       return;
     }
     if(RP_EDIT){ rpSubmitEdit(place, region, menu, comment, address, nick, pin); return; }
+    /* 🚫 이미 지도에 있는 가게면 새 제보를 만들지 않고 기존 가게로 보낸다 (수정 모드는 자기 자신을 뺀다) */
+    var dup = rpFindDup(place, PICK ? PICK.lat : null, PICK ? PICK.lng : null, region);
+    if(dup){
+      rpShowDup(dup);
+      setRpHint('이미 지도에 등록된 곳이에요! 기존 가게에서 ❤️ 인정이나 한줄평을 남겨 보세요 😊', true);
+      var dbox = rpEl('rpDup');
+      if(dbox && dbox.scrollIntoView){ try{ dbox.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){ try{ dbox.scrollIntoView(); }catch(e2){} } }
+      return;
+    }
     /* 비밀번호는 선택 — 비워 두면 그대로 등록, 적었을 때만 숫자 4자리인지 확인 */
     if(pin && !/^\d{4}$/.test(pin)){
       var pi = rpEl('rpPin'); if(pi) pi.focus();
@@ -4137,7 +4297,17 @@
             rpReset();
             closeReport();
             toast('추천 고맙습니다! 지도에 🙋 핀으로 올렸어요', 3200);
-          } else if(tries < 4){
+            return;
+          }
+          /* 서버가 중복으로 막았거나 그사이 다른 사람이 먼저 올렸을 수 있다: 새 목록을 반영해 보고 기존 가게로 안내한다 */
+          if(rows.length) applyReports(rows);
+          var dupNow = rows.length ? rpFindDup(place, PICK ? PICK.lat : null, PICK ? PICK.lng : null, region) : null;
+          if(dupNow){
+            rpShowDup(dupNow);
+            setRpHint('이미 지도에 등록된 곳이에요! 기존 가게에서 ❤️ 인정이나 한줄평을 남겨 보세요 😊', true);
+            return;
+          }
+          if(tries < 4){
             setTimeout(check, 1200);
           } else {
             if(btn){ btn.disabled = false; btn.textContent = '추천 등록'; }
@@ -4240,6 +4410,11 @@
     var bc = rpEl('rpBarCancel'); if(bc) bc.addEventListener('click', function(){ stopPick(true); });
     var fm = rpEl('rpForm'); if(fm) fm.addEventListener('submit', rpSubmit);
     var sb = rpEl('rpSearchBtn'); if(sb) sb.addEventListener('click', rpSearch);
+    var dg = rpEl('rpDupGo'); if(dg) dg.addEventListener('click', rpGoDup);
+    ['rpPlace','rpRegion'].forEach(function(id){
+      var el = rpEl(id);
+      if(el) el.addEventListener('input', function(){ rpCheckDup(); });
+    });
     var si = rpEl('rpSearch');
     if(si) si.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); rpSearch(); } });
     var pi = rpEl('rpPin');
