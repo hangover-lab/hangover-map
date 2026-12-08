@@ -3343,14 +3343,17 @@
   function startPick(){
     if(!kmReady()){ toast('지도를 아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
     /* 해외 보기(오픈스트리트맵)에서는 위치 찍기를 국내 카카오맵에서 한다 */
-    if(worldMode()){ state.zone = 'all'; syncChips(); apply(true); }
+    var fromWorld = worldMode();
+    if(fromWorld){ state.zone = 'all'; syncChips(); apply(true); }
     pickMode = true;
     closeReport();
     document.body.classList.add('picking');
     var bar = rpEl('rpBar'); if(bar) bar.classList.add('on');
     var txt = rpEl('rpBarTxt'); if(txt) txt.textContent = '지도를 눌러 가게 위치를 찍어 주세요';
     if(state.view!=='map') setView('map');
-    toast('지도에서 가게 자리를 한 번 눌러 주세요', 2600);
+    toast(fromWorld
+      ? '🌏 해외 보기에서는 위치를 찍을 수 없어 국내 지도로 바꿨어요 — 가게 자리를 한 번 눌러 주세요'
+      : '지도에서 가게 자리를 한 번 눌러 주세요', fromWorld ? 3400 : 2600);
   }
   function stopPick(back){
     pickMode = false;
