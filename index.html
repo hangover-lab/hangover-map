@@ -979,6 +979,8 @@
   .rpmsg{padding:10px 11px; font-size:11px; color:var(--muted); line-height:1.45}
   .rpmini{position:relative; width:100%; height:168px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--card-2)}
   .rpminihint{font-size:10px; color:var(--muted); line-height:1.45}
+  /* 검색으로 고른 가게 주소 한 줄 미리보기 (입력칸 없이 읽기 전용) */
+  .rpaddrline{font-size:10.5px; font-weight:700; color:#047857; line-height:1.45; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   /* 🔒 제보 비밀번호 확인 */
   .rpw{position:fixed; inset:0; z-index:970; display:none; align-items:center; justify-content:center; background:rgba(15,23,42,.45); padding:20px}
   .rpw.on{display:flex}
@@ -1384,9 +1386,8 @@
       <label class="rplab">한줄 추천 이유
         <textarea id="rpComment" maxlength="200" rows="2" placeholder="왜 추천하세요? 해장에 좋은 이유를 적어 주세요 (최대 200자)"></textarea>
       </label>
-      <label class="rplab">주소 (선택)
-        <input id="rpAddr" type="text" maxlength="100" placeholder="예) 포항시 남구 새천년대로 1299-1">
-      </label>
+      <!-- 주소는 직접 적지 않는다: 카카오 장소 검색으로 고른 주소만 여기에 담아 시트로 보낸다 -->
+      <input id="rpAddr" type="hidden">
       <label class="rplab">닉네임 (선택)
         <input id="rpNick" type="text" maxlength="20" placeholder="비우면 익명">
       </label>
@@ -1396,6 +1397,7 @@
       <div class="rploc">
         <div class="rpmini" id="rpMini" aria-label="제보 위치 미니 지도"></div>
         <div class="rpminihint">지도를 눌러 위치를 잡고, 핀을 끌어 미세 조정할 수 있어요.</div>
+        <div class="rpaddrline" id="rpAddrLine" role="status" hidden></div>
         <button class="btn ghost" id="rpPick" type="button">📍 지도에서 크게 보며 찍기</button>
         <span class="rplocv" id="rpLocVal">위치를 찍으면 지도에 핀으로 바로 떠요. 안 찍어도 목록에는 올라가요.</span>
         <button class="clrloc" id="rpLocClear" type="button" hidden>찍은 위치 지우기</button>
@@ -3727,6 +3729,7 @@
     var nick = rpEl('rpNick');
     if(nick && !nick.value){ try{ var sv = localStorage.getItem('hm.nick'); if(sv) nick.value = sv; }catch(e){} }
     var pin = rpEl('rpPin'); if(pin) pin.value = '';
+    setRpAddr('');   /* 새 제보: 앞서 검색해 둔 주소가 남아 있지 않게 */
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
     setRpHint(RP_HINT_DEFAULT);
     rpSheet.classList.add('on');
@@ -3752,7 +3755,8 @@
     rpMode(true);
     function set(id, v){ var el = rpEl(id); if(el) el.value = (v==null ? '' : String(v)); }
     set('rpPlace', p.name); set('rpRegion', p.region); set('rpMenu', p.menu);
-    set('rpComment', p.note); set('rpAddr', p.addr); set('rpNick', p.nick === '익명' ? '' : p.nick);
+    set('rpComment', p.note); set('rpNick', p.nick === '익명' ? '' : p.nick);
+    setRpAddr(p.addr);
     set('rpPin', ''); set('rpSearch', '');
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
     PICK = (p.lat!=null && p.lng!=null) ? {lat:Number(p.lat), lng:Number(p.lng)} : null;
@@ -3775,6 +3779,15 @@
       v.className = 'rplocv';
       if(c) c.hidden = true;
     }
+  }
+  /* 주소는 입력칸 없이 숨은 칸(rpAddr)에만 담고, 검색으로 잡혔을 때만 미니 지도 아래 한 줄로 보여 준다 */
+  function setRpAddr(v){
+    var t = String(v==null ? '' : v).replace(/\s+/g,' ').trim();
+    var el = rpEl('rpAddr'); if(el) el.value = t;
+    var ln = rpEl('rpAddrLine');
+    if(!ln) return;
+    if(t){ ln.textContent = '📍 ' + t; ln.title = t; ln.hidden = false; }
+    else { ln.textContent = ''; ln.removeAttribute('title'); ln.hidden = true; }
   }
   function startPick(){
     if(!kmReady()){ toast('지도를 아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
@@ -3917,7 +3930,7 @@
     var lat = Number(b.getAttribute('data-lat')), lng = Number(b.getAttribute('data-lng'));
     var pe = rpEl('rpPlace'); if(pe) pe.value = name;
     var re = rpEl('rpRegion'); if(re) re.value = region;
-    var ae = rpEl('rpAddr'); if(ae) ae.value = addr;
+    setRpAddr(addr);
     var se = rpEl('rpSearch'); if(se) se.value = name;
     if(isFinite(lat) && isFinite(lng)) rpSetPick(lat, lng, 'search');
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
@@ -4058,7 +4071,8 @@
     return isFinite(lat) && isFinite(lng) && lat>=33 && lat<=39 && lng>=124 && lng<=132;
   }
   function rpReset(){
-    ['rpPlace','rpRegion','rpMenu','rpComment','rpAddr','rpPin','rpSearch'].forEach(function(id){ var el = rpEl(id); if(el) el.value = ''; });
+    ['rpPlace','rpRegion','rpMenu','rpComment','rpPin','rpSearch'].forEach(function(id){ var el = rpEl(id); if(el) el.value = ''; });
+    setRpAddr('');
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
     PICK = null;
     if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
