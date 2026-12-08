@@ -1,10 +1,10 @@
 # 숙취남 해장지도 (@hangover_lab)
 
-숙취남(@hangover_lab)이 다녀온 맛집 77곳(해장집 38 · 한잔 맛집 39)을 진짜 지도 위에서 보는 웹앱입니다.
+숙취남(@hangover_lab)이 다녀온 맛집 75곳(해장집 36 · 한잔 맛집 39)을 진짜 지도 위에서 보는 웹앱입니다.
 
 - 지도: Kakao Maps JavaScript SDK (앱 `숙취남 해장지도`, JS 키 사용 · 등록 도메인 `https://hangover-lab.github.io`)
 - 권역 필터는 **`전체` · `🇰🇷 국내` · `🌏 해외`** 3개입니다. 🌏 **해외**를 고르면 지도만 **오픈스트리트맵(Leaflet + OSM 타일)** 으로 바뀌고, `전체`·`🇰🇷 국내`는 지금처럼 카카오맵입니다. Leaflet·markercluster는 그때 처음 CDN에서 불러옵니다(unpkg → cdnjs 대체).
-- 위치 확인 64곳(좌표 55 · 권역 9), 해장력 별점 33곳, 음주측정 수치 31곳
+- 위치 확인 65곳(좌표 58 · 권역 7), 해장력 별점 31곳, 음주측정 수치 29곳
 - 검색 등록용 `robots.txt` · `sitemap.xml` · `<link rel="canonical">` 포함 (`https://hangover-lab.github.io/hangover-map/`)
 - 상호·메뉴·지역 검색, 권역/별점 필터, 카카오맵·구글맵 길찾기, 유튜브 쇼츠·인스타 릴스 링크
 
