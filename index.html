@@ -237,7 +237,7 @@
   .chip[aria-pressed="true"] .n{opacity:.75}
   .chip.zone[aria-pressed="true"]{background:var(--gochu); border-color:var(--gochu); color:#fff}
   .chip.type[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
-  /* 종류 필터: 지도 핀 색과 통일 — 🔥 오늘의해장 = --pin-4, 🍺 오늘의음주 = --beer, 🙋 유저 제보 = #059669 */
+  /* 종류 필터: 지도 핀 색과 통일 — 🔥 오늘의해장 = --pin-4, 🍺 오늘의음주 = --beer, 🙋 술쟁이 제보 = #059669 */
   .chip.kind{--kc:var(--ink); --kink:var(--ink)}
   .chip.kind.k-hang{--kc:var(--pin-4); --kink:var(--pin-4)}
   .chip.kind.k-drink{--kc:var(--beer); --kink:var(--beer)}
@@ -753,7 +753,7 @@
   .top5.near .t5h b{color:var(--teal)}
   .top5.near .t5row:first-of-type .t5r{background:var(--teal)}
 
-  /* ---------- 🙋 유저 제보 (방문자 제보 핀·제보 시트) ---------- */
+  /* ---------- 🙋 술쟁이 제보 (방문자 제보 핀·제보 시트) ---------- */
   .pin.report{width:30px; height:30px}
   .pin.report i.b{
     left:2px; top:2px; width:26px; height:26px; border-radius:9px; transform:none;
@@ -834,6 +834,97 @@
     .rpwrap{padding:18px 18px 0}
   }
 
+  /* ================= 💬 술쟁이 수다 ================= */
+  .vtab.talk[aria-pressed="true"]{background:var(--teal); color:#fff; box-shadow:0 2px 8px var(--teal-soft)}
+  .vtab .n[hidden]{display:none}
+  .talkpanel{display:none; flex:1 1 auto; min-width:0; min-height:0; flex-direction:column; gap:9px;
+    width:100%; max-width:900px; margin:0 auto; padding:0 1px}
+  body.view-talk .talkpanel{display:flex}
+  body.view-talk .mapwrap, body.view-talk .side, body.view-talk .homepanel{display:none}
+  body.view-talk .listsheet{display:none !important}
+  body.view-talk .filterline, body.view-talk .search, body.view-talk .stats{display:none}
+  .tkhead{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 3px}
+  .tkhead .tkt{font-family:'Do Hyeon',sans-serif; font-size:16.5px; letter-spacing:-.3px; line-height:1.2}
+  .tkhead .tkt b{color:var(--teal); font-variant-numeric:tabular-nums}
+  .tkwrite{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--teal);
+    background:var(--teal-soft); color:var(--teal); font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; cursor:pointer}
+  .tkwrite[aria-expanded="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+  .tkchips{flex:0 0 auto; display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0}
+  .tkchips::-webkit-scrollbar{display:none}
+  .chip.tk[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+  .chip.tk[aria-pressed="true"] .n{opacity:.8; color:#fff}
+  .tkform{flex:0 0 auto; display:none; flex-direction:column; gap:8px; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:11px 12px; box-shadow:var(--shadow)}
+  .tkform.on{display:flex}
+  .tkrow{display:flex; gap:6px; align-items:center}
+  .tkform input[type="text"], .tkform textarea, .tkform select{
+    font-family:inherit; font-size:13.5px; color:var(--ink); background:var(--card-2);
+    border:1px solid var(--line); border-radius:10px; padding:8px 10px; width:100%; outline:none;
+    -webkit-appearance:none; appearance:none; font-weight:500;
+  }
+  .tkform select{flex:0 0 auto; width:auto; font-weight:800; padding-right:8px}
+  .tkform textarea{resize:vertical; min-height:76px; line-height:1.5; max-height:190px}
+  .tkform input:focus, .tkform textarea:focus, .tkform select:focus{border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft)}
+  .tkform input::placeholder, .tkform textarea::placeholder{color:var(--muted)}
+  .tkphoto{display:none; align-items:center; gap:9px; background:var(--card-2); border:1px dashed var(--line); border-radius:12px; padding:7px 8px}
+  .tkphoto.on{display:flex}
+  .tkphoto img{width:64px; height:64px; object-fit:cover; border-radius:9px; display:block; flex:0 0 auto}
+  .tkphoto .tkinfo{flex:1 1 auto; min-width:0; font-size:10.5px; color:var(--muted); line-height:1.45; word-break:break-all}
+  .tkphoto .tkx{flex:0 0 auto; width:27px; height:27px; border-radius:50%; border:1px solid var(--line); background:var(--card);
+    color:var(--ink-2); font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center}
+  .tkfoot{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .tkfoot .tkpick{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; border:1px solid var(--line);
+    background:var(--card-2); color:var(--ink-2); border-radius:10px; padding:8px 10px; cursor:pointer}
+  .tkfoot .tkhint{flex:1 1 90px; min-width:0; font-size:10.5px; color:var(--muted); line-height:1.4}
+  .tkfoot .btn.primary{padding:9px 15px}
+  .tkfoot .btn[disabled]{opacity:.6; cursor:default}
+  .tkbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    display:flex; flex-direction:column; gap:8px; padding:1px 1px 22px}
+  .tkcard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 12px 9px; box-shadow:var(--shadow)}
+  .tkmeta{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--muted)}
+  .tkcat{display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:800; border-radius:7px; padding:2px 7px; line-height:1.6; white-space:nowrap}
+  .tkcat.c-question{background:var(--teal-soft); color:var(--teal)}
+  .tkcat.c-humor{background:var(--gold-soft); color:var(--gold)}
+  .tkcat.c-drink{background:var(--beer-soft); color:var(--beer)}
+  .tkcat.c-talk{background:var(--gray-soft); color:var(--ink-2)}
+  .tkmeta b{font-size:12px; color:var(--ink); font-weight:800; letter-spacing:-.1px}
+  .tktime{margin-left:auto; font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .tktext{margin-top:6px; font-size:13.5px; line-height:1.58; color:var(--ink); white-space:pre-wrap; word-break:break-word}
+  .tkimg{margin-top:8px; display:block; width:100%; padding:0; border:0; background:var(--card-2); border-radius:12px;
+    overflow:hidden; cursor:zoom-in; max-height:430px}
+  .tkimg img{display:block; width:100%; max-height:430px; object-fit:cover}
+  @media (min-width:720px){ .tkimg{max-width:520px} .tkimg img{max-height:360px} }
+  @media (max-width:430px){ .tkchips .chip .n{display:none} .tkchips .chip{padding:6px 9px; font-size:12px} }
+  .tkacts{display:flex; align-items:center; gap:6px; margin-top:9px; flex-wrap:wrap}
+  .tkact{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--card-2); color:var(--ink-2);
+    font:inherit; font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; line-height:1.25}
+  .tkact:active{transform:scale(.97)}
+  .tkact b{font-variant-numeric:tabular-nums; color:var(--muted); font-size:11.5px}
+  .tkact[aria-pressed="true"]{background:var(--gochu-soft); border-color:color-mix(in srgb, var(--gochu) 38%, var(--line)); color:var(--gochu)}
+  .tkact[aria-pressed="true"] b{color:var(--gochu)}
+  .tkcmts{display:none; margin-top:9px; border-top:1px solid var(--line-2); padding-top:9px; flex-direction:column; gap:6px}
+  .tkcmts.on{display:flex}
+  .tkcmt{position:relative; background:var(--card-2); border-radius:9px; padding:6px 9px; font-size:12px; color:var(--ink); line-height:1.5; word-break:break-word}
+  .tkcmt .n{font-weight:800; margin-right:5px}
+  .tkcmt .t{float:right; margin-left:6px; color:var(--muted); font-size:10px; font-variant-numeric:tabular-nums}
+  .tkcmt.empty{color:var(--muted); font-size:11.5px}
+  .tkcmtform{display:flex; gap:6px; margin-top:1px}
+  .tkcmtform input{flex:1 1 auto; min-width:0; font-family:inherit; font-size:12.5px; background:var(--card); border:1px solid var(--line);
+    border-radius:9px; padding:7px 9px; color:var(--ink); outline:none}
+  .tkcmtform input:focus{border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft)}
+  .tkcmtform button{flex:0 0 auto; border:1px solid var(--teal); background:var(--teal-soft); color:var(--teal);
+    font-size:12px; font-weight:800; padding:7px 11px; border-radius:9px; cursor:pointer}
+  .tkcmtform button[disabled]{opacity:.6; cursor:default}
+  .tkempty{text-align:center; padding:36px 16px; color:var(--muted); font-size:13px; line-height:1.65}
+  .tkempty b{display:block; font-size:26px; margin-bottom:6px}
+  .tkview{position:fixed; inset:0; z-index:975; display:none; align-items:center; justify-content:center;
+    background:rgba(10,8,4,.88); padding:14px}
+  .tkview.on{display:flex}
+  .tkview img{max-width:100%; max-height:100%; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .tkview .x{position:absolute; top:calc(12px + env(safe-area-inset-top)); right:14px; width:38px; height:38px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.16); color:#fff; font-size:19px; line-height:1; cursor:pointer}
+  @media (min-width:900px){ .tkbody{align-items:stretch} }
+
   /* ================= desktop ================= */
   @media (min-width:960px){
     .top{padding:14px 18px 10px}
@@ -887,6 +978,7 @@
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
       <button class="vtab" id="tabMap" type="button" role="tab" data-view="map" aria-pressed="true">🏃 나가서 해장<span class="n" id="tabMapN">74</span></button>
       <button class="vtab home" id="tabHome" type="button" role="tab" data-view="home" aria-pressed="false">🏠 방구석 해장<span class="n" id="tabHomeN">33</span></button>
+      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>0</span></button>
     </div>
     <div class="stats" id="stats"></div>
     <div class="search" id="searchWrap">
@@ -930,7 +1022,7 @@
           <button class="mbtn" id="resetBtn" type="button" title="지도를 화면에 맞추기">⤢ 전체 보기</button>
           <button class="mbtn near" id="findBtn" type="button" aria-pressed="false" title="내 위치에서 가까운 순으로 보기">📍 내 주변</button>
         </div>
-        <button class="mbtn report" id="reportBtn" type="button" title="맛집 제보하기">📍 제보하기</button>
+        <button class="mbtn report" id="reportBtn" type="button" title="술쟁이 제보 — 여기 추천!">📍 여기 추천!</button>
       </div>
       <div class="mapbottom">
         <div class="legend" id="legend">
@@ -942,7 +1034,7 @@
           <span><i class="lgpin numb"><span class="fl">🔥</span>%</i>수치만</span>
           <span class="lg-sep"></span>
           <span><i class="lgpin beer">🍺</i>오늘의음주</span>
-          <span><i class="lgpin report">🙋</i>유저 제보</span>
+          <span><i class="lgpin report">🙋</i>술쟁이 제보</span>
           <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
         </div>
       </div>
@@ -954,11 +1046,43 @@
         <div class="hpt">🏠 방구석 해장 <b id="homeCount">33</b>편</div>
         <div style="display:flex; align-items:center; gap:8px; min-width:0">
           <div class="hps" id="homeHeadNote">지도에 핀이 없는 편</div>
-          <button class="rptbtn" id="reportBtn2" type="button" title="맛집 제보하기">📍 제보하기</button>
+          <button class="rptbtn" id="reportBtn2" type="button" title="술쟁이 제보 — 여기 추천!">📍 여기 추천!</button>
         </div>
       </div>
       <div class="hpchips" id="homeCats" role="group" aria-label="방구석 해장 분류"></div>
       <div class="hpbody" id="homeList"></div>
+    </section>
+
+    <section class="talkpanel" id="talkPanel" aria-label="술쟁이 수다">
+      <div class="tkhead">
+        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">0</b>개</div>
+        <button class="tkwrite" id="talkWriteBtn" type="button" aria-expanded="false" aria-controls="talkForm">✏️ 글쓰기</button>
+      </div>
+      <div class="tkchips" id="talkCats" role="group" aria-label="술쟁이 수다 말머리"></div>
+      <form class="tkform" id="talkForm" autocomplete="off">
+        <div class="tkrow">
+          <select id="tkCat" aria-label="말머리">
+            <option value="talk">💬 잡담</option>
+            <option value="question">❓ 질문</option>
+            <option value="humor">🤣 유머</option>
+            <option value="drink">🍻 한잔·해장</option>
+          </select>
+          <input id="tkNick" type="text" maxlength="20" placeholder="닉네임 (비우면 익명 술쟁이)" aria-label="닉네임">
+        </div>
+        <textarea id="tkBody" maxlength="500" rows="3" placeholder="해장 팁, 오늘 한잔 얘기, 궁금한 것… 편하게 적어 주세요 (최대 500자)" aria-label="내용"></textarea>
+        <div class="tkphoto" id="tkPhoto">
+          <img id="tkPrev" alt="첨부 사진 미리보기">
+          <div class="tkinfo" id="tkPhotoInfo"></div>
+          <button class="tkx" id="tkPhotoX" type="button" aria-label="사진 첨부 취소">×</button>
+        </div>
+        <div class="tkfoot">
+          <button class="tkpick" id="tkPick" type="button">📷 사진 추가</button>
+          <input type="file" id="tkFile" accept="image/*" hidden>
+          <span class="tkhint" id="tkHint">로그인 없이 바로 등록 · 사진은 1장까지</span>
+          <button class="btn primary" id="tkSubmit" type="submit">등록</button>
+        </div>
+      </form>
+      <div class="tkbody" id="talkList" aria-live="polite"></div>
     </section>
   </main>
 </div>
@@ -981,22 +1105,26 @@
   <div class="grabzone" id="detailGrab"><i></i></div>
   <div class="dwrap" id="detailBody"></div>
 </aside>
+<div class="tkview" id="tkView" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="x" id="tkViewX" type="button" aria-label="닫기">×</button>
+  <img id="tkViewImg" alt="첨부 사진">
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- 🙋 유저 제보: 지도 위치 찍기 안내 바 -->
+<!-- 🙋 술쟁이 제보: 지도 위치 찍기 안내 바 -->
 <div class="rpbar" id="rpBar" role="status">
   <span id="rpBarTxt">지도를 눌러 가게 위치를 찍어 주세요</span>
   <button type="button" id="rpBarCancel">취소</button>
 </div>
 
-<!-- 🙋 유저 제보 입력 시트 -->
-<section class="rpsheet" id="rpSheet" role="dialog" aria-modal="true" aria-label="맛집 제보">
+<!-- 🙋 술쟁이 제보 입력 시트 -->
+<section class="rpsheet" id="rpSheet" role="dialog" aria-modal="true" aria-label="술쟁이 제보">
   <div class="grabzone" id="rpGrab"><i></i></div>
   <div class="rpwrap">
     <div class="dh">
       <div>
-        <h2 class="dname">🙋 맛집 제보</h2>
-        <div class="dmeta">로그인 없이 바로 — 등록하면 지도에 <b>🙋 유저 제보</b> 핀으로 떠요.</div>
+        <h2 class="dname">🙋 술쟁이 제보</h2>
+        <div class="dmeta">로그인 없이 바로 — 등록하면 지도에 <b>🙋 술쟁이 제보</b> 핀으로 떠요.</div>
       </div>
       <div class="dhacts"><button class="xbtn" id="rpClose" type="button" aria-label="닫기">×</button></div>
     </div>
@@ -1026,7 +1154,7 @@
       </div>
       <div class="rpfoot">
         <span class="cmthint" id="rpHint">가게 이름만 있으면 등록돼요</span>
-        <button class="btn primary" id="rpSubmit" type="submit">제보 등록</button>
+        <button class="btn primary" id="rpSubmit" type="submit">추천 등록</button>
       </div>
     </form>
   </div>
@@ -1041,7 +1169,7 @@
   var META = DATA.meta;
   var HOME = DATA.home || [];
   var HCATS = DATA.homeCats || [];
-  var REPORTS = [];   /* 🙋 유저 제보 (구글 시트 '유저제보') */
+  var REPORTS = [];   /* 🙋 술쟁이 제보 (구글 시트 '유저제보') */
   var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>';
   var SHARE_BTN = '<button class="shbtn" type="button" data-act="share" aria-label="링크 공유하기" title="공유하기">'+SHARE_ICON+'공유</button>';
 
@@ -1063,7 +1191,7 @@
     {id:'all',   label:'전체'},
     {id:'hang',  label:'🔥 오늘의해장'},
     {id:'drink', label:'🍺 오늘의음주'},
-    {id:'report',label:'🙋 유저 제보'}
+    {id:'report',label:'🙋 술쟁이 제보'}
   ];
 
   /* ---------- helpers ---------- */
@@ -1349,7 +1477,7 @@
     document.getElementById('stats').innerHTML =
       '<span class="stat hot"><b>'+hang+'</b>곳 오늘의해장</span>'+
       '<span class="stat beer"><b>'+drink+'</b>곳 오늘의음주</span>'+
-      '<span class="stat report"><b>'+rep+'</b>곳 유저 제보</span>'+
+      '<span class="stat report"><b>'+rep+'</b>곳 술쟁이 제보</span>'+
       '<span class="stat pinonly"><b>'+located+'</b>곳 위치</span>'+
       '<span class="stat teal"><b>'+nums+'</b>곳 수치</span>'+
       '<span class="stat"><b>'+rated+'</b>곳 별점</span>'+
@@ -1444,7 +1572,7 @@
     if(tl){
       var off = state.kind==='drink' || state.kind==='report';
       tl.classList.toggle('off', off);
-      tl.setAttribute('title', off ? (state.kind==='report' ? '유저 제보는 별점·측정 수치가 없어 해장력 필터를 쓸 수 없어요' : '오늘의음주는 해장 측정·별점이 없어 해장력 필터를 쓸 수 없어요') : '해장력(별점·수치)으로 거르기');
+      tl.setAttribute('title', off ? (state.kind==='report' ? '술쟁이 제보는 별점·측정 수치가 없어 해장력 필터를 쓸 수 없어요' : '오늘의음주는 해장 측정·별점이 없어 해장력 필터를 쓸 수 없어요') : '해장력(별점·수치)으로 거르기');
     }
   }
   function setZone(z){
@@ -1501,7 +1629,7 @@
       return '<button class="row'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+esc(p.id)+'">'+
         '<span class="stamp report"><b>🙋</b><small>제보</small></span>'+
         '<span class="rb">'+
-          '<span class="rname">'+esc(p.name)+'<i class="tag report">🙋 유저 제보</i><span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
+          '<span class="rname">'+esc(p.name)+'<i class="tag report">🙋 술쟁이 제보</i><span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
           '<span class="rmeta">'+esc(rmeta)+'</span>'+
           (p.note?'<span class="rmeta">'+esc(p.note)+'</span>':'')+
           '<span class="rmicro">'+rmicro+'</span>'+
@@ -1541,9 +1669,9 @@
   function renderList(list){
     var s = sorted(list);
     var html = s.map(rowHtml).join('');
-    var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 유저 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
+    var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
     var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(state.kind==='report'?'🙋':'🍲')+'</b>'+(state.kind==='report'
-      ? '아직 유저 제보가 없어요.<br>📍 제보하기로 첫 맛집을 추천해 주세요.'
+      ? '아직 술쟁이 제보가 없어요.<br>📍 여기 추천! 버튼으로 첫 맛집을 알려 주세요.'
       : '조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.')+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
@@ -1643,7 +1771,7 @@
   }
 
   function tooltipHtml(p){
-    if(isReport(p)) return '<b>'+esc(p.name)+'</b><small>🙋 유저 제보'+(p.menu?' · '+esc(p.menu):'')+'</small>';
+    if(isReport(p)) return '<b>'+esc(p.name)+'</b><small>🙋 술쟁이 제보'+(p.menu?' · '+esc(p.menu):'')+'</small>';
     if(isDrink(p)) return '<b>'+esc(p.name)+'</b><small>🍺 오늘의음주'+(p.menu?' · '+esc(p.menu):'')+'</small>';
     var sub = p.stars!=null ? starText(p.stars)+' 해장력' : (hasBac(p)?'수치만':'별점 미표시');
     return '<b>'+esc(p.name)+'</b><small>🔥 '+esc(sub)+'</small>';
@@ -1908,8 +2036,8 @@
       if(!hasPins && !initial){
         showMapNote(state.kind==='report'
           ? (list.length
-            ? '<b>유저 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
-            : '아직 유저 제보가 없어요. <b>📍 제보하기</b>로 첫 맛집을 추천해 주세요!')
+            ? '<b>술쟁이 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
+            : '아직 술쟁이 제보가 없어요. <b>📍 여기 추천!</b> 버튼으로 첫 맛집을 알려 주세요!')
           : (state.type==='vid'
           ? '<b>영상만 '+list.length+'곳</b> — 상호·위치가 영상 안에만 있어 지도에 찍지 못했어요. 목록에서 메뉴와 영상으로 확인하세요.'
           : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
@@ -1956,7 +2084,7 @@
     return html;
   }
   function confBadge(p){
-    if(p.conf==='report') return '<span class="conf report">유저 제보</span>';
+    if(p.conf==='report') return '<span class="conf report">술쟁이 제보</span>';
     if(p.conf==='high') return '<span class="conf">위치 확인</span>';
     if(p.conf==='medium') return '<span class="conf medium">위치 추정</span>';
     if(p.conf==='low') return '<span class="conf low">위치 불확실</span>';
@@ -2803,7 +2931,7 @@
     });
   }
 
-  /* ---------- 🙋 유저 제보 (구글 시트 '유저제보') ---------- */
+  /* ---------- 🙋 술쟁이 제보 (구글 시트 '유저제보') ---------- */
   var RP_SEQ = 0;
   var PICK = null;        /* 지도에서 찍은 좌표 {lat,lng} */
   var pickMode = false;
@@ -2877,7 +3005,7 @@
       applyReports(res.reports);
       return res.reports.length;
     }).catch(function(err){
-      try{ console.warn('[유저 제보] 제보 목록을 불러오지 못했습니다', err); }catch(e){}
+      try{ console.warn('[술쟁이 제보] 제보 목록을 불러오지 못했습니다', err); }catch(e){}
       return -1;
     });
   }
@@ -2941,7 +3069,7 @@
     PICK = null;
     if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
     setRpLoc();
-    var btn = rpEl('rpSubmit'); if(btn){ btn.disabled = false; btn.textContent = '제보 등록'; }
+    var btn = rpEl('rpSubmit'); if(btn){ btn.disabled = false; btn.textContent = '추천 등록'; }
     setRpHint('가게 이름만 있으면 등록돼요');
   }
   function rpSubmit(ev){
@@ -2974,23 +3102,23 @@
             applyReports(rows);
             rpReset();
             closeReport();
-            toast('제보 고맙습니다! 지도에 🙋 핀으로 올렸어요', 3200);
+            toast('추천 고맙습니다! 지도에 🙋 핀으로 올렸어요', 3200);
           } else if(tries < 4){
             setTimeout(check, 1200);
           } else {
-            if(btn){ btn.disabled = false; btn.textContent = '제보 등록'; }
+            if(btn){ btn.disabled = false; btn.textContent = '추천 등록'; }
             setRpHint('전송했지만 확인이 늦어지고 있어요. 잠시 뒤 새로고침해 보세요.', true);
           }
         }).catch(function(){
           if(tries < 4){ setTimeout(check, 1500); }
           else {
-            if(btn){ btn.disabled = false; btn.textContent = '제보 등록'; }
+            if(btn){ btn.disabled = false; btn.textContent = '추천 등록'; }
             setRpHint('등록 확인에 실패했어요. 잠시 뒤 다시 시도해 주세요.', true);
           }
         });
       })();
     }).catch(function(){
-      if(btn){ btn.disabled = false; btn.textContent = '제보 등록'; }
+      if(btn){ btn.disabled = false; btn.textContent = '추천 등록'; }
       setRpHint('등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.', true);
     });
   }
@@ -3019,14 +3147,14 @@
     return ''+
       '<div class="dh"><div>'+
         '<h2 class="dname">'+esc(p.name)+'</h2>'+
-        '<div class="dmeta">'+esc([p.region||'지역 미확인', '제보 '+String(p.nick||'익명')].join(' · '))+' <i class="tag report">🙋 유저 제보</i>'+(distChip(p)?'<i class="tag dist">'+distChip(p)+'</i>':'')+'</div>'+
+        '<div class="dmeta">'+esc([p.region||'지역 미확인', '제보 '+String(p.nick||'익명')].join(' · '))+' <i class="tag report">🙋 술쟁이 제보</i>'+(distChip(p)?'<i class="tag dist">'+distChip(p)+'</i>':'')+'</div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
-      '<div class="dstars"><span class="kindline report">🙋 유저 제보 · '+esc(String(p.nick||'익명'))+'</span>'+(p.createdAt?'<span class="dscore">'+esc(cmtFmt(p.createdAt))+'</span>':'')+'</div>'+
+      '<div class="dstars"><span class="kindline report">🙋 술쟁이 제보 · '+esc(String(p.nick||'익명'))+'</span>'+(p.createdAt?'<span class="dscore">'+esc(cmtFmt(p.createdAt))+'</span>':'')+'</div>'+
       '<div class="likerow">'+likeBtnHtml(p)+'</div>'+
       '<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.note||'방문자가 추천한 집이에요.')+'</div></div>'+
       '<div class="sect"><h4>추천 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
       '<div class="sect"><h4>위치</h4>'+where+'</div>'+
-      '<div class="dfoot">🙋 이 핀은 숙취남이 직접 다녀온 편이 아니라 <b>방문자 제보</b>로 올라온 정보예요. 별점·음주측정 수치는 없습니다. 숙취남이 확인하면 정식 가게 정보로 다듬어 집니다.</div>';
+      '<div class="dfoot">🙋 이 핀은 숙취남이 직접 다녀온 편이 아니라 <b>술쟁이 제보</b>로 올라온 정보예요. 별점·음주측정 수치는 없습니다. 숙취남이 확인하면 정식 가게 정보로 다듬어 집니다.</div>';
   }
   (function bindReportUi(){
     var b1 = document.getElementById('reportBtn'), b2 = document.getElementById('reportBtn2');
@@ -3103,7 +3231,7 @@
     if(META && META.hangover) parts.push('오늘의해장 '+META.hangover+'곳');
     if(META && META.drink) parts.push('오늘의음주 '+META.drink+'곳');
     if(META && META.home) parts.push('방구석 해장 '+META.home+'편');
-    if(REPORTS.length) parts.push('유저 제보 '+REPORTS.length+'곳');
+    if(REPORTS.length) parts.push('술쟁이 제보 '+REPORTS.length+'곳');
     shareOut({
       title:'해장지도',
       text:(parts.length?parts.join(' · ')+'을 한 장에. ':'')+'해장지도',
@@ -3122,6 +3250,414 @@
     shareOut({title:'해장지도 · '+p.name, text:text, url:url});
   }
 
+  /* ---------- 💬 술쟁이 수다 (구글 시트 '술쟁이수다'·'수다댓글') ---------- */
+  var TK_CATS = [
+    {id:'all',      label:'전체'},
+    {id:'question', label:'❓ 질문'},
+    {id:'humor',    label:'🤣 유머'},
+    {id:'drink',    label:'🍻 한잔·해장'},
+    {id:'talk',     label:'💬 잡담'}
+  ];
+  var TK_LABEL = {question:'❓ 질문', humor:'🤣 유머', drink:'🍻 한잔·해장', talk:'💬 잡담'};
+  var TALK = {posts:[], comments:{}, total:0, filter:'all', loaded:false, loading:false, open:{}, photo:null, seq:0};
+  function tkCatLabel(id){ return TK_LABEL[id] || TK_LABEL.talk; }
+  function tkCatClass(id){ return 'c-' + (TK_LABEL[id] ? id : 'talk'); }
+  function tkNickDefault(){ return '익명 술쟁이'; }
+  function tkTime(s){
+    if(!s) return '';
+    var raw = String(s);
+    var d = new Date(raw.replace(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/, '$1/$2/$3 $4:$5:$6'));
+    if(isNaN(d.getTime())) d = new Date(raw);
+    if(isNaN(d.getTime())) return raw;
+    var diff = (Date.now() - d.getTime()) / 1000;
+    if(diff >= -30 && diff < 60) return '방금 전';
+    if(diff < 3600) return Math.max(1, Math.floor(diff/60)) + '분 전';
+    if(diff < 86400) return Math.floor(diff/3600) + '시간 전';
+    if(diff < 86400*7) return Math.floor(diff/86400) + '일 전';
+    function p(n){ return n < 10 ? '0'+n : ''+n; }
+    return d.getFullYear() + '.' + p(d.getMonth()+1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function tkStore(key){ try{ var o = JSON.parse(localStorage.getItem(key) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+  function tkSaveStore(key, o){ try{ localStorage.setItem(key, JSON.stringify(o)); }catch(e){} }
+  function tkMine(pid){ return !!tkStore('hm.talk.like')[pid]; }
+  function tkJsonp(){
+    return new Promise(function(resolve){
+      var name = '__tk' + (++TALK.seq) + '_' + Math.floor(Math.random()*1e6);
+      var sc = document.createElement('script'), done = false;
+      var timer = setTimeout(function(){ fin({ok:false, error:'timeout'}); }, 15000);
+      function fin(d){
+        if(done) return; done = true; clearTimeout(timer);
+        try{ delete window[name]; }catch(e){ window[name] = null; }
+        if(sc.parentNode) sc.parentNode.removeChild(sc);
+        resolve(d || {ok:false, error:'empty'});
+      }
+      window[name] = fin;
+      sc.onerror = function(){ fin({ok:false, error:'network'}); };
+      sc.src = CMT_API + '?mode=chat&callback=' + name + '&_=' + Date.now();
+      document.head.appendChild(sc);
+    });
+  }
+  function tkSend(payload){
+    return fetch(CMT_API, {
+      method:'POST', mode:'no-cors', cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    });
+  }
+  function tkBadge(){
+    var b = document.getElementById('tabTalkN');
+    if(b){ b.textContent = TALK.total; b.hidden = !TALK.total; }
+    var c = document.getElementById('talkCount');
+    if(c) c.textContent = TALK.total;
+  }
+  function tkApply(res){
+    var posts = (res && res.posts) || [];
+    TALK.posts = posts;
+    TALK.comments = (res && res.comments) || {};
+    TALK.total = (res && typeof res.total === 'number') ? res.total : posts.length;
+    TALK.loaded = true;
+    tkBadge(); tkRenderChips(); tkRender();
+  }
+  function tkLoad(){
+    if(TALK.loading) return Promise.resolve(null);
+    TALK.loading = true;
+    return tkJsonp().then(function(res){
+      TALK.loading = false;
+      if(!res || !res.ok) throw new Error((res && res.error) || 'load');
+      tkApply(res);
+      return res;
+    }).catch(function(err){
+      TALK.loading = false;
+      try{ console.warn('[술쟁이 수다] 목록을 불러오지 못했습니다', err); }catch(e){}
+      if(!TALK.loaded) tkRenderError();
+      return null;
+    });
+  }
+  function tkRenderError(){
+    var box = document.getElementById('talkList');
+    if(!box) return;
+    box.textContent = '';
+    var e = document.createElement('div'); e.className = 'tkempty';
+    e.innerHTML = '<b>💬</b>술쟁이 수다를 불러오지 못했어요.<br>잠시 뒤 탭을 다시 눌러 주세요.';
+    box.appendChild(e);
+  }
+  function tkCounts(){
+    var c = {};
+    TALK.posts.forEach(function(p){ c[p.category] = (c[p.category] || 0) + 1; });
+    return c;
+  }
+  function tkRenderChips(){
+    var box = document.getElementById('talkCats');
+    if(!box) return;
+    var c = tkCounts();
+    box.textContent = '';
+    TK_CATS.forEach(function(k){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip tk';
+      b.setAttribute('data-tk', k.id);
+      b.setAttribute('aria-pressed', String(TALK.filter === k.id));
+      b.appendChild(document.createTextNode(k.label));
+      var n = document.createElement('span'); n.className = 'n';
+      n.textContent = (k.id === 'all') ? TALK.posts.length : (c[k.id] || 0);
+      b.appendChild(n);
+      b.addEventListener('click', function(){
+        TALK.filter = k.id;
+        tkRenderChips(); tkRender();
+      });
+      box.appendChild(b);
+    });
+  }
+  function tkRender(){
+    var box = document.getElementById('talkList');
+    if(!box) return;
+    box.textContent = '';
+    var list = TALK.posts.filter(function(p){ return TALK.filter === 'all' || p.category === TALK.filter; });
+    if(!list.length){
+      var e = document.createElement('div'); e.className = 'tkempty';
+      e.innerHTML = TALK.posts.length
+        ? '<b>💬</b>이 말머리에는 아직 글이 없어요.<br>첫 글을 남겨 보세요!'
+        : '<b>💬</b>아직 술쟁이 수다에 글이 없어요.<br>오늘 한잔 얘기나 해장 팁을 먼저 남겨 보세요!';
+      box.appendChild(e);
+      return;
+    }
+    list.forEach(function(p){ box.appendChild(tkCard(p)); });
+  }
+  function tkCard(p){
+    var el = document.createElement('article');
+    el.className = 'tkcard';
+    el.setAttribute('data-post', p.id);
+
+    var meta = document.createElement('div'); meta.className = 'tkmeta';
+    var cat = document.createElement('span'); cat.className = 'tkcat ' + tkCatClass(p.category); cat.textContent = tkCatLabel(p.category);
+    var nick = document.createElement('b'); nick.textContent = String(p.nickname || tkNickDefault()).slice(0, 20);
+    var time = document.createElement('span'); time.className = 'tktime'; time.textContent = tkTime(p.created_at);
+    meta.appendChild(cat); meta.appendChild(nick); meta.appendChild(time);
+    el.appendChild(meta);
+
+    var body = document.createElement('div'); body.className = 'tktext';
+    body.textContent = String(p.body || '');
+    el.appendChild(body);
+
+    if(p.image_url){
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'tkimg'; btn.setAttribute('aria-label', '첨부 사진 크게 보기');
+      var img = document.createElement('img');
+      img.loading = 'lazy'; img.decoding = 'async'; img.alt = '첨부 사진';
+      img.src = p.image_url;
+      img.addEventListener('error', function(){
+        if(img.getAttribute('data-fb')) return;
+        img.setAttribute('data-fb', '1');
+        img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.image_id || '') + '&sz=w1200';
+      });
+      btn.appendChild(img);
+      btn.addEventListener('click', function(){ tkView(p.image_url, p.image_id); });
+      el.appendChild(btn);
+    }
+
+    var acts = document.createElement('div'); acts.className = 'tkacts';
+    var likeB = document.createElement('button');
+    likeB.type = 'button'; likeB.className = 'tkact like';
+    var liked = tkMine(p.id);
+    likeB.setAttribute('aria-pressed', String(liked));
+    likeB.innerHTML = '<span>' + (liked ? '❤️' : '🤍') + '</span><span>공감</span><b>' + (p.likes || 0) + '</b>';
+    likeB.addEventListener('click', function(){ tkLike(p.id, likeB); });
+    var cmtB = document.createElement('button');
+    cmtB.type = 'button'; cmtB.className = 'tkact cmt';
+    var cmCount = (TALK.comments[p.id] || []).length;
+    cmtB.innerHTML = '<span>💬</span><span>댓글</span><b>' + cmCount + '</b>';
+    acts.appendChild(likeB); acts.appendChild(cmtB);
+    el.appendChild(acts);
+
+    var cm = document.createElement('div');
+    cm.className = 'tkcmts' + (TALK.open[p.id] ? ' on' : '');
+    cmtB.addEventListener('click', function(){
+      TALK.open[p.id] = !TALK.open[p.id];
+      cm.classList.toggle('on', !!TALK.open[p.id]);
+      if(TALK.open[p.id]){
+        tkPaintComments(cm, p.id, cmtB);
+        var inp = cm.querySelector('input');
+        if(inp && window.matchMedia && window.matchMedia('(min-width:960px)').matches) inp.focus();
+      }
+    });
+    if(TALK.open[p.id]) tkPaintComments(cm, p.id, cmtB);
+    el.appendChild(cm);
+    return el;
+  }
+  function tkPaintComments(box, pid, cmtBtn){
+    box.textContent = '';
+    var arr = TALK.comments[pid] || [];
+    arr.forEach(function(c){
+      var d = document.createElement('div'); d.className = 'tkcmt';
+      var t = document.createElement('span'); t.className = 't'; t.textContent = tkTime(c.created_at);
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = String(c.nickname || tkNickDefault()).slice(0, 20);
+      d.appendChild(t); d.appendChild(n);
+      d.appendChild(document.createTextNode(String(c.comment || '')));
+      box.appendChild(d);
+    });
+    if(!arr.length){
+      var e = document.createElement('div'); e.className = 'tkcmt empty';
+      e.textContent = '아직 댓글이 없어요. 첫 댓글을 남겨 보세요!';
+      box.appendChild(e);
+    }
+    if(cmtBtn) cmtBtn.innerHTML = '<span>💬</span><span>댓글</span><b>' + arr.length + '</b>';
+    var form = document.createElement('form');
+    form.className = 'tkcmtform'; form.autocomplete = 'off';
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 200; inp.setAttribute('aria-label', '한줄 댓글');
+    inp.placeholder = '한줄 댓글 남기기 (비우면 익명 술쟁이)';
+    var btn = document.createElement('button');
+    btn.type = 'submit'; btn.textContent = '등록';
+    form.appendChild(inp); form.appendChild(btn);
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var text = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if(!text){ inp.focus(); return; }
+      if(btn.disabled) return;
+      btn.disabled = true; btn.textContent = '등록 중…';
+      var nick = String(document.getElementById('tkNick').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      tkSend({action:'talk_comment', post_id:pid, nickname:nick, comment:text}).then(function(){
+        inp.value = '';
+        var tries = 0;
+        (function check(){
+          tries++;
+          tkLoad().then(function(res){
+            var hit = res && ((res.comments[pid] || []).some(function(c){ return String(c.comment) === text; }));
+            if(hit){ toast('댓글을 남겼어요'); TALK.open[pid] = true; }
+            else if(tries < 4){ setTimeout(check, 1400); }
+            else { toast('댓글 등록을 확인하지 못했어요. 잠시 뒤 새로고침해 주세요', 3200); tkRender(); }
+          });
+        })();
+      }).catch(function(){
+        btn.disabled = false; btn.textContent = '등록';
+        toast('댓글을 등록하지 못했어요. 네트워크를 확인해 주세요', 3000);
+      });
+    });
+    box.appendChild(form);
+  }
+  function tkLike(pid, btn){
+    var mine = tkStore('hm.talk.like');
+    var on = !mine[pid];
+    var post = null;
+    for(var i = 0; i < TALK.posts.length; i++){ if(TALK.posts[i].id === pid){ post = TALK.posts[i]; break; } }
+    var cur = (post && post.likes) || 0;
+    var next = Math.max(0, cur + (on ? 1 : -1));
+    if(post) post.likes = next;
+    if(on) mine[pid] = 1; else delete mine[pid];
+    tkSaveStore('hm.talk.like', mine);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.innerHTML = '<span>' + (on ? '❤️' : '🤍') + '</span><span>공감</span><b>' + next + '</b>';
+    tkSend({action:'talk_like', post_id:pid, delta: on ? 1 : -1}).then(function(){
+      setTimeout(function(){ tkLoad(); }, 900);
+    }).catch(function(){
+      toast('공감을 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요', 3000);
+    });
+  }
+  function tkView(url, id){
+    var v = document.getElementById('tkView'), im = document.getElementById('tkViewImg');
+    if(!v || !im) return;
+    im.onerror = function(){
+      if(!id || im.getAttribute('data-fb')) return;
+      im.setAttribute('data-fb', '1');
+      im.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
+    };
+    im.removeAttribute('data-fb');
+    im.src = url;
+    v.classList.add('on');
+  }
+  function tkResize(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var maxW = 1080;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if(!w || !h){ URL.revokeObjectURL(url); reject(new Error('image')); return; }
+          if(w > maxW){ h = Math.max(1, Math.round(h * maxW / w)); w = maxW; }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var q = 0.78, data = cv.toDataURL('image/jpeg', q), tries = 0;
+          while(data.length > 340000 && tries < 5){
+            q = Math.max(0.45, q - 0.08);
+            data = cv.toDataURL('image/jpeg', q);
+            tries++;
+          }
+          URL.revokeObjectURL(url);
+          resolve({data:data, mime:'image/jpeg', w:w, h:h, kb: Math.round(data.length * 0.75 / 1024)});
+        }catch(e){ URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function tkResetForm(keepOpen){
+    var form = document.getElementById('talkForm');
+    var bodyEl = document.getElementById('tkBody');
+    var fileEl = document.getElementById('tkFile');
+    var photo = document.getElementById('tkPhoto');
+    var prev = document.getElementById('tkPrev');
+    var hint = document.getElementById('tkHint');
+    TALK.photo = null;
+    if(bodyEl) bodyEl.value = '';
+    if(fileEl) fileEl.value = '';
+    if(prev) prev.removeAttribute('src');
+    if(photo) photo.classList.remove('on');
+    if(hint) hint.textContent = '로그인 없이 바로 등록 · 사진은 1장까지';
+    if(!keepOpen && form) form.classList.remove('on');
+    if(!keepOpen){
+      var wb = document.getElementById('talkWriteBtn');
+      if(wb) wb.setAttribute('aria-expanded', 'false');
+    }
+  }
+  function tkBindForm(){
+    var form = document.getElementById('talkForm');
+    if(!form) return;
+    var fileEl = document.getElementById('tkFile');
+    var photo = document.getElementById('tkPhoto');
+    var prev = document.getElementById('tkPrev');
+    var info = document.getElementById('tkPhotoInfo');
+    var bodyEl = document.getElementById('tkBody');
+    var nickEl = document.getElementById('tkNick');
+    var hint = document.getElementById('tkHint');
+    var btn = document.getElementById('tkSubmit');
+    try{ var saved = localStorage.getItem('hm.nick'); if(saved && nickEl) nickEl.value = saved; }catch(e){}
+
+    document.getElementById('tkPick').addEventListener('click', function(){ fileEl.click(); });
+    fileEl.addEventListener('change', function(){
+      var f = (fileEl.files || [])[0];
+      if(!f) return;
+      if(!/^image\//.test(f.type || '')){ hint.textContent = '사진 파일만 첨부할 수 있어요'; fileEl.value = ''; return; }
+      hint.textContent = '사진을 줄이는 중…';
+      tkResize(f).then(function(r){
+        TALK.photo = r;
+        prev.src = r.data;
+        photo.classList.add('on');
+        info.textContent = r.w + '×' + r.h + ' · ' + r.kb + 'KB (JPEG, 자동 압축)';
+        hint.textContent = '사진 1장 첨부됨 · 빼려면 × 를 누르세요';
+      }).catch(function(){
+        TALK.photo = null; fileEl.value = ''; photo.classList.remove('on');
+        hint.textContent = '사진을 읽지 못했어요. 다른 사진으로 시도해 주세요';
+      });
+    });
+    document.getElementById('tkPhotoX').addEventListener('click', function(){
+      TALK.photo = null; fileEl.value = ''; prev.removeAttribute('src'); photo.classList.remove('on');
+      hint.textContent = '로그인 없이 바로 등록 · 사진은 1장까지';
+    });
+    bodyEl.addEventListener('input', function(){
+      hint.textContent = bodyEl.value.length + ' / 500자';
+    });
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      if(btn.disabled) return;
+      var body = String(bodyEl.value || '').replace(/\r/g, '').trim().slice(0, 500);
+      if(!body){ bodyEl.focus(); hint.textContent = '내용을 먼저 적어 주세요'; return; }
+      var nick = String(nickEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      var cat = String(document.getElementById('tkCat').value || 'talk');
+      var payload = {action:'talk', category:cat, nickname:nick, body:body};
+      if(TALK.photo && TALK.photo.data) payload.image = {data: TALK.photo.data, mime: 'image/jpeg'};
+      try{ localStorage.setItem('hm.nick', nick || tkNickDefault()); }catch(e){}
+      btn.disabled = true;
+      var label = btn.textContent;
+      btn.textContent = '등록 중…';
+      hint.textContent = TALK.photo ? '사진을 올리는 중… 잠시만 기다려 주세요' : '등록하고 있어요…';
+      tkSend(payload).then(function(){
+        var tries = 0;
+        (function check(){
+          tries++;
+          tkJsonp().then(function(res){
+            if(!res || !res.ok) throw new Error('load');
+            var wantNick = nick || tkNickDefault();
+            var hit = (res.posts || []).some(function(p){
+              return String(p.body || '') === body && String(p.nickname || tkNickDefault()) === wantNick;
+            });
+            if(hit){
+              tkApply(res);
+              tkResetForm(false);
+              btn.disabled = false; btn.textContent = label;
+              toast(TALK.photo ? '사진과 함께 글을 올렸어요' : '술쟁이 수다에 글을 올렸어요');
+              var lb = document.getElementById('talkList');
+              if(lb) lb.scrollTop = 0;
+            } else if(tries < 5){
+              setTimeout(check, 1500);
+            } else {
+              btn.disabled = false; btn.textContent = label;
+              hint.textContent = '올렸지만 확인이 늦어지고 있어요. 잠시 뒤 새로고침해 보세요.';
+            }
+          }).catch(function(){
+            if(tries < 5) setTimeout(check, 1700);
+            else { btn.disabled = false; btn.textContent = label; hint.textContent = '등록 확인에 실패했어요. 잠시 뒤 다시 시도해 주세요.'; }
+          });
+        })();
+      }).catch(function(){
+        btn.disabled = false; btn.textContent = label;
+        hint.textContent = '등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+      });
+    });
+  }
+
   /* ---------- wiring ---------- */
   function refresh(){
     if(state.view==='home') renderHome();
@@ -3131,9 +3667,11 @@
     if(state.view===v) return;
     state.view = v;
     document.body.classList.toggle('view-home', v==='home');
-    var tm = document.getElementById('tabMap'), th = document.getElementById('tabHome');
+    document.body.classList.toggle('view-talk', v==='talk');
+    var tm = document.getElementById('tabMap'), th = document.getElementById('tabHome'), tt = document.getElementById('tabTalk');
     if(tm) tm.setAttribute('aria-pressed', String(v==='map'));
     if(th) th.setAttribute('aria-pressed', String(v==='home'));
+    if(tt) tt.setAttribute('aria-pressed', String(v==='talk'));
     closeDetail();
     state.q = '';
     var qi = document.getElementById('q');
@@ -3145,6 +3683,14 @@
     }
     var sw = document.getElementById('searchWrap');
     if(sw) sw.classList.remove('has');
+    if(v==='talk'){
+      if(qi) qi.value = '';
+      document.getElementById('tkView').classList.remove('on');
+      tkRenderChips();
+      tkRender();
+      tkLoad();
+      return;
+    }
     renderStats();
     if(v==='home'){
       renderHomeChips();
@@ -3158,6 +3704,27 @@
   Array.prototype.forEach.call(document.querySelectorAll('#viewTabs .vtab'), function(b){
     b.addEventListener('click', function(){ setView(b.getAttribute('data-view')); });
   });
+
+  /* ---------- 💬 술쟁이 수다 배선 ---------- */
+  document.getElementById('talkWriteBtn').addEventListener('click', function(){
+    var f = document.getElementById('talkForm');
+    var on = !f.classList.contains('on');
+    f.classList.toggle('on', on);
+    this.setAttribute('aria-expanded', String(on));
+    if(on){
+      var t = document.getElementById('tkBody');
+      if(t) setTimeout(function(){ t.focus(); }, 80);
+    }
+  });
+  document.getElementById('tkViewX').addEventListener('click', function(){
+    document.getElementById('tkView').classList.remove('on');
+  });
+  document.getElementById('tkView').addEventListener('click', function(ev){
+    if(ev.target === this) this.classList.remove('on');
+  });
+  tkBindForm();
+  tkRenderChips();
+  tkRender();
 
   var qEl = document.getElementById('q');
   var qTimer=null;
@@ -3222,7 +3789,7 @@
     if(e.preventDefault) e.preventDefault();
     window.location.href = href;
   }, false);
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeDetail(); var tv=document.getElementById('tkView'); if(tv) tv.classList.remove('on'); } });
   window.addEventListener('hashchange', function(){ openFromHash(); });
   var invTimer=null;
   function invalidateSoon(){
@@ -3259,6 +3826,8 @@
   /* 가게정보 시트는 첫 화면을 그린 뒤 백그라운드로 받아 반영한다 (초기 로딩은 내장 데이터로 0ms 유지) */
   setTimeout(function(){ if(typeof sheetSync === 'function') sheetSync(); }, 60);
   setTimeout(function(){ if(typeof likeSync === 'function') likeSync(); }, 120);
+  /* 💬 술쟁이 수다: 첫 화면을 그린 뒤 백그라운드로 글 수·목록을 받아 탭 배지를 채운다 */
+  setTimeout(function(){ if(typeof tkLoad === 'function') tkLoad(); }, 900);
 
   window.__mapUnavailable = function(){
     showMapNote('지도(Kakao Maps)를 불러오지 못했어요. 목록과 가게 정보는 그대로 사용할 수 있어요.');
