@@ -264,6 +264,63 @@
   .filterline.off{opacity:.4; filter:grayscale(.5)}
   .filterline.off .chips{pointer-events:none}
 
+  /* ---------- 🔍 미니 검색 ----------
+     권역 줄 오른쪽 끝의 작은 버튼 하나. 평소에는 그 줄 높이 그대로라 지도가 좁아지지 않고,
+     누르면 바로 아래에 얇은 검색 바가 열린다. 검색어가 남아 있으면 버튼에 불이 들어온다. */
+  .filterline .chips{flex:1 1 auto}
+  .sqbtn{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--ink-2); display:inline-grid; place-items:center;
+    cursor:pointer; box-shadow:var(--shadow); position:relative; padding:0;
+  }
+  .sqbtn svg{display:block; pointer-events:none}
+  .sqbtn:active{transform:scale(.95)}
+  .sqbtn.on{
+    background:var(--gochu-soft); border-color:color-mix(in srgb, var(--gochu) 42%, var(--line));
+    color:var(--gochu);
+  }
+  .sqbtn.on::after{
+    content:''; position:absolute; top:-1px; right:-1px; width:8px; height:8px; border-radius:50%;
+    background:var(--gochu); border:1.5px solid var(--bg);
+  }
+  .searchrow{display:flex; align-items:center; gap:6px; min-width:0}
+  .searchrow[hidden]{display:none !important}
+  .sinput{position:relative; flex:1 1 auto; display:flex; align-items:center; min-width:0}
+  .sinput>svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none}
+  .sinput input{
+    width:100%; min-width:0; height:34px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); font-family:inherit; font-size:13px;
+    padding:0 32px 0 30px; box-shadow:var(--shadow); outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .sinput input::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none}
+  .sinput input::placeholder{color:var(--muted); font-size:12.5px}
+  .sinput input:focus{border-color:var(--gochu); box-shadow:0 0 0 3px var(--gochu-soft)}
+  .sinput .qclr{
+    position:absolute; right:4px; top:50%; transform:translateY(-50%); width:26px; height:26px;
+    border:0; border-radius:50%; background:var(--card-2); color:var(--muted);
+    font-size:15px; line-height:1; display:none; place-items:center; cursor:pointer; padding:0;
+  }
+  .sinput.has .qclr{display:grid}
+  .qcount{
+    flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--gochu);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .qcount[hidden]{display:none !important}
+  .qclose{
+    flex:0 0 auto; height:32px; padding:0 10px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink-2); font-size:11.5px; font-weight:800; cursor:pointer;
+  }
+  .qclose:active{transform:scale(.96)}
+  @media (max-width:380px){
+    .sinput input{font-size:12.5px; padding-left:28px; padding-right:30px}
+    .sinput input::placeholder{font-size:12px}
+    .qclose{padding:0 8px; font-size:11px}
+    .sqbtn{width:30px; height:30px}
+    /* 좁은 화면: 방구석 해장 머리말의 설명은 아래 안내에 이미 있어 접고, 제목·🔍·제보가 한 줄에 서게 한다 */
+    .hphead .hps{display:none}
+  }
+
   /* ================= layout ================= */
   .layout{position:relative; flex:1 1 auto; min-height:0; display:flex; padding:0 10px calc(10px + env(safe-area-inset-bottom)); gap:12px}
   .mapwrap{
@@ -379,6 +436,8 @@
   }
   .mapnote.on{display:block}
   .mapnote b{color:var(--gochu)}
+  /* 모바일: 접힌 목록 시트(아래 약 104px)에 가려지지 않게 지도 안내를 그 위로 올린다 */
+  @media (max-width:959px){ .mapnote{bottom:112px} }
 
   /* ---------- pins ---------- */
   .pinwrap{background:none !important; border:0 !important}
@@ -1081,10 +1140,23 @@
     <div class="filterline">
       <span class="flabel">권역</span>
       <div class="chips" id="zones" role="group" aria-label="권역 필터"></div>
+      <button class="sqbtn" id="searchMini" type="button" aria-label="상호명·메뉴·지역 검색 열기" title="상호명·메뉴·지역 검색" aria-expanded="false" aria-controls="searchRow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      </button>
     </div>
     <div class="filterline">
       <span class="flabel">종류</span>
       <div class="chips" id="kinds" role="group" aria-label="오늘의해장·오늘의음주 필터"></div>
+    </div>
+    <div class="searchrow" id="searchRow" hidden>
+      <div class="sinput" id="sinputWrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="상호명·메뉴·지역 검색" aria-label="상호명·메뉴·지역 검색">
+        <button class="qclr" id="qClr" type="button" aria-label="검색어 지우기">×</button>
+      </div>
+      <span class="qcount" id="qCount" hidden></span>
+      <button class="qclose" id="qClose" type="button" aria-label="검색 닫기">닫기</button>
     </div>
   </header>
 
@@ -1134,6 +1206,9 @@
         <div class="hpt">🏠 방구석 해장 <b id="homeCount">40</b>편</div>
         <div style="display:flex; align-items:center; gap:8px; min-width:0">
           <div class="hps" id="homeHeadNote">지도에 핀이 없는 편</div>
+          <button class="sqbtn" id="searchHome" type="button" aria-label="방구석 해장 검색 열기" title="상호명·메뉴·지역 검색" aria-expanded="false" aria-controls="searchRow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          </button>
           <button class="rptbtn" id="reportBtn2" type="button" title="술쟁이 제보 — 여기 추천!">📍 여기 추천!</button>
         </div>
       </div>
@@ -1144,7 +1219,12 @@
     <section class="talkpanel" id="talkPanel" aria-label="술쟁이 수다">
       <div class="tkhead">
         <div class="tkt">💬 술쟁이 수다 <b id="talkCount">0</b>개</div>
-        <button class="tkwrite" id="talkWriteBtn" type="button" aria-expanded="false" aria-controls="talkForm">✏️ 글쓰기</button>
+        <div style="display:flex; align-items:center; gap:8px">
+          <button class="sqbtn" id="searchTalk" type="button" aria-label="술쟁이 수다 검색 열기" title="글·닉네임·말머리 검색" aria-expanded="false" aria-controls="searchRow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          </button>
+          <button class="tkwrite" id="talkWriteBtn" type="button" aria-expanded="false" aria-controls="talkForm">✏️ 글쓰기</button>
+        </div>
       </div>
       <div class="tkchips" id="talkCats" role="group" aria-label="술쟁이 수다 말머리"></div>
       <form class="tkform" id="talkForm" autocomplete="off">
@@ -1426,20 +1506,42 @@
   }
 
   /* ---------- state ---------- */
-  var state = { view:'map', hcat:'all', zone:'all', kind:'all', sel:null, theme:'light', list:[], hlist:[], near:false, pos:null };
+  var state = { view:'map', hcat:'all', zone:'all', kind:'all', q:'', sel:null, theme:'light', list:[], hlist:[], near:false, pos:null };
   try{
     var t = localStorage.getItem('hm.theme');
     if(t==='dark'||t==='light') state.theme=t;
     else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) state.theme='dark';
   }catch(e){}
 
+  /* ---------- 🔍 검색어 맞추기 ----------
+     대소문자·공백을 무시하고 부분 일치로 찾는다. '포항 북구'로 쳐도 '포항북구'가 걸린다. */
+  function qNorm(v){ return String(v==null?'':v).replace(/\s+/g,'').toLowerCase(); }
+  function qNow(){ return qNorm(state.q); }
+  function qText(){ return String(state.q||'').replace(/\s+/g,' ').trim(); }
+  function qHit(q, fields){
+    if(!q) return true;
+    var hay = [];
+    for(var i=0;i<fields.length;i++){ if(fields[i]) hay.push(String(fields[i])); }
+    return qNorm(hay.join(' ')).indexOf(q) >= 0;
+  }
+  /* 🏃 나가서 해장: 상호명·지도 상호·대표 메뉴·지역·주소·메모 */
+  function placeHit(p, q){
+    return qHit(q, [p.name, p.mapName, p.menu, p.region, p.addr, memoOf(p), p.note, p.hangover, p.kindNote, p.closedNote, (p.area && p.area.label)]);
+  }
+  /* 🏠 방구석 해장: 이름·메모·분류 */
+  function homeHit(p, q){ return qHit(q, [p.name, p.note, p.catLabel, p.badge, p.sourceKind]); }
+  /* 💬 술쟁이 수다: 본문·닉네임·말머리 */
+  function talkHit(p, q){ return qHit(q, [p.body, p.title, p.nickname, tkCatLabel(p.category)]); }
+
   function filtered(){
+    var q = qNow();
     return pooled().filter(function(p){
       var rep = isReport(p);
       if(state.zone!=='all' && zoneOf(p)!==state.zone) return false;
       if(state.kind==='report' && !rep) return false;
       if(state.kind==='hang' && (rep || isDrink(p))) return false;
       if(state.kind==='drink' && (rep || !isDrink(p))) return false;
+      if(q && !placeHit(p, q)) return false;
       return true;
     });
   }
@@ -1451,8 +1553,10 @@
     return {id:p.cat, label:p.catLabel||'방구석', short:'방구석', emoji:'🏠', n:0};
   }
   function homeFiltered(){
+    var q = qNow();
     return HOME.filter(function(p){
       if(state.hcat!=='all' && p.cat!==state.hcat) return false;
+      if(q && !homeHit(p, q)) return false;
       return true;
     }).sort(function(a,b){
       /* ❤️ 인정 많은 순 → 해장력 별표 많은 순(별표 없는 편은 뒤) → 같은 별표면 조회수 많은 순 → 이름 */
@@ -1507,15 +1611,19 @@
     if(!el) return;
     var list = homeFiltered();
     state.hlist = list;
+    var qt = qText();
     var html = list.map(homeRowHtml).join('');
-    var empty = '<div class="empty'+(list.length?'':' on')+'" style="grid-column:1/-1"><b>🏠</b>조건에 맞는 방구석 해장이 없어요.<br>분류를 풀어 보세요.</div>';
+    var empty = '<div class="empty'+(list.length?'':' on')+'" style="grid-column:1/-1"><b>'+(qt?'🔍':'🏠')+'</b>'+(qt
+      ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>이름·메모·분류를 다른 말로 찾아보거나 ×로 지워 보세요.'
+      : '조건에 맞는 방구석 해장이 없어요.<br>분류를 풀어 보세요.')+'</div>';
     var foot = '<div class="hpfoot">🏠 <b>방구석 해장</b>은 지도에 핀을 찍지 않는 편이에요. 집밥·편의점·밀키트로 해본 해장과 해장 실험을 모았고, 카드를 누르면 유튜브 쇼츠·인스타 릴스를 바로 볼 수 있어요. 목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 해장력 별표가 많은 순서, 별표마저 같으면 조회수가 많은 순서예요. 조회수는 확인된 편만 표시합니다.</div>';
-    el.innerHTML = '<div class="t5wrap" id="top5Home">'+top5Html(list)+'</div>' + empty + html + (list.length?foot:'');
+    el.innerHTML = (qt ? '' : '<div class="t5wrap" id="top5Home">'+top5Html(list)+'</div>') + empty + html + (list.length?foot:'');
     Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
       b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
     });
     var cnt = document.getElementById('homeCount');
     if(cnt) cnt.textContent = list.length;
+    updateSearchUI();
   }
 
   /* ---------- header: 탭 건수만 갱신 (상단 숫자 통계 줄은 화면에서 뺐다) ---------- */
@@ -1616,6 +1724,58 @@
     syncChips(); apply(true);
   }
 
+  /* ---------- 🔍 미니 검색 바 ----------
+     버튼 하나로 열고 닫는다. 검색어는 닫아도 남겨 두고 버튼에 불을 켜서 필터링 중임을 알린다. */
+  var qEl = null, qTimer = null;
+  function searchOpen(){ var r = document.getElementById('searchRow'); return !!r && !r.hidden; }
+  function searchUnit(){ return state.view==='talk' ? '개' : (state.view==='home' ? '편' : '곳'); }
+  function searchCount(){
+    if(state.view==='talk'){ var q = qNow(); return TALK.posts.filter(function(p){ return !q || talkHit(p, q); }).length; }
+    if(state.view==='home') return homeFiltered().length;
+    return filtered().length;
+  }
+  function updateSearchUI(){
+    var q = qText();
+    var wrap = document.getElementById('sinputWrap');
+    if(wrap) wrap.classList.toggle('has', !!q);
+    var open = searchOpen();
+    ['searchMini','searchHome','searchTalk'].forEach(function(id){
+      var b = document.getElementById(id);
+      if(!b) return;
+      b.classList.toggle('on', !!q);
+      b.setAttribute('aria-expanded', String(open));
+    });
+    var c = document.getElementById('qCount');
+    if(c){
+      if(q){ c.textContent = searchCount() + searchUnit(); c.hidden = false; }
+      else { c.textContent = ''; c.hidden = true; }
+    }
+  }
+  function openSearch(){
+    var row = document.getElementById('searchRow');
+    if(!row) return;
+    row.hidden = false;
+    updateSearchUI();
+    if(qEl){ setTimeout(function(){ try{ qEl.focus(); qEl.select(); }catch(e){ try{ qEl.focus(); }catch(e2){} } }, 60); }
+    invalidateSoon();
+  }
+  function closeSearch(){
+    var row = document.getElementById('searchRow');
+    if(!row) return;
+    row.hidden = true;
+    updateSearchUI();
+    if(qEl){ try{ qEl.blur(); }catch(e){} }
+    invalidateSoon();
+  }
+  function toggleSearch(){ if(searchOpen()) closeSearch(); else openSearch(); }
+  function clearSearch(focus){
+    state.q = '';
+    if(qEl) qEl.value = '';
+    refresh(true);
+    updateSearchUI();
+    if(focus && qEl){ try{ qEl.focus(); }catch(e){} }
+  }
+
   /* ---------- list ---------- */
   function baseSort(a,b){
     /* ❤️ 인정이 많은 집부터. 같으면 기존 차례(제보 → 오늘의해장 → 별표 → 조회수 → 이름) */
@@ -1700,13 +1860,16 @@
   function renderList(list){
     var s = sorted(list);
     var html = s.map(rowHtml).join('');
+    var qt = qText();
     var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
-    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(state.kind==='report'?'🙋':'🍲')+'</b>'+(state.kind==='report'
-      ? '아직 술쟁이 제보가 없어요.<br>📍 여기 추천! 버튼으로 첫 맛집을 알려 주세요.'
-      : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요.')+'</div>';
+    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : (state.kind==='report'?'🙋':'🍲'))+'</b>'+(qt
+      ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>상호명·메뉴·지역을 다른 말로 찾아보거나 ×로 지워 보세요.'
+      : (state.kind==='report'
+        ? '아직 술쟁이 제보가 없어요.<br>📍 여기 추천! 버튼으로 첫 맛집을 알려 주세요.'
+        : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요.'))+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
-      el.innerHTML = '<div class="t5wrap" id="'+(id==='sideList'?'top5Side':'top5Mob')+'">'+topBlockHtml(list)+'</div>' + empty + html + (s.length?foot:'');
+      el.innerHTML = (qt ? '' : '<div class="t5wrap" id="'+(id==='sideList'?'top5Side':'top5Mob')+'">'+topBlockHtml(list)+'</div>') + empty + html + (s.length?foot:'');
       Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
       });
@@ -2293,6 +2456,8 @@
       if(initial || animateFit) fitTo(list, !initial);
       renderPins();
       var hasPins = pointsOf(list).length>0;
+      /* 검색어를 지우거나 바꾸면서 결과 핀이 다시 찍히면 예전 안내 문구는 걷어 낸다 */
+      if(hasPins) hideMapNote();
       if(!skipView && !initial && !animateFit && hasPins){
         var ptsNow = pointsOf(list);
         var seen = ptsNow.filter(function(ll){ return map.getBounds().contain(new kakao.maps.LatLng(ll[0], ll[1])); });
@@ -2306,20 +2471,26 @@
         }
       }
       if(!hasPins && !initial){
-        showMapNote(state.kind==='report'
+        var qt = qText();
+        showMapNote(qt
           ? (list.length
-            ? '<b>술쟁이 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
-            : '아직 술쟁이 제보가 없어요. <b>📍 여기 추천!</b> 버튼으로 첫 맛집을 알려 주세요!')
-          : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.');
+            ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+list.length+'곳</b> — 지도에 찍힌 곳은 없어요. 목록에서 확인하세요.'
+            : '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.')
+          : (state.kind==='report'
+            ? (list.length
+              ? '<b>술쟁이 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
+              : '아직 술쟁이 제보가 없어요. <b>📍 여기 추천!</b> 버튼으로 첫 맛집을 알려 주세요!')
+            : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
       }
     }
     state.list = list;
     renderList(list);
     paintLikes();
     document.getElementById('sideCount').textContent = list.length;
-    document.getElementById('sideLabel').textContent = zoneLabel(state.zone) + (state.kind!=='all'?' · '+kindLabel(state.kind):'') + ((state.near&&state.pos)?' · 가까운 순':'');
+    document.getElementById('sideLabel').textContent = zoneLabel(state.zone) + (state.kind!=='all'?' · '+kindLabel(state.kind):'') + (qText()?' · “'+qText()+'”':'') + ((state.near&&state.pos)?' · 가까운 순':'');
     document.getElementById('sheetCount').textContent = list.length;
-    document.getElementById('sheetLabel').textContent = zoneLabel(state.zone) + (state.kind!=='all'?' · '+kindLabel(state.kind):'') + ((state.near&&state.pos)?' · 가까운 순':'');
+    document.getElementById('sheetLabel').textContent = zoneLabel(state.zone) + (state.kind!=='all'?' · '+kindLabel(state.kind):'') + (qText()?' · “'+qText()+'”':'') + ((state.near&&state.pos)?' · 가까운 순':'');
+    updateSearchUI();
   }
 
   /* ---------- detail ---------- */
@@ -2701,8 +2872,11 @@
       el.innerHTML = '<span class="pkm">🥇</span><span class="pkn">' + esc(top.name) + '</span>' +
         '<span class="pkc">❤️ ' + n + '</span><span class="pkh">인기 1위</span>';
     } else {
-      el.innerHTML = '<span class="pkm">🍲</span><span class="pkn">' +
-        (list.length ? list.length + '곳 · 위로 올려 목록 보기' : '조건에 맞는 가게가 없어요') +
+      var qt = qText();
+      var msg = qt
+        ? (list.length ? '“' + qt + '” ' + list.length + '곳 · 위로 올려 보기' : '“' + qt + '” 결과가 없어요')
+        : (list.length ? list.length + '곳 · 위로 올려 목록 보기' : '조건에 맞는 가게가 없어요');
+      el.innerHTML = '<span class="pkm">' + (qt ? '🔍' : '🍲') + '</span><span class="pkn">' + esc(msg) +
         '</span><span class="pkh">▲</span>';
     }
   }
@@ -3850,7 +4024,7 @@
     TALK.comments = (res && res.comments) || {};
     TALK.total = (res && typeof res.total === 'number') ? res.total : posts.length;
     TALK.loaded = true;
-    tkBadge(); tkRenderChips(); tkRender();
+    tkBadge(); tkRenderChips(); tkRender(); updateSearchUI();
   }
   function tkLoad(){
     if(TALK.loading) return Promise.resolve(null);
@@ -3907,7 +4081,12 @@
     if(!box) return;
     box.textContent = '';
     box.appendChild(tkNoticeCard());
-    var list = TALK.posts.filter(function(p){ return TALK.filter === 'all' || p.category === TALK.filter; });
+    var q = qNow(), qt = qText();
+    var list = TALK.posts.filter(function(p){
+      if(TALK.filter !== 'all' && p.category !== TALK.filter) return false;
+      if(q && !talkHit(p, q)) return false;
+      return true;
+    });
     if(!list.length){
       if(!TALK.loaded){
         var l = document.createElement('div'); l.className = 'tkempty';
@@ -3916,9 +4095,11 @@
         return;
       }
       var e = document.createElement('div'); e.className = 'tkempty';
-      e.innerHTML = TALK.posts.length
-        ? '<b>💬</b>이 말머리에는 아직 글이 없어요.<br>첫 글을 남겨 보세요!'
-        : '<b>💬</b>아직 술쟁이 수다에 글이 없어요.<br>오늘 한잔 얘기나 해장 팁을 먼저 남겨 보세요!';
+      e.innerHTML = qt
+        ? '<b>🔍</b>“'+esc(qt)+'” 검색 결과가 없어요.<br>글 내용·닉네임·말머리를 다른 말로 찾아보거나 ×로 지워 보세요.'
+        : (TALK.posts.length
+          ? '<b>💬</b>이 말머리에는 아직 글이 없어요.<br>첫 글을 남겨 보세요!'
+          : '<b>💬</b>아직 술쟁이 수다에 글이 없어요.<br>오늘 한잔 얘기나 해장 팁을 먼저 남겨 보세요!');
       box.appendChild(e);
       return;
     }
@@ -4201,15 +4382,23 @@
   }
 
   /* ---------- wiring ---------- */
-  function refresh(){
+  function refresh(fit){
     if(state.view==='home') renderHome();
-    else apply(false);
+    else if(state.view==='talk') tkRender();
+    else apply(!!fit);
+    updateSearchUI();
   }
   function setView(v){
     if(state.view===v) return;
     state.view = v;
     document.body.classList.toggle('view-home', v==='home');
     document.body.classList.toggle('view-talk', v==='talk');
+    /* 탭을 바꾸면 검색은 접고 검색어도 비운다 — 다른 탭에서 빈 목록이 뜨는 걸 막는다 */
+    if(state.q || searchOpen()){
+      state.q = '';
+      if(qEl) qEl.value = '';
+      closeSearch();
+    }
     updateFab();
     var tm = document.getElementById('tabMap'), th = document.getElementById('tabHome'), tt = document.getElementById('tabTalk');
     if(tm) tm.setAttribute('aria-pressed', String(v==='map'));
@@ -4258,6 +4447,30 @@
   tkRenderChips();
   tkRender();
 
+  /* ---------- 🔍 미니 검색 배선 ---------- */
+  qEl = document.getElementById('q');
+  ['searchMini','searchHome','searchTalk'].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.addEventListener('click', toggleSearch);
+  });
+  document.getElementById('qClose').addEventListener('click', closeSearch);
+  document.getElementById('qClr').addEventListener('click', function(){ clearSearch(true); });
+  qEl.addEventListener('input', function(){
+    var wrap = document.getElementById('sinputWrap');
+    if(wrap) wrap.classList.toggle('has', !!qEl.value);
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ state.q = qEl.value; refresh(true); }, 200);
+  });
+  qEl.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      clearTimeout(qTimer);
+      state.q = qEl.value;
+      refresh(true);
+      try{ qEl.blur(); }catch(err){}
+    }
+  });
+
   document.getElementById('resetBtn').addEventListener('click', function(){
     if(state.near) clearNear(true);
     fitTo(filtered(), true);
@@ -4294,7 +4507,7 @@
     if(e.preventDefault) e.preventDefault();
     window.location.href = href;
   }, false);
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeDetail(); var tv=document.getElementById('tkView'); if(tv) tv.classList.remove('on'); } });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(searchOpen()){ closeSearch(); return; } closeDetail(); var tv=document.getElementById('tkView'); if(tv) tv.classList.remove('on'); } });
   window.addEventListener('hashchange', function(){ openFromHash(); });
   var invTimer=null;
   function invalidateSoon(){
@@ -4344,7 +4557,9 @@
   window.__initMapApp = function(){
     try{
       initMap();
-      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync, sheetSet:setSheet, sheetPos:function(){return sheetPos;}, sheetY:function(){return sheetEl.getBoundingClientRect().top;}, fab:function(){return fabEl;}, likes:function(){return LIKES;}, likeSync:likeSync, likeToggle:likeToggle, paintLikes:paintLikes, top5:function(){return top5Html(state.list||[]);}, topBlock:function(){return topBlockHtml(state.list||[], false);}, near:function(){return {on:state.near, pos:state.pos};}, me:function(){return locOverlay;}, locateNear:locateNear, clearNear:clearNear, distOf:distOf, distText:distText, isOverseas:isOverseas, zoneOf:zoneOf, worldMode:worldMode, omap:function(){return omap;}, omarkers:function(){return oworld.markers;}, drawWorld:drawWorld, fitWorld:fitWorld, ensureLeaflet:ensureLeaflet};
+      window.__hm = {state:state, map:function(){return map;}, filtered:filtered, markers:markers, areaMarkers:areaMarkers, cluster:function(){return clusterOverlays;}, fan:function(){return fanState;}, apply:apply, openDetail:openDetail, setZone:setZone, setKind:setKind, pinIcon:pinInner, isDrink:isDrink, setView:setView, renderPins:renderPins, fitTo:fitTo, activeIds:function(){return activeIds;}, groupPins:groupPins, home:function(){return HOME;}, homeFiltered:homeFiltered, renderHome:renderHome, shareMap:shareMap, shareItem:shareItem, rootUrl:rootUrl, sheet:sheetSync, sheetSet:setSheet, sheetPos:function(){return sheetPos;}, sheetY:function(){return sheetEl.getBoundingClientRect().top;}, fab:function(){return fabEl;}, likes:function(){return LIKES;}, likeSync:likeSync, likeToggle:likeToggle, paintLikes:paintLikes, top5:function(){return top5Html(state.list||[]);}, topBlock:function(){return topBlockHtml(state.list||[], false);}, near:function(){return {on:state.near, pos:state.pos};}, me:function(){return locOverlay;}, locateNear:locateNear, clearNear:clearNear, distOf:distOf, distText:distText, isOverseas:isOverseas, zoneOf:zoneOf, worldMode:worldMode, omap:function(){return omap;}, omarkers:function(){return oworld.markers;}, drawWorld:drawWorld, fitWorld:fitWorld, ensureLeaflet:ensureLeaflet,
+    q:function(){return state.q;}, qText:qText, setQ:function(v){ state.q=String(v||''); if(qEl) qEl.value=state.q; refresh(true); }, clearSearch:clearSearch,
+    openSearch:openSearch, closeSearch:closeSearch, searchOpen:searchOpen, searchCount:searchCount, updateSearchUI:updateSearchUI, placeHit:placeHit, homeHit:homeHit, talkHit:talkHit};
       // 해시로 미리 연 상세는 지도가 준비된 뒤 한 번 더 열어 지도 이동까지 마무리한다
       if(location.hash){ hashOpened = ''; openFromHash(); }
     }catch(err){
