@@ -3904,8 +3904,12 @@
     rebuildPins();
     if(state.sel && !findItem(state.sel)) closeDetail();
     renderTabCounts(); renderChips(); apply(false);
-    /* #r... 공유 링크로 들어왔으면 제보 목록이 도착한 지금 상세를 연다 */
-    setTimeout(function(){ openFromHash(); }, 0);
+    /* #r... 공유 링크로 들어왔는데 제보 목록이 늦게 도착했으면, 이제 상세를 연다
+       (그 사이 사용자가 다른 가게를 열어 두었으면 건드리지 않는다) */
+    setTimeout(function(){
+      var id = (location.hash||'').slice(1);
+      if(/^r/i.test(id) && hashOpened !== id && !state.sel) openFromHash();
+    }, 0);
   }
   function reportSync(){
     return reportJsonp().then(function(res){
@@ -5282,8 +5286,6 @@
     if(!HASH_ID_RE.test(id) || hashOpened === id) return false;
     /* 제보는 시트에서 비동기로 받아 오므로, 목록에 아직 없으면 열지 않고 기다린다 */
     if(!findItem(id)) return false;
-    /* 사용자가 다른 상세를 열어 둔 상태면 덮어쓰지 않는다 */
-    if(state.sel && state.sel !== id) return false;
     hashOpened = id;
     if(id.charAt(0)==='h') setView('home');
     openDetail(id, false);
