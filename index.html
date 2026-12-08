@@ -3996,7 +3996,7 @@
     var p = RPW, btn = rpEl('rpPwOk');
     if(btn){ btn.disabled = true; btn.textContent = '지우는 중…'; }
     if(msg){ msg.textContent = '확인하고 있어요…'; msg.className = 'rpwmsg'; }
-    rpAct('rpdel', {id: p.id, pin: pin}).then(function(res){
+    rpAct('rpdel', {id: rpSheetId(p), pin: pin}).then(function(res){
       if(btn){ btn.disabled = false; btn.textContent = '삭제'; }
       if(!res || !res.ok){
         if(msg){ msg.textContent = (res && res.error) || '삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; msg.className = 'rpwmsg warn'; }
@@ -4141,6 +4141,8 @@
       setRpHint('등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.', true);
     });
   }
+  /* 지도 핀 id('r'+시트id)에서 시트 id만 꺼낸다 */
+  function rpSheetId(p){ return String((p && p.id) || '').replace(/^r/, ''); }
   /* ✏️ 수정 저장 — 비밀번호를 서버에서 확인하고 바뀐 내용만 덮어쓴다 */
   function rpSubmitEdit(place, region, menu, comment, address, nick, pin){
     if(!RP_EDIT) return;
@@ -4150,7 +4152,8 @@
       setRpHint('수정하려면 비밀번호(숫자 4자리)를 입력해 주세요.', true);
       return;
     }
-    var id = RP_EDIT.id;
+    var id = rpSheetId(RP_EDIT);
+    var fid = RP_EDIT.id;
     var q = {id:id, pin:pin, place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick};
     if(PICK){ q.lat = PICK.lat; q.lng = PICK.lng; }
     if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
@@ -4166,7 +4169,7 @@
         if(r2 && r2.ok && r2.reports) applyReports(r2.reports);
         closeReport();
         toast('제보를 수정했어요 ✏️', 3200);
-        setTimeout(function(){ openDetail(id, false); }, 140);
+        setTimeout(function(){ openDetail(fid, false); }, 140);
       });
     }).catch(function(){
       if(btn){ btn.disabled = false; btn.textContent = '수정 저장'; }
