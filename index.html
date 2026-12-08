@@ -1623,6 +1623,73 @@
     else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) state.theme='dark';
   }catch(e){}
 
+  /* ---------- 🤖 안드로이드(갤럭시) 뒤로가기: 열린 창만 닫고 사이트는 나가지 않게 ----------
+     상세 시트·제보 창·비번 확인 창·사진 크게 보기·목록 시트는 열릴 때마다 브라우저 히스토리에
+     한 칸씩({hmBackTok}) 쌓인다. 뒤로가기 버튼·제스처를 누르면 그 칸이 하나 줄면서 popstate 가
+     오고, 여기서는 가장 위에 열린 창 하나만 닫는다 — 사이트(홈 화면)로 빠져나가지 않는다.
+     화면의 ×·바깥 터치로 직접 닫았을 때는 쌓아 둔 칸을 history.go(-1) 로 걷어 내,
+     다음에 뒤로가기를 눌렀을 때 아무 반응이 없는 일이 없게 한다. */
+  var HMNav = (function(){
+    var stack = [];      /* [{t:칸 번호, n:창 이름}] — 아래 → 위 순서 */
+    var seq = 0;
+    var pending = 0;     /* 걷어 낼 칸 수(같은 틱에 닫은 것은 모아서 한 번에 back) */
+    var flushT = null;
+    var closers = {};    /* 창 이름 → 화면만 닫는 함수 */
+
+    function idxOf(n){
+      for(var i = stack.length - 1; i >= 0; i--) if(stack[i].n === n) return i;
+      return -1;
+    }
+    function flush(){
+      flushT = null;
+      var k = pending; pending = 0;
+      if(k <= 0) return;
+      try{ history.go(-k); }catch(e){}
+    }
+    return {
+      /* 창 열기 — 같은 창이 이미 열려 있으면 히스토리를 새로 쌓지 않는다 */
+      open: function(n, url){
+        if(idxOf(n) >= 0) return false;
+        var tok = ++seq, u = url || location.href;
+        stack.push({t:tok, n:n});
+        /* 바로 앞에서 닫은 창이 있으면 그 칸을 그대로 쓴다 (닫고 → 열기 = 자리 바꾸기) */
+        if(pending === 1){
+          pending = 0;
+          try{ history.replaceState({hmBackTok:tok}, '', u); }catch(e){}
+          return true;
+        }
+        try{ history.pushState({hmBackTok:tok}, '', u); }
+        catch(e){ stack.pop(); return false; }
+        return true;
+      },
+      /* 창 닫기 — 이 창과 그 위에 쌓인 칸을 히스토리에서 걷어 낸다 */
+      close: function(n){
+        var i = idxOf(n);
+        if(i < 0) return false;
+        pending += stack.splice(i, stack.length - i).length;
+        if(!flushT) flushT = setTimeout(flush, 0);
+        return true;
+      },
+      register: function(map){
+        for(var k in map) if(map.hasOwnProperty(k)) closers[k] = map[k];
+      },
+      /* popstate — 지금 위치보다 위 칸에 있는 창만 닫는다(앞으로가기 등은 건드리지 않는다) */
+      sync: function(){
+        var st = history.state || {};
+        var cur = (st.hmBackTok == null) ? 0 : st.hmBackTok;
+        var n = 0;
+        while(stack.length && stack[stack.length-1].t > cur){
+          var e = stack.pop();
+          var fn = closers[e.n];
+          if(fn){ try{ fn(); }catch(err){ try{ console.error(err); }catch(e2){} } }
+          n++;
+        }
+        return n;
+      },
+      depth: function(){ return stack.length; }
+    };
+  })();
+
   /* ---------- 🔍 검색어 맞추기 ----------
      대소문자·공백을 무시하고 부분 일치로 찾는다. '포항 북구'로 쳐도 '포항북구'가 걸린다. */
   function qNorm(v){ return String(v==null?'':v).replace(/\s+/g,'').toLowerCase(); }
@@ -2866,7 +2933,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('.row'), function(r){
       r.classList.toggle('sel', r.getAttribute('data-id')===id);
     });
-    try{ history.replaceState(null,'','#'+id); }catch(e){}
+    /* 🤖 이 시트를 히스토리에 한 칸 쌓아 둔다 — 뒤로가기 한 번에 이 시트만 닫힌다 */
+    if(!HMNav.open('detail', '#'+id)){
+      try{ history.replaceState(history.state,'','#'+id); }catch(e){}
+    }
     // 목록(모바일)에서 열었을 때: 펼쳐 둔 목록 시트 위치를 기억해 두고, ← 목록으로/× 로 닫으면 그대로 복귀
     var fromListMobile = !!fromList && !isWide() && !isHome;
     document.body.classList.toggle('fromlist', fromListMobile);
@@ -2875,11 +2945,18 @@
     if(!isHome && (p.lat!=null || (p.area&&p.area.lat!=null))) panTo(p);
   }
   function closeDetail(){
+    var wasId = state.sel;
     state.sel = null;
     document.getElementById('detail').classList.remove('on');
     document.getElementById('scrim').classList.remove('on');
     Array.prototype.forEach.call(document.querySelectorAll('.row.sel'), function(r){ r.classList.remove('sel'); });
-    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    /* 🤖 히스토리에 쌓아 둔 이 시트의 칸을 걷어 낸다 */
+    HMNav.close('detail');
+    /* 공유 링크(#p12)로 열어 주소에 남은 해시는 지운다 — 다음 새로고침에 다시 열리지 않게 */
+    try{
+      var h = (location.hash||'').slice(1);
+      if(h && h === wasId) history.replaceState(history.state, '', location.pathname + location.search);
+    }catch(e){}
     highlight(null);
     document.body.classList.remove('fromlist');
     var backPos = sheetBackPos;
@@ -2997,6 +3074,9 @@
     btn.textContent = open ? '지도 보기 ▼' : '목록 보기 ▲';
     btn.setAttribute('aria-expanded', String(open));
     updateFab();
+    /* 🤖 펼친 목록 시트도 히스토리에 한 칸 — 뒤로가기 한 번에 접힌다 */
+    if(pos === 'collapsed') HMNav.close('sheet');
+    else HMNav.open('sheet');
   }
   /* 목록을 스크롤해 내렸을 때만 하단 중앙 플로팅 지도 보기 버튼을 띄운다 */
   function updateFab(){
@@ -3939,6 +4019,7 @@
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
     setRpHint(RP_HINT_DEFAULT);
     rpSheet.classList.add('on');
+    HMNav.open('report');
     setTimeout(function(){ rpMiniReady(); }, 280);
     setTimeout(function(){ var f = rpEl('rpPlace'); if(f && !f.value && isWide()) f.focus(); }, 260);
   }
@@ -3972,9 +4053,10 @@
     setRpLoc();
     setRpHint(p.hasPin ? '수정하려면 등록할 때 정한 4자리 비밀번호를 입력해 주세요.' : '이 제보는 비밀번호가 없어요. 관리자 비밀번호로만 고칠 수 있어요.', !p.hasPin);
     rpSheet.classList.add('on');
+    HMNav.open('report');
     setTimeout(function(){ rpMiniReady(); }, 280);
   }
-  function closeReport(){ if(rpSheet) rpSheet.classList.remove('on'); }
+  function closeReport(){ if(rpSheet) rpSheet.classList.remove('on'); HMNav.close('report'); }
   function setRpLoc(){
     var v = rpEl('rpLocVal'), c = rpEl('rpLocClear');
     if(!v) return;
@@ -4004,6 +4086,7 @@
     if(fromWorld){ state.zone = 'all'; syncChips(); apply(true); }
     pickMode = true;
     closeReport();
+    HMNav.open('pick');
     document.body.classList.add('picking');
     var bar = rpEl('rpBar'); if(bar) bar.classList.add('on');
     var txt = rpEl('rpBarTxt'); if(txt) txt.textContent = '지도를 눌러 가게 위치를 찍어 주세요';
@@ -4016,8 +4099,10 @@
     pickMode = false;
     document.body.classList.remove('picking');
     var bar = rpEl('rpBar'); if(bar) bar.classList.remove('on');
+    HMNav.close('pick');
     if(back){
       if(rpSheet) rpSheet.classList.add('on');
+      HMNav.open('report');
       setRpLoc();
       setTimeout(function(){ rpMiniReady(); }, 280);
     }
@@ -4209,9 +4294,10 @@
     }
     var b = rpEl('rpPwOk'); if(b){ b.disabled = false; b.textContent = '삭제'; }
     d.classList.add('on');
+    HMNav.open('pw');
     setTimeout(function(){ if(i && isWide()) i.focus(); }, 200);
   }
-  function rpPwClose(){ var d = rpEl('rpPw'); if(d) d.classList.remove('on'); RPW = null; RPW_TALK = null; }
+  function rpPwClose(){ var d = rpEl('rpPw'); if(d) d.classList.remove('on'); RPW = null; RPW_TALK = null; HMNav.close('pw'); }
   /* 💬 술쟁이 수다 글 삭제 — 같은 비밀번호 창을 수다용으로 비춰 쓴다 */
   function talkPwOpen(p){
     if(!p) return;
@@ -4231,6 +4317,7 @@
     }
     var b = rpEl('rpPwOk'); if(b){ b.disabled = false; b.textContent = '삭제'; }
     d.classList.add('on');
+    HMNav.open('pw');
     setTimeout(function(){ if(i && isWide()) i.focus(); }, 200);
   }
   function tkPwOk(){
@@ -4972,6 +5059,12 @@
     im.removeAttribute('data-fb');
     im.src = url;
     v.classList.add('on');
+    HMNav.open('view');
+  }
+  function tkViewClose(){
+    var v = document.getElementById('tkView');
+    if(v) v.classList.remove('on');
+    HMNav.close('view');
   }
   function tkResize(file){
     return new Promise(function(resolve, reject){
@@ -5017,7 +5110,10 @@
     if(prev) prev.removeAttribute('src');
     if(photo) photo.classList.remove('on');
     if(hint) hint.textContent = '로그인 없이 바로 등록 · 사진은 1장까지';
-    if(!keepOpen && form) form.classList.remove('on');
+    if(!keepOpen && form){
+      if(form.classList.contains('on')) HMNav.close('talkform');
+      form.classList.remove('on');
+    }
     if(!keepOpen){
       var wb = document.getElementById('talkWriteBtn');
       if(wb) wb.setAttribute('aria-expanded', 'false');
@@ -5144,7 +5240,7 @@
     if(tt) tt.setAttribute('aria-pressed', String(v==='talk'));
     closeDetail();
     if(v==='talk'){
-      document.getElementById('tkView').classList.remove('on');
+      tkViewClose();
       tkRenderChips();
       tkRender();
       tkLoad();
@@ -5171,15 +5267,16 @@
     f.classList.toggle('on', on);
     this.setAttribute('aria-expanded', String(on));
     if(on){
+      HMNav.open('talkform');
       var t = document.getElementById('tkBody');
       if(t) setTimeout(function(){ t.focus(); }, 80);
+    } else {
+      HMNav.close('talkform');
     }
   });
-  document.getElementById('tkViewX').addEventListener('click', function(){
-    document.getElementById('tkView').classList.remove('on');
-  });
+  document.getElementById('tkViewX').addEventListener('click', tkViewClose);
   document.getElementById('tkView').addEventListener('click', function(ev){
-    if(ev.target === this) this.classList.remove('on');
+    if(ev.target === this) tkViewClose();
   });
   tkBindForm();
   tkRenderChips();
@@ -5259,8 +5356,19 @@
     if(e.preventDefault) e.preventDefault();
     window.location.href = href;
   }, false);
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(searchOpen()){ closeSearch(); return; } closeDetail(); var tv=document.getElementById('tkView'); if(tv) tv.classList.remove('on'); } });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(searchOpen()){ closeSearch(); return; } closeDetail(); tkViewClose(); } });
   window.addEventListener('hashchange', function(){ openFromHash(); });
+  /* 🤖 뒤로가기·뒤로가기 제스처: 가장 위에 열린 창 하나만 닫는다 */
+  window.addEventListener('popstate', function(){ HMNav.sync(); });
+  HMNav.register({
+    pw: rpPwClose,
+    view: tkViewClose,
+    pick: function(){ stopPick(true); },
+    report: closeReport,
+    detail: closeDetail,
+    sheet: function(){ setSheet('collapsed'); },
+    talkform: function(){ tkResetForm(false); }
+  });
   var invTimer=null;
   function invalidateSoon(){
     clearTimeout(invTimer);
