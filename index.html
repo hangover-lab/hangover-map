@@ -5288,6 +5288,7 @@
     if(!findItem(id)) return false;
     hashOpened = id;
     if(id.charAt(0)==='h') setView('home');
+    else if(state.view!=='map') setView('map');
     openDetail(id, false);
     return true;
   }
