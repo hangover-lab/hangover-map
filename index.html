@@ -1391,8 +1391,8 @@
       <label class="rplab">닉네임 (선택)
         <input id="rpNick" type="text" maxlength="20" placeholder="비우면 익명">
       </label>
-      <label class="rplab"><span id="rpPinLabTxt">수정·삭제용 비밀번호 (숫자 4자리) <span class="req">*</span></span>
-        <input id="rpPin" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]*" placeholder="예) 1234 — 나중에 수정·삭제할 때 필요해요" autocomplete="off">
+      <label class="rplab"><span id="rpPinLabTxt">수정·삭제용 비밀번호 (선택 · 숫자 4자리)</span>
+        <input id="rpPin" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]*" placeholder="예) 1234 — 비우면 관리자만 수정·삭제 가능" autocomplete="off">
       </label>
       <div class="rploc">
         <div class="rpmini" id="rpMini" aria-label="제보 위치 미니 지도"></div>
@@ -3744,9 +3744,9 @@
       : '로그인 없이 바로 — 등록하면 지도에 <b>🙋 술쟁이 제보</b> 핀으로 떠요.';
     var b = rpEl('rpSubmit'); if(b){ b.disabled = false; b.textContent = edit ? '수정 저장' : '추천 등록'; }
     var lab = rpEl('rpPinLabTxt');
-    if(lab) lab.innerHTML = edit ? '비밀번호 (등록할 때 정한 4자리 · 관리자)' : '수정·삭제용 비밀번호 (숫자 4자리) <span class="req">*</span>';
+    if(lab) lab.innerHTML = edit ? '비밀번호 (등록할 때 정한 4자리 · 관리자)' : '수정·삭제용 비밀번호 (선택 · 숫자 4자리)';
     var pin = rpEl('rpPin');
-    if(pin) pin.placeholder = edit ? '등록할 때 정한 4자리 비밀번호' : '예) 1234 — 나중에 수정·삭제할 때 필요해요';
+    if(pin) pin.placeholder = edit ? '등록할 때 정한 4자리 비밀번호' : '예) 1234 — 비우면 관리자만 수정·삭제 가능';
   }
   function openEditReport(p){
     if(!rpSheet || !p) return;
@@ -4111,9 +4111,10 @@
       return;
     }
     if(RP_EDIT){ rpSubmitEdit(place, region, menu, comment, address, nick, pin); return; }
-    if(!/^\d{4}$/.test(pin)){
+    /* 비밀번호는 선택 — 비워 두면 그대로 등록, 적었을 때만 숫자 4자리인지 확인 */
+    if(pin && !/^\d{4}$/.test(pin)){
       var pi = rpEl('rpPin'); if(pi) pi.focus();
-      setRpHint('수정·삭제용 비밀번호를 숫자 4자리로 정해 주세요 (예: 1234).', true);
+      setRpHint('비밀번호를 적으셨다면 숫자 4자리로 맞춰 주세요 (예: 1234). 비우면 관리자만 수정·삭제할 수 있어요.', true);
       return;
     }
     var payload = {action:'report', place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick, pin:pin};
