@@ -3759,7 +3759,7 @@
     var btn = rpEl('rpSubmit');
     if(!RP_DUP){
       box.hidden = true;
-      if(btn && !RP_EDIT){ btn.disabled = false; btn.classList.remove('dupd'); btn.textContent = '추천 등록'; }
+      if(btn){ btn.classList.remove('dupd'); if(!RP_EDIT){ btn.disabled = false; btn.textContent = '추천 등록'; } }
       return;
     }
     var p = RP_DUP.p;
@@ -3890,7 +3890,7 @@
     if(m) m.innerHTML = edit
       ? '등록할 때 정한 <b>4자리 비밀번호</b>를 넣으면 고칠 수 있어요.'
       : '로그인 없이 바로 — 등록하면 지도에 <b>🙋 술쟁이 제보</b> 핀으로 떠요.';
-    var b = rpEl('rpSubmit'); if(b){ b.disabled = false; b.textContent = edit ? '수정 저장' : '추천 등록'; }
+    var b = rpEl('rpSubmit'); if(b){ b.disabled = false; b.classList.remove('dupd'); b.textContent = edit ? '수정 저장' : '추천 등록'; }
     var lab = rpEl('rpPinLabTxt');
     if(lab) lab.innerHTML = edit ? '비밀번호 (등록할 때 정한 4자리 · 관리자)' : '수정·삭제용 비밀번호 (선택 · 숫자 4자리)';
     var pin = rpEl('rpPin');
