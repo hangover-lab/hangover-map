@@ -1503,7 +1503,7 @@
     var list = homeFiltered();
     state.hlist = list;
     var html = list.map(homeRowHtml).join('');
-    var empty = '<div class="empty'+(list.length?'':' on')+'" style="grid-column:1/-1"><b>🏠</b>조건에 맞는 방구석 해장이 없어요.<br>검색어나 분류를 풀어 보세요.</div>';
+    var empty = '<div class="empty'+(list.length?'':' on')+'" style="grid-column:1/-1"><b>🏠</b>조건에 맞는 방구석 해장이 없어요.<br>분류를 풀어 보세요.</div>';
     var foot = '<div class="hpfoot">🏠 <b>방구석 해장</b>은 지도에 핀을 찍지 않는 편이에요. 집밥·편의점·밀키트로 해본 해장과 해장 실험을 모았고, 카드를 누르면 유튜브 쇼츠·인스타 릴스를 바로 볼 수 있어요. 목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 해장력 별표가 많은 순서, 별표마저 같으면 조회수가 많은 순서예요. 조회수는 확인된 편만 표시합니다.</div>';
     el.innerHTML = '<div class="t5wrap" id="top5Home">'+top5Html(list)+'</div>' + empty + html + (list.length?foot:'');
     Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
@@ -1698,7 +1698,7 @@
     var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
     var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(state.kind==='report'?'🙋':'🍲')+'</b>'+(state.kind==='report'
       ? '아직 술쟁이 제보가 없어요.<br>📍 여기 추천! 버튼으로 첫 맛집을 알려 주세요.'
-      : '조건에 맞는 가게가 없어요.<br>검색어나 필터를 풀어 보세요.')+'</div>';
+      : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요.')+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
       el.innerHTML = '<div class="t5wrap" id="'+(id==='sideList'?'top5Side':'top5Mob')+'">'+topBlockHtml(list)+'</div>' + empty + html + (s.length?foot:'');
