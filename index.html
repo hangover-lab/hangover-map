@@ -1631,10 +1631,17 @@
      다음에 뒤로가기를 눌렀을 때 아무 반응이 없는 일이 없게 한다. */
   var HMNav = (function(){
     var stack = [];      /* [{t:칸 번호, n:창 이름}] — 아래 → 위 순서 */
-    var seq = 0;
+    /* 페이지를 다시 열어도 앞 문서의 칸 번호와 겹치지 않게 시각으로 시작한다 */
+    var seq = Math.floor(Date.now() % 1000000);
     var pending = 0;     /* 걷어 낼 칸 수(같은 틱에 닫은 것은 모아서 한 번에 back) */
     var flushT = null;
     var closers = {};    /* 창 이름 → 화면만 닫는 함수 */
+
+    /* 새로 열린 문서에서는 앞 문서가 남긴 칸 번호를 쓰지 않는다
+       (남아 있으면 새로 쌓은 칸과 번호가 겹쳐 뒤로가기가 먹통이 된다) */
+    try{
+      if(history.state && history.state.hmBackTok != null) history.replaceState(null, '', location.href);
+    }catch(e){}
 
     function idxOf(n){
       for(var i = stack.length - 1; i >= 0; i--) if(stack[i].n === n) return i;
