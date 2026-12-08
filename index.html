@@ -1518,6 +1518,18 @@
   function qNorm(v){ return String(v==null?'':v).replace(/\s+/g,'').toLowerCase(); }
   function qNow(){ return qNorm(state.q); }
   function qText(){ return String(state.q||'').replace(/\s+/g,' ').trim(); }
+  /* 탭에 따라 무엇을 찾는지 안내 (지도=상호·메뉴·지역, 방구석=이름·메모, 수다=글·닉네임) */
+  function searchPh(){
+    if(state.view==='talk') return '글 내용·닉네임·말머리 검색';
+    if(state.view==='home') return '이름·메모·분류 검색';
+    return '상호명·메뉴·지역 검색';
+  }
+  function syncSearchPh(){
+    if(!qEl) return;
+    var ph = searchPh();
+    qEl.setAttribute('placeholder', ph);
+    qEl.setAttribute('aria-label', ph);
+  }
   function qHit(q, fields){
     if(!q) return true;
     var hay = [];
@@ -1755,6 +1767,7 @@
     var row = document.getElementById('searchRow');
     if(!row) return;
     row.hidden = false;
+    syncSearchPh();
     updateSearchUI();
     if(qEl){ setTimeout(function(){ try{ qEl.focus(); qEl.select(); }catch(e){ try{ qEl.focus(); }catch(e2){} } }, 60); }
     invalidateSoon();
@@ -4399,6 +4412,7 @@
       if(qEl) qEl.value = '';
       closeSearch();
     }
+    syncSearchPh();
     updateFab();
     var tm = document.getElementById('tabMap'), th = document.getElementById('tabHome'), tt = document.getElementById('tabTalk');
     if(tm) tm.setAttribute('aria-pressed', String(v==='map'));
