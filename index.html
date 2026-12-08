@@ -417,6 +417,8 @@
             max-width:100%; scrollbar-width:none; white-space:nowrap}
     .legend::-webkit-scrollbar{display:none}
     .legend .lg-title{display:none}
+    /* 모바일은 목록 헤더(nearBtnM)에 📍 내 주변 이 있으니 지도 위 버튼은 숨겨 중복을 없앤다 → ⤢ 전체 보기만 남김 */
+    .maptop #findBtn{display:none !important}
   }
   .legend i{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle}
   .legend i.sq{width:9px; height:9px; border-radius:3px; background:var(--beer); color:#fff; font-size:7px;
@@ -487,6 +489,17 @@
     background:var(--beer); border-right:2.5px solid #fff; border-bottom:2.5px solid #fff; border-radius:0 0 3px 0; z-index:-1;
   }
   .pin.s4 i.b,.pin.s3 i.b,.pin.s4 i.b b,.pin.s3 i.b b{text-shadow:0 1px 1px rgba(0,0,0,.18)}
+  /* ❤️ 인정 배지 — 핀 우측 상단에 붙는 작은 수치(1개 이상). 3개 이상은 금색·주황으로 강조 */
+  .pinlk{position:absolute; right:-8px; top:-8px; z-index:4; min-width:17px; height:17px; padding:0 4px;
+    border-radius:999px; background:#fff; color:#dd3037; border:1.5px solid #fff;
+    box-shadow:0 1px 4px rgba(30,20,10,.34); font-size:9.5px; font-weight:900; line-height:14px;
+    text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.2px; font-family:inherit;
+    font-style:normal; pointer-events:none; white-space:nowrap}
+  .pinlk.hot{background:linear-gradient(180deg,#ffc247,#f0810f); color:#fff; border-color:#fff6e4;
+    box-shadow:0 0 0 1.5px rgba(240,129,15,.48), 0 2px 6px rgba(80,40,0,.36)}
+  [data-theme="dark"] .pinlk{background:#fff; color:#d62b32; border-color:#f4f4f4;
+    box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 1px 5px rgba(0,0,0,.5)}
+  [data-theme="dark"] .pinlk.hot{background:linear-gradient(180deg,#ffc247,#f0810f); color:#2a1707; border-color:#fff6e4}
   .pinwrap.sel .pin{transform:scale(1.22) translateY(-2px); z-index:999}
   .pinwrap.sel .pin.hp{transform:translateX(-50%) scale(1.22) translateY(-2px)}
   /* Kakao CustomOverlay 핀 박스: Leaflet divIcon 과 같은 크기로 앵커를 맞춘다 */
@@ -1073,6 +1086,7 @@
   .tkfoot .tkpick{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; border:1px solid var(--line);
     background:var(--card-2); color:var(--ink-2); border-radius:10px; padding:8px 10px; cursor:pointer}
   .tkfoot .tkhint{flex:1 1 90px; min-width:0; font-size:10.5px; color:var(--muted); line-height:1.4}
+  .tkform .tkpin{flex:0 1 152px; width:auto; font-size:11.5px; padding:7px 8px; text-align:center; letter-spacing:.06em}
   .tkfoot .btn.primary{padding:9px 15px}
   .tkfoot .btn[disabled]{opacity:.6; cursor:default}
   .tkbody{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
@@ -1116,6 +1130,8 @@
   .tkact b{font-variant-numeric:tabular-nums; color:var(--muted); font-size:11.5px}
   .tkact[aria-pressed="true"]{background:var(--gochu-soft); border-color:color-mix(in srgb, var(--gochu) 38%, var(--line)); color:var(--gochu)}
   .tkact[aria-pressed="true"] b{color:var(--gochu)}
+  .tkact.del{margin-left:auto; border-color:transparent; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:5px 7px}
+  .tkact.del:hover{background:var(--card-2); color:var(--gochu)}
   .tkcmts{display:none; margin-top:9px; border-top:1px solid var(--line-2); padding-top:9px; flex-direction:column; gap:6px}
   .tkcmts.on{display:flex}
   .tkcmt{position:relative; background:var(--card-2); border-radius:9px; padding:6px 9px; font-size:12px; color:var(--ink); line-height:1.5; word-break:break-word}
@@ -1308,6 +1324,7 @@
           <button class="tkpick" id="tkPick" type="button">📷 사진 추가</button>
           <input type="file" id="tkFile" accept="image/*" hidden>
           <span class="tkhint" id="tkHint">로그인 없이 바로 등록 · 사진은 1장까지</span>
+          <input id="tkPin" class="tkpin" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="삭제용 비번 4자리(선택)" autocomplete="off" aria-label="삭제용 비밀번호 (선택, 숫자 4자리)" title="글을 지울 때 쓰는 숫자 4자리 — 비워도 등록돼요">
           <button class="btn primary" id="tkSubmit" type="submit">등록</button>
         </div>
       </form>
@@ -2015,13 +2032,20 @@
     if(p.area && p.area.lat!=null) return new kakao.maps.LatLng(p.area.lat, p.area.lng);
     return null;
   }
+  /* ❤️ 인정 배지 — 핀 우측 상단에 작게(♥N), 3개 이상이면 금색·주황으로 강조 */
+  function pinLkHtml(p){
+    var n = likeCount(p && p.id);
+    if(!(n > 0)) return '';
+    return '<span class="pinlk'+(n>=3?' hot':'')+'" data-plk="'+esc(p.id)+'">♥'+n+'</span>';
+  }
   function pinInner(p){
-    if(isReport(p)) return '<div class="pin report"><i class="b"><b>🙋</b></i></div>';
-    if(isDrink(p)) return '<div class="pin drink"><i class="b"><b>🍺</b></i></div>';
+    var pid = esc(p.id);
+    if(isReport(p)) return '<div class="pin report" data-pid="'+pid+'"><i class="b"><b>🙋</b></i>'+pinLkHtml(p)+'</div>';
+    if(isDrink(p)) return '<div class="pin drink" data-pid="'+pid+'"><i class="b"><b>🍺</b></i>'+pinLkHtml(p)+'</div>';
     var cls = clsOf(p);
     var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'');
     var fs = String(label).length>1 ? 10 : 11;
-    return '<div class="pin hp '+cls+'"><i class="b"><b style="font-size:'+fs+'px"><span class="fl">🔥</span>'+(label?'<span>'+esc(label)+'</span>':'')+'</b></i></div>';
+    return '<div class="pin hp '+cls+'" data-pid="'+pid+'"><i class="b"><b style="font-size:'+fs+'px"><span class="fl">🔥</span>'+(label?'<span>'+esc(label)+'</span>':'')+'</b></i>'+pinLkHtml(p)+'</div>';
   }
   function addPlaceOverlay(p){
     if(p.lat!=null && p.lng!=null){
@@ -3401,6 +3425,7 @@
       var ic = b.querySelector('.li'); if(ic) ic.textContent = on ? '❤️' : '🤍';
       var nb = b.querySelector('b'); if(nb) nb.textContent = n;
     });
+    paintPinLikes();
     Array.prototype.forEach.call(document.querySelectorAll('[data-lb]'), function(el){
       var n = likeCount(el.getAttribute('data-lb'));
       el.textContent = n > 0 ? ('❤️ ' + n) : '';
@@ -3414,6 +3439,32 @@
       });
     });
     renderPeek();
+  }
+  /* ❤️ 수가 바뀌면 지도 핀의 인정 배지를 그 자리에서 다시 칠한다 (핀을 새로 만들지 않는다) */
+  function paintPinLikes(){
+    function paint(el, id){
+      if(!el || !el.querySelector) return;
+      var pin = el.querySelector('.pin');
+      if(!pin) return;
+      var n = likeCount(id), b = pin.querySelector('.pinlk');
+      if(n > 0){
+        if(!b){ b = document.createElement('span'); b.className = 'pinlk'; pin.appendChild(b); }
+        b.setAttribute('data-plk', id);
+        b.textContent = '♥' + n;
+        b.classList.toggle('hot', n >= 3);
+      } else if(b && b.parentNode){
+        b.parentNode.removeChild(b);
+      }
+    }
+    Object.keys(markers).forEach(function(id){ paint(markers[id] && markers[id].__el, id); });
+    Object.keys(areaMarkers).forEach(function(id){ paint(areaMarkers[id] && areaMarkers[id].__el, id); });
+    if(omap){
+      Object.keys(oworld.markers).forEach(function(id){
+        var el = null;
+        try{ el = oworld.markers[id].getElement(); }catch(e){}
+        paint(el, id);
+      });
+    }
   }
   function likeBindAll(){
     Array.prototype.forEach.call(document.querySelectorAll('.likebtn'), function(b){
@@ -3666,6 +3717,7 @@
   var RP_PLACES = null;             /* kakao.maps.services.Places() */
   var rpMiniMap = null, rpMiniMarker = null;
   var RPW = null;                   /* 🗑️ 삭제 확인 중인 제보 */
+  var RPW_TALK = null;              /* 💬 삭제 확인 중인 수다 글 */
   var RP_DUP = null;                /* 🚫 중복으로 판정된 기존 가게(있으면 제보 대신 상세로 보낸다) */
 
   function rpEl(id){ return document.getElementById(id); }
@@ -3852,6 +3904,8 @@
     rebuildPins();
     if(state.sel && !findItem(state.sel)) closeDetail();
     renderTabCounts(); renderChips(); apply(false);
+    /* #r... 공유 링크로 들어왔으면 제보 목록이 도착한 지금 상세를 연다 */
+    setTimeout(function(){ openFromHash(); }, 0);
   }
   function reportSync(){
     return reportJsonp().then(function(res){
@@ -4138,6 +4192,7 @@
   }
   /* ---------- 🗑️ 삭제 비밀번호 확인 창 ---------- */
   function rpPwOpen(p){
+    RPW_TALK = null;
     RPW = p;
     var d = rpEl('rpPw'); if(!d) return;
     var t = rpEl('rpPwTitle'); if(t) t.textContent = '🗑️ 제보 삭제';
@@ -4152,8 +4207,56 @@
     d.classList.add('on');
     setTimeout(function(){ if(i && isWide()) i.focus(); }, 200);
   }
-  function rpPwClose(){ var d = rpEl('rpPw'); if(d) d.classList.remove('on'); RPW = null; }
+  function rpPwClose(){ var d = rpEl('rpPw'); if(d) d.classList.remove('on'); RPW = null; RPW_TALK = null; }
+  /* 💬 술쟁이 수다 글 삭제 — 같은 비밀번호 창을 수다용으로 비춰 쓴다 */
+  function talkPwOpen(p){
+    if(!p) return;
+    RPW = null; RPW_TALK = p;
+    var d = rpEl('rpPw'); if(!d) return;
+    var t = rpEl('rpPwTitle'); if(t) t.textContent = '🗑️ 수다 글 삭제';
+    var m = rpEl('rpPwMeta');
+    if(m){
+      var txt = String(p.body || '').replace(/\s+/g, ' ').trim();
+      m.textContent = '‘' + txt.slice(0, 24) + (txt.length > 24 ? '…' : '') + '’ 글을 정말 지울까요?';
+    }
+    var i = rpEl('rpPwInput'); if(i) i.value = '';
+    var msg = rpEl('rpPwMsg');
+    if(msg){
+      msg.textContent = p.has_pin ? '글을 올릴 때 정한 4자리 비밀번호를 넣어 주세요.' : '비밀번호 없이 올린 글이에요. 관리자 비밀번호가 필요해요.';
+      msg.className = 'rpwmsg' + (p.has_pin ? '' : ' warn');
+    }
+    var b = rpEl('rpPwOk'); if(b){ b.disabled = false; b.textContent = '삭제'; }
+    d.classList.add('on');
+    setTimeout(function(){ if(i && isWide()) i.focus(); }, 200);
+  }
+  function tkPwOk(){
+    var post = RPW_TALK;
+    if(!post) return;
+    var pin = String((rpEl('rpPwInput')||{}).value||'').replace(/[^0-9]/g,'');
+    var msg = rpEl('rpPwMsg');
+    if(!/^\d{4,8}$/.test(pin)){
+      if(msg){ msg.textContent = '비밀번호(숫자 4자리)를 입력해 주세요.'; msg.className = 'rpwmsg warn'; }
+      return;
+    }
+    var btn = rpEl('rpPwOk');
+    if(btn){ btn.disabled = true; btn.textContent = '지우는 중…'; }
+    if(msg){ msg.textContent = '확인하고 있어요…'; msg.className = 'rpwmsg'; }
+    rpAct('talkdel', {id: post.id, pin: pin}).then(function(res){
+      if(btn){ btn.disabled = false; btn.textContent = '삭제'; }
+      if(!res || !res.ok){
+        if(msg){ msg.textContent = (res && res.error) || '삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; msg.className = 'rpwmsg warn'; }
+        return;
+      }
+      rpPwClose();
+      toast('글을 삭제했어요 🗑️', 3200);
+      tkLoad();
+    }).catch(function(){
+      if(btn){ btn.disabled = false; btn.textContent = '삭제'; }
+      if(msg){ msg.textContent = '삭제하지 못했어요. 네트워크를 확인해 주세요.'; msg.className = 'rpwmsg warn'; }
+    });
+  }
   function rpPwOk(){
+    if(RPW_TALK){ tkPwOk(); return; }
     if(!RPW) return;
     var pin = String((rpEl('rpPwInput')||{}).value||'').replace(/[^0-9]/g,'');
     var msg = rpEl('rpPwMsg');
@@ -4435,7 +4538,7 @@
     if(gz) gz.addEventListener('click', function(){ if(innerWidth<960) closeReport(); });
     document.addEventListener('keydown', function(e){
       if(e.key!=='Escape') return;
-      if(RPW){ rpPwClose(); return; }
+      if(RPW || RPW_TALK){ rpPwClose(); return; }
       if(pickMode) stopPick(true);
     });
     setTimeout(function(){ reportSync(); }, 140);
@@ -4512,6 +4615,9 @@
     var text;
     if(isHome){
       text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 해장지도';
+    } else if(isReport(p)){
+      /* 술쟁이 제보는 해장 편이 아니므로 제보 문구로 공유한다 */
+      text = '🙋 술쟁이 제보 · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
     } else {
       var kind = isDrink(p) ? '🍺 오늘의음주' : '🔥 오늘의해장';
       text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
@@ -4758,6 +4864,13 @@
     var cmCount = (TALK.comments[p.id] || []).length;
     cmtB.innerHTML = '<span>💬</span><span>댓글</span><b>' + cmCount + '</b>';
     acts.appendChild(likeB); acts.appendChild(cmtB);
+    /* 🗑️ 삭제 — 등록할 때 정한 4자리 비번(또는 관리자 비번)로 지운다 */
+    var delB = document.createElement('button');
+    delB.type = 'button'; delB.className = 'tkact del';
+    delB.innerHTML = '<span>🗑️</span><span>삭제</span>';
+    delB.setAttribute('aria-label', '이 글 삭제');
+    delB.addEventListener('click', function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); talkPwOpen(p); });
+    acts.appendChild(delB);
     el.appendChild(acts);
 
     var cm = document.createElement('div');
@@ -4889,11 +5002,13 @@
     var form = document.getElementById('talkForm');
     var bodyEl = document.getElementById('tkBody');
     var fileEl = document.getElementById('tkFile');
+    var pinEl = document.getElementById('tkPin');
     var photo = document.getElementById('tkPhoto');
     var prev = document.getElementById('tkPrev');
     var hint = document.getElementById('tkHint');
     TALK.photo = null;
     if(bodyEl) bodyEl.value = '';
+    if(pinEl) pinEl.value = '';
     if(fileEl) fileEl.value = '';
     if(prev) prev.removeAttribute('src');
     if(photo) photo.classList.remove('on');
@@ -4913,9 +5028,11 @@
     var info = document.getElementById('tkPhotoInfo');
     var bodyEl = document.getElementById('tkBody');
     var nickEl = document.getElementById('tkNick');
+    var pinEl = document.getElementById('tkPin');
     var hint = document.getElementById('tkHint');
     var btn = document.getElementById('tkSubmit');
     try{ var saved = localStorage.getItem('hm.nick'); if(saved && nickEl) nickEl.value = saved; }catch(e){}
+    if(pinEl) pinEl.addEventListener('input', function(){ pinEl.value = String(pinEl.value||'').replace(/[^0-9]/g,'').slice(0,4); });
 
     document.getElementById('tkPick').addEventListener('click', function(){ fileEl.click(); });
     fileEl.addEventListener('change', function(){
@@ -4948,7 +5065,14 @@
       if(!body){ bodyEl.focus(); hint.textContent = '내용을 먼저 적어 주세요'; return; }
       var nick = String(nickEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
       var cat = String(document.getElementById('tkCat').value || 'talk');
+      var pin = String((pinEl && pinEl.value) || '').replace(/[^0-9]/g, '').slice(0, 4);
+      if(pin && !/^\d{4}$/.test(pin)){
+        if(pinEl) pinEl.focus();
+        hint.textContent = '삭제용 비밀번호는 숫자 4자리로 정해 주세요 (비워도 등록돼요)';
+        return;
+      }
       var payload = {action:'talk', category:cat, nickname:nick, body:body};
+      if(pin) payload.pin = pin;
       if(TALK.photo && TALK.photo.data) payload.image = {data: TALK.photo.data, mime: 'image/jpeg'};
       try{ localStorage.setItem('hm.nick', nick || tkNickDefault()); }catch(e){}
       btn.disabled = true;
@@ -5151,9 +5275,15 @@
 
   /* ---------- start ---------- */
   var hashOpened = '';
+  /* 공유 링크 해시 — 가게 p12 · 방구석 h12 · 술쟁이 제보 rd695d17cea(알파벳+숫자 제보 ID) */
+  var HASH_ID_RE = /^(?:[ph]\d+|r[a-z0-9]+)$/i;
   function openFromHash(){
     var id = (location.hash||'').slice(1);
-    if(!/^[ph]\d+$/.test(id) || hashOpened === id) return false;
+    if(!HASH_ID_RE.test(id) || hashOpened === id) return false;
+    /* 제보는 시트에서 비동기로 받아 오므로, 목록에 아직 없으면 열지 않고 기다린다 */
+    if(!findItem(id)) return false;
+    /* 사용자가 다른 상세를 열어 둔 상태면 덮어쓰지 않는다 */
+    if(state.sel && state.sel !== id) return false;
     hashOpened = id;
     if(id.charAt(0)==='h') setView('home');
     openDetail(id, false);
@@ -5195,8 +5325,9 @@
 
   // 목록은 먼저 그리고, Kakao Maps SDK 가 준비되면 지도를 켠다
   apply(false, true);
-  if(/^h\d+$/.test((location.hash||'').slice(1))) openFromHash();
-  else if(/^p\d+$/.test((location.hash||'').slice(1))) setTimeout(function(){ openFromHash(); }, 400);
+  var hash0 = (location.hash||'').slice(1);
+  if(/^h\d+$/.test(hash0)) openFromHash();
+  else if(HASH_ID_RE.test(hash0)) setTimeout(function(){ openFromHash(); }, 400);
 })();
 </script>
 <script>
