@@ -231,6 +231,14 @@
   .flabel{flex:0 0 auto; width:26px; font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
   .chips{display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0; min-width:0}
   .chips::-webkit-scrollbar{display:none}
+  /* 종류 필터는 칩 4개(전체·🔥 오늘의해장·🍺 오늘의음주·🙋 술쟁이 제보)라 한 줄에 423px가 필요하다.
+     폰 폭(500px 미만)에서는 같은 폭 2칸 × 2줄로 접어, 4번째 '🙋 술쟁이 제보'가 잘리지 않고
+     네 칩이 한눈에 들어오게 한다(칸 폭은 글자 폭보다 좁아지면 글자 폭을 따른다). */
+  @media (max-width:499px){
+    #kinds{display:grid; grid-template-columns:repeat(2, minmax(max-content, 1fr));
+            justify-items:stretch; gap:5px; overflow:visible}
+    #kinds .chip{justify-content:center}
+  }
   .chip{
     flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:6px 11px;
     border:1px solid var(--line); background:var(--card); color:var(--ink-2); font-size:12.5px; font-weight:600;
@@ -454,6 +462,15 @@
     .mapzoom{bottom:112px}
     .mapbottom{bottom:112px}
     .mapnote{bottom:190px}   /* ± 버튼(높이 65px) 위에 겹치지 않게 */
+    /* 목록 시트를 반 열기로 올리면 시트가 지도 아래쪽을 덮어 ±·범례가 시트 뒤로 숨는다.
+       JS가 시트가 덮는 높이를 --sheetcover(px)로 알려 주면 그만큼 위로 올려 시트 위 끝보다
+       살짝(10px+4px) 위에 서게 한다. 안내 문구는 남은 지도 높이(390×844에서 165px)에
+       상단 버튼·±·범례 자리를 빼면 놓을 곳이 없어 반 열기 동안은 감춘다(접으면 다시 뜬다).
+       전체로 올린 상태에서는 지도가 다 가려지므로 셋 다 숨긴다. */
+    .mapwrap.sheet-half .mapzoom, .mapwrap.sheet-half .mapbottom{bottom:calc(var(--sheetcover,0px) + 4px)}
+    .mapwrap.sheet-half .mapnote{display:none}
+    .mapwrap.sheet-full .mapzoom, .mapwrap.sheet-full .mapbottom,
+    .mapwrap.sheet-full .mapnote{display:none}
   }
 
   /* ---------- pins ---------- */
@@ -3104,6 +3121,13 @@
     sheetEl.classList.remove('collapsed','half','full');
     sheetEl.classList.add(pos);
     sheetEl.style.transform = 'translateY(' + posY(pos) + 'px)';
+    /* 지도 위 ± 버튼·범례·안내가 시트에 가리지 않도록, 시트가 덮는 높이를 지도 칸에 넘긴다 */
+    var wrapEl = document.getElementById('mapWrap');
+    if(wrapEl){
+      wrapEl.style.setProperty('--sheetcover', Math.max(0, Math.round(sheetH() - posY(pos))) + 'px');
+      wrapEl.classList.toggle('sheet-half', pos === 'half');
+      wrapEl.classList.toggle('sheet-full', pos === 'full');
+    }
     var btn = document.getElementById('sheetToggle');
     var open = pos !== 'collapsed';
     btn.textContent = open ? '지도 보기 ▼' : '목록 보기 ▲';
