@@ -235,7 +235,8 @@
      폰 폭(500px 미만)에서는 같은 폭 2칸 × 2줄로 접어, 4번째 '🙋 술쟁이 제보'가 잘리지 않고
      네 칩이 한눈에 들어오게 한다(칸 폭은 글자 폭보다 좁아지면 글자 폭을 따른다). */
   @media (max-width:499px){
-    #kinds{display:grid; grid-template-columns:repeat(2, minmax(max-content, 1fr));
+    #kinds{display:grid; grid-template-columns:repeat(2, 1fr);
+            grid-template-columns:repeat(2, minmax(max-content, 1fr));
             justify-items:stretch; gap:5px; overflow:visible}
     #kinds .chip{justify-content:center}
   }
