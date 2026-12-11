@@ -4122,8 +4122,8 @@
     RP_DUP = null;
     rpShowDup(null);
     rpMode(false);
-    /* 새 제보는 빈 상태로 시작한다 — 앞서 적어 둔 이름·지역·메뉴·이유나 골라 둔 위치가 남아 있으면
-       보지 못한 값이 그대로 올라간다. 비밀번호는 초기화하지 않고(편의), 닉네임만 저장된 값으로 되돌린다. */
+    /* 새 제보는 빈 상태로 시작한다 — 앞서 적어 둔 이름·지역·메뉴·이유·검색어·비밀번호나 골라 둔 위치가
+       남아 있으면 보지 못한 값이 그대로 올라간다. 닉네임만 저장된 값으로 되돌린다. */
     rpReset();
     var nick = rpEl('rpNick');
     if(nick){ var sv = ''; try{ sv = localStorage.getItem('hm.nick') || ''; }catch(e){} nick.value = sv; }
