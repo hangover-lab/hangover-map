@@ -565,7 +565,7 @@
   .cluster.s4{--pc:var(--pin-4)} .cluster.s3{--pc:var(--pin-3)} .cluster.s2{--pc:var(--pin-2)}
   .cluster.s1{--pc:var(--pin-1)} .cluster.numb{--pc:var(--pin-num)} .cluster.none{--pc:var(--pin-none)}
   .cluster.beer{--pc:var(--beer)}
-  .cluster.mixed{background:conic-gradient(var(--gochu-2) 0 50%, var(--beer) 50% 100%)}
+  .cluster.mixed{background:conic-gradient(var(--pin-4) 0 50%, var(--beer) 50% 100%)}
   .areawrap{background:none !important; border:0 !important}
   .apin{
     position:relative; width:22px; height:22px; border-radius:50%; border:2px dashed var(--teal);
@@ -948,25 +948,25 @@
   .top5.near .t5row:first-of-type .t5r{background:var(--teal)}
 
   /* ---------- 🙋 술쟁이 제보 (방문자 제보 핀·제보 시트) ---------- */
+  /* 지도 위 제보 핀은 초록 대신 분류 색 그대로 — 🔥 해장 = 빨강, 🍺 음주 = 보라 */
   .pin.report{width:30px; height:30px}
   .pin.report i.b{
     left:2px; top:2px; width:26px; height:26px; border-radius:9px; transform:none;
-    background:#059669; border:2.5px solid #fff; box-shadow:0 0 0 1px rgba(4,120,87,.16);
+    background:var(--pc,var(--pin-4)); border:2.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.10);
   }
   .pin.report i.b b{transform:none; font-size:14px; color:#fff; line-height:1; text-shadow:none}
   .pin.report::after{
     content:''; position:absolute; left:50%; bottom:-3px; width:8px; height:8px; transform:translateX(-50%) rotate(45deg);
-    background:#059669; border-right:2.5px solid #fff; border-bottom:2.5px solid #fff; border-radius:0 0 3px 0; z-index:-1;
+    background:var(--pc,var(--pin-4)); border-right:2.5px solid #fff; border-bottom:2.5px solid #fff; border-radius:0 0 3px 0; z-index:-1;
   }
+  .pin.report.r-hang{--pc:var(--pin-4)}
+  .pin.report.r-beer{--pc:var(--beer)}
   .pinwrap.reportw{background:none !important; border:0 !important}
-  .pinwrap.sel .pin.report i.b{box-shadow:0 0 0 4px rgba(5,150,105,.28), inset 0 0 0 1px rgba(0,0,0,.06)}
-  .cluster.report{--pc:#059669}
-  .cluster.mixedrep{background:conic-gradient(#059669 0 50%, var(--gochu-2) 50% 100%)}
-  .legend i.lgpin.report{--pc:#059669; border-radius:4px; padding:0 4px}
+  .pinwrap.sel .pin.report i.b{box-shadow:0 0 0 4px color-mix(in srgb, var(--pc, var(--pin-4)) 28%, transparent), inset 0 0 0 1px rgba(0,0,0,.06)}
   .tag.report{background:rgba(5,150,105,.12); color:#047857; font-size:9.5px}
   .stamp.report{--pc:#059669; --pc-soft:rgba(5,150,105,.12)}
   .stamp.report b{font-size:16px; letter-spacing:0}
-  /* 🙋 제보 분류(🔥 해장 / 🍺 음주) — '제보'라는 표시는 초록 그대로, 종류는 아이콘으로 가른다 */
+  /* 🙋 제보 분류(🔥 해장 / 🍺 음주) — 목록·상세에서는 '제보' 표시를 초록 그대로 두고 종류는 아이콘으로 가른다 */
   .tag.rkind{background:transparent; color:#047857; border:1px solid rgba(5,150,105,.5); font-size:9.5px}
   html[data-theme="dark"] .tag.rkind{color:#34d399; border-color:rgba(52,211,153,.55)}
   html[data-theme="dark"] .stamp.report{--pc:#34d399; --pc-soft:rgba(52,211,153,.16)}
@@ -1322,9 +1322,7 @@
           <span><i class="lgpin s1"><span class="fl">🔥</span>1</i>★</span>
           <span><i class="lgpin numb"><span class="fl">🔥</span>%</i>수치만</span>
           <span class="lg-sep"></span>
-          <span><i class="lgpin beer">🍺</i>오늘의음주</span>
-          <span><i class="lgpin report">🔥</i>제보·해장</span>
-          <span><i class="lgpin report">🍺</i>제보·음주</span>
+          <span><i class="lgpin beer">🍺</i>음주</span>
           <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
         </div>
       </div>
@@ -1444,7 +1442,7 @@
     <div class="dh">
       <div>
         <h2 class="dname">🙋 술쟁이 제보</h2>
-        <div class="dmeta">로그인 없이 바로 — 등록하면 지도에 <b>초록색 제보 핀</b>으로 떠요.</div>
+        <div class="dmeta">로그인 없이 바로 — 등록하면 지도에 <b>🔥 해장 빨강 · 🍺 음주 보라</b> 핀으로 떠요.</div>
       </div>
       <div class="dhacts"><button class="xbtn" id="rpClose" type="button" aria-label="닫기">×</button></div>
     </div>
@@ -1549,6 +1547,8 @@
   function hasBac(p){ return p.bac && (p.bac.before!=null || p.bac.after!=null || p.bac.hour!=null); }
   function isDrink(p){ return p.kind === 'drink'; }
   function isReport(p){ return p.kind === 'report'; }
+  /* 지도 색 기준 분류 — 🔥 해장(빨강) / 🍺 음주(보라). 제보도 분류를 따른다 */
+  function isBeerP(p){ return isDrink(p) || (isReport(p) && reportKind(p) === 'drink'); }
   /* 🙋 제보의 분류 — 🔥 해장(hang) / 🍺 음주(drink). 옛 제보·빈 값은 해장으로 본다 */
   function reportKind(p){ return (p && p.rkind === 'drink') ? 'drink' : 'hang'; }
   function reportKindIcon(p){ return reportKind(p) === 'drink' ? '🍺' : '🔥'; }
@@ -1809,7 +1809,7 @@
       if(q) return placeHit(p, q);
       if(state.zone!=='all' && zoneOf(p)!==state.zone) return false;
       /* 🔥 오늘의해장 = 숙취남 해장집 + 해장 제보 / 🍺 오늘의음주 = 숙취남 음주집 + 음주 제보
-         (제보는 초록 핀·스탬프·🙋 배지로 구분) */
+         (지도 핀은 분류 색 그대로 — 🔥 빨강 / 🍺 보라, 목록에서는 스탬프·🙋 배지로 구분) */
       if(state.kind==='hang') return rep ? reportKind(p) !== 'drink' : !isDrink(p);
       if(state.kind==='drink') return rep ? reportKind(p) === 'drink' : isDrink(p);
       return true;
@@ -2170,7 +2170,7 @@
     var s = sorted(list);
     var html = s.map(rowHtml).join('');
     var qt = qText();
-    var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 초록색 <b>🔥/🍺</b> 핀은 술쟁이 제보로, 🔥는 해장집·🍺는 음주집으로 추천한 곳이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
+    var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 술쟁이 제보는 지도에서 분류 색 핀(🔥 해장 빨강 · 🍺 음주 보라)으로 뜨고, 목록에서는 🙋 배지로 구분해요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
     var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : '🍲')+'</b>'+(qt
       ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>상호명·메뉴·지역을 다른 말로 찾아보거나 ×로 지워 보세요.'
       : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요.')+'</div>';
@@ -2209,7 +2209,7 @@
   }
   function pinInner(p){
     var pid = esc(p.id);
-    if(isReport(p)) return '<div class="pin report" data-pid="'+pid+'"><i class="b"><b>'+reportKindIcon(p)+'</b></i>'+pinLkHtml(p)+'</div>';
+    if(isReport(p)) return '<div class="pin report '+(reportKind(p)==='drink'?'r-beer':'r-hang')+'" data-pid="'+pid+'"><i class="b"><b>'+reportKindIcon(p)+'</b></i>'+pinLkHtml(p)+'</div>';
     if(isDrink(p)) return '<div class="pin drink" data-pid="'+pid+'"><i class="b"><b>🍺</b></i>'+pinLkHtml(p)+'</div>';
     var cls = clsOf(p);
     var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'');
@@ -2368,17 +2368,14 @@
     }
     return groups;
   }
+  /* 클러스터 색도 지도 핀과 같은 기준 — 해장(빨강 계열) / 음주(보라), 섞이면 빨강·보라 반반 */
   function clusterClassOf(kids){
-    var reps = kids.filter(isReport).length;
-    if(reps===kids.length) return 'report';
-    if(reps>0) return 'mixedrep';
-    var drinks = kids.filter(isDrink).length;
+    var beers = kids.filter(isBeerP).length;
+    if(beers===kids.length) return 'beer';
+    if(beers>0) return 'mixed';
     var rated = kids.filter(function(p){ return p.stars!=null; });
     var top = rated.length ? Math.max.apply(null, rated.map(function(p){ return p.stars; })) : null;
-    var anyNum = kids.some(function(p){ return hasBac(p); });
-    if(drinks===kids.length) return 'beer';
-    if(drinks>0) return 'mixed';
-    if(top==null) return anyNum ? 'numb' : 'none';
+    if(top==null) return kids.some(hasBac) ? 'numb' : (kids.some(isReport) ? 's4' : 'none');
     return top>=4 ? 's4' : (top>=3 ? 's3' : (top>=2 ? 's2' : 's1'));
   }
   function groupCenter(g){
@@ -2592,16 +2589,7 @@
     });
     return omcPromise;
   }
-  function worldClusterClass(kids){
-    var drinks = kids.filter(function(p){ return isDrink(p); }).length;
-    var rated = kids.filter(function(p){ return p.stars!=null; });
-    var top = rated.length ? Math.max.apply(null, rated.map(function(p){ return p.stars; })) : null;
-    var anyNum = kids.some(hasBac);
-    if(drinks === kids.length) return 'beer';
-    if(drinks > 0) return 'mixed';
-    if(top == null) return anyNum ? 'numb' : 'none';
-    return top>=4 ? 's4' : (top>=3 ? 's3' : (top>=2 ? 's2' : 's1'));
-  }
+  function worldClusterClass(kids){ return clusterClassOf(kids); }
   function worldClusterIcon(c){
     var n = c.getChildCount(), size = clusterSize(n);
     var kids = c.getAllChildMarkers().map(function(m){ return m.options.pdata; });
@@ -4171,7 +4159,7 @@
     var m = rpSheet.querySelector('.dmeta');
     if(m) m.innerHTML = edit
       ? '등록할 때 정한 <b>4자리 비밀번호</b>를 넣으면 고칠 수 있어요.'
-      : '로그인 없이 바로 — 등록하면 지도에 <b>초록색 제보 핀</b>(🔥 해장 · 🍺 음주)으로 떠요.';
+      : '로그인 없이 바로 — 등록하면 지도에 <b>🔥 해장 빨강 · 🍺 음주 보라</b> 핀으로 떠요.';
     var b = rpEl('rpSubmit'); if(b){ b.disabled = false; b.classList.remove('dupd'); b.textContent = edit ? '수정 저장' : '추천 등록'; }
     var lab = rpEl('rpPinLabTxt');
     if(lab) lab.innerHTML = edit ? '비밀번호 (등록할 때 정한 4자리 · 관리자)' : '수정·삭제용 비밀번호 (선택 · 숫자 4자리)';
