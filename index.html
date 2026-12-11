@@ -971,6 +971,10 @@
   .tag.report{background:rgba(5,150,105,.12); color:#047857; font-size:9.5px}
   .stamp.report{--pc:#059669; --pc-soft:rgba(5,150,105,.12)}
   .stamp.report b{font-size:16px; letter-spacing:0}
+  /* 🙋 제보 분류(🔥 해장 / 🍺 음주) — '제보'라는 표시는 초록 그대로, 종류는 아이콘으로 가른다 */
+  .tag.rkind{background:transparent; color:#047857; border:1px solid rgba(5,150,105,.5); font-size:9.5px}
+  html[data-theme="dark"] .tag.rkind{color:#34d399; border-color:rgba(52,211,153,.55)}
+  html[data-theme="dark"] .stamp.report{--pc:#34d399; --pc-soft:rgba(52,211,153,.16)}
   .chip.kind.k-report[aria-pressed="true"]{background:#059669; border-color:#059669; color:#fff}
   .stat.report b{color:#059669}
   .conf.report{background:rgba(5,150,105,.12); color:#047857}
@@ -992,6 +996,18 @@
   .rpsheet.on{transform:translateY(0)}
   .rpsheet .grabzone{position:sticky; top:0; z-index:3; background:linear-gradient(var(--card) 62%, transparent)}
   .rpwrap{padding:0 17px}
+  /* 🔥 해장 / 🍺 음주 — 제보 창 맨 위에서 한 번에 고른다 */
+  .rpk{display:flex; flex-direction:column; gap:6px; margin-top:13px}
+  .rpkbtns{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .rkbtn{
+    display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; font-family:inherit;
+    font-size:14.5px; font-weight:800; letter-spacing:-.2px; padding:12px 8px; border-radius:12px;
+    background:var(--card-2); border:1.5px solid var(--line); color:var(--ink-2);
+    -webkit-appearance:none; appearance:none; transition:background .15s, border-color .15s, color .15s;
+  }
+  .rkbtn:active{transform:scale(.99)}
+  .rkbtn[aria-pressed="true"]{background:rgba(5,150,105,.12); border-color:#059669; color:#047857; box-shadow:0 0 0 3px rgba(5,150,105,.10)}
+  html[data-theme="dark"] .rkbtn[aria-pressed="true"]{background:rgba(52,211,153,.16); border-color:#34d399; color:#34d399}
   .rpform{display:flex; flex-direction:column; gap:9px; margin-top:13px}
   .rplab{display:flex; flex-direction:column; gap:4px; font-size:10px; letter-spacing:.08em; color:var(--muted); font-weight:800; text-transform:uppercase}
   .rplab .req{color:var(--gochu)}
@@ -1313,7 +1329,8 @@
           <span><i class="lgpin numb"><span class="fl">🔥</span>%</i>수치만</span>
           <span class="lg-sep"></span>
           <span><i class="lgpin beer">🍺</i>오늘의음주</span>
-          <span><i class="lgpin report">🙋</i>술쟁이 제보</span>
+          <span><i class="lgpin report">🔥</i>제보·해장</span>
+          <span><i class="lgpin report">🍺</i>제보·음주</span>
           <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
         </div>
       </div>
@@ -1433,9 +1450,16 @@
     <div class="dh">
       <div>
         <h2 class="dname">🙋 술쟁이 제보</h2>
-        <div class="dmeta">로그인 없이 바로 — 등록하면 지도에 <b>🙋 술쟁이 제보</b> 핀으로 떠요.</div>
+        <div class="dmeta">로그인 없이 바로 — 등록하면 지도에 <b>초록색 제보 핀</b>으로 떠요.</div>
       </div>
       <div class="dhacts"><button class="xbtn" id="rpClose" type="button" aria-label="닫기">×</button></div>
+    </div>
+    <div class="rpk">
+      <div class="rplab" style="display:block">제보 구분</div>
+      <div class="rpkbtns" id="rpKind" role="group" aria-label="제보 구분">
+        <button class="rkbtn" type="button" data-rkind="hang" aria-pressed="true">🔥 해장</button>
+        <button class="rkbtn" type="button" data-rkind="drink" aria-pressed="false">🍺 음주</button>
+      </div>
     </div>
     <div class="rpsearch">
       <div class="rpsearchrow">
@@ -1531,6 +1555,10 @@
   function hasBac(p){ return p.bac && (p.bac.before!=null || p.bac.after!=null || p.bac.hour!=null); }
   function isDrink(p){ return p.kind === 'drink'; }
   function isReport(p){ return p.kind === 'report'; }
+  /* 🙋 제보의 분류 — 🔥 해장(hang) / 🍺 음주(drink). 옛 제보·빈 값은 해장으로 본다 */
+  function reportKind(p){ return (p && p.rkind === 'drink') ? 'drink' : 'hang'; }
+  function reportKindIcon(p){ return reportKind(p) === 'drink' ? '🍺' : '🔥'; }
+  function reportKindWord(p){ return reportKind(p) === 'drink' ? '음주' : '해장'; }
   function zOf(p){ return isReport(p) ? Z_PIN_REPORT : (isDrink(p) ? Z_PIN_DRINK : Z_PIN_HP); }
   function kindLabel(id){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===id) return KINDS[i].label; return '전체'; }
   function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
@@ -1783,9 +1811,11 @@
          — 칩이 걸려 있어도 방금 올라온 제보나 다른 종류의 가게가 빠지지 않게 */
       if(q) return placeHit(p, q);
       if(state.zone!=='all' && zoneOf(p)!==state.zone) return false;
-      if(state.kind==='report' && !rep) return false;
-      if(state.kind==='hang' && (rep || isDrink(p))) return false;
-      if(state.kind==='drink' && (rep || !isDrink(p))) return false;
+      /* 🔥 오늘의해장 = 숙취남 해장집 + 해장 제보 / 🍺 오늘의음주 = 숙취남 음주집 + 음주 제보
+         (제보는 초록 핀·스탬프로 구분) · 🙋 술쟁이 제보 = 제보 전부 모아 보기 */
+      if(state.kind==='report') return rep;
+      if(state.kind==='hang') return rep ? reportKind(p) !== 'drink' : !isDrink(p);
+      if(state.kind==='drink') return rep ? reportKind(p) === 'drink' : isDrink(p);
       return true;
     });
   }
@@ -1964,9 +1994,11 @@
   function renderChips(){
     var pool = pooled();
     var zc = {}, ch=0, cd=0, cr=0;
+    /* 칩 숫자는 '전체 = 🔥 + 🍺'가 되게 센다 — 제보도 분류에 따라 🔥/🍺에 들어가고,
+       🙋 술쟁이 제보 칩은 그중 제보만 따로 세는 숫자다(같은 집을 두 번 더하지 않는다) */
     pool.forEach(function(p){
       var z = zoneOf(p); zc[z]=(zc[z]||0)+1;
-      if(isReport(p)){ cr++; return; }
+      if(isReport(p)){ cr++; if(reportKind(p) === 'drink') cd++; else ch++; return; }
       if(isDrink(p)) cd++; else ch++;
     });
     var kcnt = {all:pool.length,hang:ch,drink:cd,report:cr};
@@ -2096,10 +2128,11 @@
       var rmeta = [p.region||'지역 미확인', p.menu].filter(Boolean).join(' · ');
       var rmicro = '<em>🙋 '+esc(p.nick||'익명')+' 제보</em>' + (p.createdAt?'<em class="yt">'+esc(cmtFmt(p.createdAt))+'</em>':'') + (p.lat==null?'<em class="yt">위치 미지정</em>':'');
       var rdis = distChip(p);
+      var rdrk = reportKind(p) === 'drink';
       return '<button class="row'+(state.sel===p.id?' sel':'')+'" type="button" data-id="'+esc(p.id)+'">'+
-        '<span class="stamp report"><b>🙋</b><small>제보</small></span>'+
+        '<span class="stamp report"><b>'+(rdrk?'🍺':'🔥')+'</b><small>'+(rdrk?'음주':'해장')+'</small></span>'+
         '<span class="rb">'+
-          '<span class="rname">'+esc(p.name)+'<i class="tag report">🙋 술쟁이 제보</i><span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
+          '<span class="rname">'+esc(p.name)+'<i class="tag report">🙋 술쟁이 제보</i><i class="tag rkind">'+(rdrk?'🍺 음주':'🔥 해장')+'</i><span class="lb" data-lb="'+esc(p.id)+'"></span></span>'+
           '<span class="rmeta">'+esc(rmeta)+'</span>'+
           (p.note?'<span class="rmeta">'+esc(p.note)+'</span>':'')+
           '<span class="rmicro">'+rmicro+'</span>'+
@@ -2141,7 +2174,7 @@
     var s = sorted(list);
     var html = s.map(rowHtml).join('');
     var qt = qText();
-    var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
+    var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 초록색 <b>🔥/🍺</b> 핀은 술쟁이 제보로, 🔥는 해장집·🍺는 음주집으로 추천한 곳이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
     var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : (state.kind==='report'?'🙋':'🍲'))+'</b>'+(qt
       ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>상호명·메뉴·지역을 다른 말로 찾아보거나 ×로 지워 보세요.'
       : (state.kind==='report'
@@ -2182,7 +2215,7 @@
   }
   function pinInner(p){
     var pid = esc(p.id);
-    if(isReport(p)) return '<div class="pin report" data-pid="'+pid+'"><i class="b"><b>🙋</b></i>'+pinLkHtml(p)+'</div>';
+    if(isReport(p)) return '<div class="pin report" data-pid="'+pid+'"><i class="b"><b>'+reportKindIcon(p)+'</b></i>'+pinLkHtml(p)+'</div>';
     if(isDrink(p)) return '<div class="pin drink" data-pid="'+pid+'"><i class="b"><b>🍺</b></i>'+pinLkHtml(p)+'</div>';
     var cls = clsOf(p);
     var label = p.stars!=null ? starShort(p.stars) : (hasBac(p)?'%':'');
@@ -2259,7 +2292,7 @@
   }
 
   function tooltipHtml(p){
-    if(isReport(p)) return '<b>'+esc(p.name)+'</b><small>🙋 술쟁이 제보'+(p.menu?' · '+esc(p.menu):'')+'</small>';
+    if(isReport(p)) return '<b>'+esc(p.name)+'</b><small>'+reportKindIcon(p)+' '+reportKindWord(p)+' 제보'+(p.menu?' · '+esc(p.menu):'')+'</small>';
     if(isDrink(p)) return '<b>'+esc(p.name)+'</b><small>🍺 오늘의음주'+(p.menu?' · '+esc(p.menu):'')+'</small>';
     var sub = p.stars!=null ? starText(p.stars)+' 해장력' : (hasBac(p)?'수치만':'별점 미표시');
     return '<b>'+esc(p.name)+'</b><small>🔥 '+esc(sub)+'</small>';
@@ -3907,6 +3940,16 @@
   var pickOverlay = null;
   var rpSheet = document.getElementById('rpSheet');
   var RP_EDIT = null;               /* ✏️ 수정 중인 제보 */
+  var RP_KIND = 'hang';             /* 새 제보 분류 — 🔥 해장(hang) / 🍺 음주(drink), 기본은 해장 */
+  /* 제보 창 맨 위 🔥 해장 / 🍺 음주 버튼 — 한 번 누르면 바로 바뀐다 */
+  function rpSetKind(k){
+    RP_KIND = (k === 'drink') ? 'drink' : 'hang';
+    var box = rpEl('rpKind');
+    if(!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.rkbtn'), function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-rkind') === RP_KIND));
+    });
+  }
   var RP_PLACES = null;             /* kakao.maps.services.Places() */
   var RP_GEO = null;                /* kakao.maps.services.Geocoder() */
   var rpMiniMap = null, rpMiniMarker = null;
@@ -4011,7 +4054,7 @@
     var p = RP_DUP.p;
     var nm = rpEl('rpDupName');
     if(nm){
-      var tag = isReport(p) ? '🙋 술쟁이 제보' : ('🔥 ' + (isDrink(p) ? '오늘의음주' : '오늘의해장'));
+      var tag = isReport(p) ? (reportKindIcon(p) + ' ' + reportKindWord(p) + ' 제보') : ('🔥 ' + (isDrink(p) ? '오늘의음주' : '오늘의해장'));
       var distTxt = (RP_DUP.dist!=null && RP_DUP.dist < 1000) ? (' · ' + Math.max(1, Math.round(RP_DUP.dist/10)*10) + 'm') : '';
       nm.innerHTML = '<b>' + esc(p.name) + '</b>' + (p.region ? '<span>' + esc(p.region) + distTxt + '</span>' : '') +
         '<i class="tag ' + (isReport(p) ? 'report' : '') + '">' + tag + '</i>';
@@ -4064,6 +4107,7 @@
       coordNote: '방문자 제보로 등록된 위치예요. 실제 가게 출입구와 다를 수 있어요.',
       mapsUrl: null, mapName: null, franchise: false, sponsor: false,
       kind: 'report', kindNote: '',
+      rkind: (String(r.kind || '').trim().toLowerCase() === 'drink' ? 'drink' : 'hang'),
       nick: String(r.nickname||'').trim() || '익명',
       createdAt: String(r.created_at||''),
       hasPin: !!r.has_pin
@@ -4137,7 +4181,7 @@
     var m = rpSheet.querySelector('.dmeta');
     if(m) m.innerHTML = edit
       ? '등록할 때 정한 <b>4자리 비밀번호</b>를 넣으면 고칠 수 있어요.'
-      : '로그인 없이 바로 — 등록하면 지도에 <b>🙋 술쟁이 제보</b> 핀으로 떠요.';
+      : '로그인 없이 바로 — 등록하면 지도에 <b>초록색 제보 핀</b>(🔥 해장 · 🍺 음주)으로 떠요.';
     var b = rpEl('rpSubmit'); if(b){ b.disabled = false; b.classList.remove('dupd'); b.textContent = edit ? '수정 저장' : '추천 등록'; }
     var lab = rpEl('rpPinLabTxt');
     if(lab) lab.innerHTML = edit ? '비밀번호 (등록할 때 정한 4자리 · 관리자)' : '수정·삭제용 비밀번호 (선택 · 숫자 4자리)';
@@ -4151,6 +4195,7 @@
     rpShowDup(null);
     closeDetail();
     rpMode(true);
+    rpSetKind(reportKind(p));   /* 수정할 때는 원래 분류(🔥/🍺)에서 시작 */
     function set(id, v){ var el = rpEl(id); if(el) el.value = (v==null ? '' : String(v)); }
     set('rpPlace', p.name); set('rpRegion', p.region); set('rpMenu', p.menu);
     set('rpComment', p.note); set('rpNick', p.nick === '익명' ? '' : p.nick);
@@ -4220,7 +4265,7 @@
     PICK = {lat: ll.getLat(), lng: ll.getLng()};
     if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
     var dot = document.createElement('div');
-    dot.className = 'pickpin'; dot.textContent = '🙋';
+    dot.className = 'pickpin'; dot.textContent = (RP_KIND === 'drink' ? '🍺' : '🔥');
     pickOverlay = new kakao.maps.CustomOverlay({position: ll, content: dot, xAnchor:0.5, yAnchor:0.8, zIndex:70, clickable:false});
     pickOverlay.setMap(map);
     if(dot.parentElement) dot.parentElement.style.pointerEvents = 'none';
@@ -4646,6 +4691,7 @@
     setRpAddr('');
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
     RP_DUP = null; rpShowDup(null);
+    rpSetKind('hang');   /* 새 제보는 늘 🔥 해장에서 시작 */
     PICK = null;
     if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
     setRpLoc();
@@ -4698,7 +4744,7 @@
       setRpHint('비밀번호를 적으셨다면 숫자 4자리로 맞춰 주세요 (예: 1234). 비우면 관리자만 수정·삭제할 수 있어요.', true);
       return;
     }
-    var payload = {action:'report', place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick, pin:pin};
+    var payload = {action:'report', place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick, pin:pin, kind:RP_KIND};
     if(PICK){ payload.lat = PICK.lat; payload.lng = PICK.lng; }
     if(btn){ btn.disabled = true; btn.textContent = '등록 중…'; }
     setRpHint('제보를 올리고 있어요…');
@@ -4729,7 +4775,7 @@
             applyReports(rows);
             rpReset();
             closeReport();
-            toast('추천 고맙습니다! 지도에 🙋 핀으로 올렸어요', 3200);
+            toast('추천 고맙습니다! 지도에 '+(RP_KIND==='drink'?'🍺 음주':'🔥 해장')+' 핀으로 올렸어요', 3200);
             return;
           }
           /* 서버가 중복으로 막았거나 그사이 다른 사람이 먼저 올렸을 수 있다: 새 목록을 반영해 보고 기존 가게로 안내한다 */
@@ -4772,7 +4818,7 @@
     }
     var id = rpSheetId(RP_EDIT);
     var fid = RP_EDIT.id;
-    var q = {id:id, pin:pin, place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick};
+    var q = {id:id, pin:pin, place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick, kind:RP_KIND};
     if(PICK){ q.lat = PICK.lat; q.lng = PICK.lng; }
     if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
     setRpHint('수정 내용을 저장하고 있어요…');
@@ -4819,9 +4865,9 @@
     return ''+
       '<div class="dh"><div>'+
         '<h2 class="dname">'+esc(p.name)+'</h2>'+
-        '<div class="dmeta">'+esc([p.region||'지역 미확인', '제보 '+String(p.nick||'익명')].join(' · '))+' <i class="tag report">🙋 술쟁이 제보</i>'+(distChip(p)?'<i class="tag dist">'+distChip(p)+'</i>':'')+'</div>'+
+        '<div class="dmeta">'+esc([p.region||'지역 미확인', '제보 '+String(p.nick||'익명')].join(' · '))+' <i class="tag report">🙋 술쟁이 제보</i><i class="tag rkind">'+(reportKind(p)==='drink'?'🍺 음주 추천':'🔥 해장 추천')+'</i>'+(distChip(p)?'<i class="tag dist">'+distChip(p)+'</i>':'')+'</div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
-      '<div class="dstars"><span class="kindline report">🙋 술쟁이 제보 · '+esc(String(p.nick||'익명'))+'</span>'+(p.createdAt?'<span class="dscore">'+esc(cmtFmt(p.createdAt))+'</span>':'')+'</div>'+
+      '<div class="dstars"><span class="kindline report">'+(reportKind(p)==='drink'?'🍺 음주 추천':'🔥 해장 추천')+' · 술쟁이 제보 · '+esc(String(p.nick||'익명'))+'</span>'+(p.createdAt?'<span class="dscore">'+esc(cmtFmt(p.createdAt))+'</span>':'')+'</div>'+
       '<div class="likerow">'+likeBtnHtml(p)+'</div>'+
       '<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.note||'방문자가 추천한 집이에요.')+'</div></div>'+
       '<div class="sect"><h4>추천 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
@@ -4843,6 +4889,10 @@
     var lc = rpEl('rpLocClear'); if(lc) lc.addEventListener('click', function(){ PICK = null; if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; } setRpLoc(); });
     var bc = rpEl('rpBarCancel'); if(bc) bc.addEventListener('click', function(){ stopPick(true); });
     var fm = rpEl('rpForm'); if(fm) fm.addEventListener('submit', rpSubmit);
+    var kg = rpEl('rpKind');
+    if(kg) Array.prototype.forEach.call(kg.querySelectorAll('.rkbtn'), function(b){
+      b.addEventListener('click', function(){ rpSetKind(b.getAttribute('data-rkind')); });
+    });
     var sb = rpEl('rpSearchBtn'); if(sb) sb.addEventListener('click', rpSearch);
     var dg = rpEl('rpDupGo'); if(dg) dg.addEventListener('click', rpGoDup);
     ['rpPlace','rpRegion'].forEach(function(id){
@@ -4940,7 +4990,7 @@
       text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 해장지도';
     } else if(isReport(p)){
       /* 술쟁이 제보는 해장 편이 아니므로 제보 문구로 공유한다 */
-      text = '🙋 술쟁이 제보 · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
+      text = (reportKind(p)==='drink'?'🍺 음주 제보':'🔥 해장 제보')+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
     } else {
       var kind = isDrink(p) ? '🍺 오늘의음주' : '🔥 오늘의해장';
       text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
