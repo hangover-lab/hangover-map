@@ -3092,20 +3092,6 @@
       setTimeout(keepVisible, 950);
     }
   }
-  /* 목록 시트를 펴면 지도 가운데 핀이 시트에 가리므로, 시트가 덮은 만큼 지도를 올린다 */
-  function nudgeAboveSheet(list){
-    if(worldMode() || !kmReady()) return;
-    var hasPin = (list||[]).some(function(p){ return p.lat!=null && p.lng!=null; });
-    if(!hasPin) return;
-    var cover = Math.max(0, Math.round(sheetH() - posY(sheetPos)));
-    if(cover < 40) return;
-    try{
-      var proj = map.getProjection();
-      var c = proj.containerPointFromCoords(map.getCenter());
-      var nc = proj.coordsFromContainerPoint(new kakao.maps.Point(c.x, c.y + Math.round(cover/2)));
-      map.panTo(nc);
-    }catch(e){}
-  }
   /* 상세 시트에 가려지지 않게 선택한 핀이 보이는 자리로 살짝 더 옮긴다 */
   function keepVisible(){
     if(worldMode()) return;
@@ -5530,14 +5516,6 @@
       clearTimeout(qTimer);
       state.q = qEl.value;
       refresh(true);
-      /* 한두 곳만 걸렸으면 목록도 반쯤 펴서 무엇이 걸렸는지 바로 보이게 한다 */
-      if(state.view==='map' && !isWide()){
-        var hits = filtered();
-        if(hits.length && hits.length <= 3){
-          setSheet('half');
-          setTimeout(function(){ nudgeAboveSheet(hits); }, 420);
-        }
-      }
       try{ qEl.blur(); }catch(err){}
     }
   });
