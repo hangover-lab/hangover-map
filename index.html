@@ -2680,18 +2680,18 @@
     /* 🌏 해외에서도 검색어가 있으면 '해외 0곳'이 아니라 검색 결과 안내를 띄운다 */
     if(!list.length){
       showMapNote(qt
-        ? '🔍 <b>“'+esc(qt)+'”</b> 해외 검색 결과가 없어요. 다른 말로 찾아보세요.'
+        ? '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.'
         : '🌏 <b>해외</b>에 등록된 곳이 없어요. 각 편의 구글맵 버튼으로 위치를 확인해 주세요.');
       return;
     }
     if(!pins){
       showMapNote(qt
-        ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 해외 <b>'+list.length+'곳</b> — 좌표가 확인된 곳이 없어 목록에만 있어요.'
+        ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+list.length+'곳</b> — 좌표가 확인된 곳이 없어 목록에만 있어요.'
         : '🌏 <b>해외 '+list.length+'곳</b> — 아직 좌표가 확인된 곳이 없어 목록에만 있어요. 각 편의 구글맵 버튼으로 위치를 확인해 주세요.');
       return;
     }
     if(qt){
-      showMapNote('🔍 <b>“'+esc(qt)+'”</b> 해외 <b>'+list.length+'곳</b> — 지도 <b>'+pins+'</b>'+
+      showMapNote('🔍 <b>“'+esc(qt)+'”</b> <b>'+list.length+'곳</b> — 지도 <b>'+pins+'</b>'+
         (nop?' · 목록 <b>'+nop+'</b>':''));
     } else if(nop){
       showMapNote('🌏 <b>해외 '+list.length+'곳</b> · 지도 <b>'+pins+'</b> · 목록 <b>'+nop+'</b> — 좌표가 없는 곳은 목록에만 있어요. 핀은 확인된 자리에 찍혀 있어요.');
