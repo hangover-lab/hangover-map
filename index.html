@@ -245,14 +245,11 @@
   .flabel{flex:0 0 auto; width:26px; font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
   .chips{display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:1px 0; min-width:0}
   .chips::-webkit-scrollbar{display:none}
-  /* 종류 필터는 칩 4개(전체·🔥 오늘의해장·🍺 오늘의음주·🙋 술쟁이 제보)라 한 줄에 423px가 필요하다.
-     폰 폭(500px 미만)에서는 같은 폭 2칸 × 2줄로 접어, 4번째 '🙋 술쟁이 제보'가 잘리지 않고
-     네 칩이 한눈에 들어오게 한다(칸 폭은 글자 폭보다 좁아지면 글자 폭을 따른다). */
-  @media (max-width:499px){
-    #kinds{display:grid; grid-template-columns:repeat(2, 1fr);
-            grid-template-columns:repeat(2, minmax(max-content, 1fr));
-            justify-items:stretch; gap:5px; overflow:visible}
-    #kinds .chip{justify-content:center}
+  /* 종류 필터는 칩 3개(전체·🔥 오늘의해장·🍺 오늘의음주)라 폰 폭에서도 한 줄에 들어간다.
+     아주 좁은 화면(360px 미만)에서는 칸 안쪽 여백·글자만 조금 줄여 세 칩이 한 줄에 유지되게 한다. */
+  @media (max-width:359px){
+    #kinds{gap:3px}
+    #kinds .chip.kind{padding:6px 6px; font-size:11.5px; gap:3px}
   }
   .chip{
     flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:6px 11px;
@@ -266,28 +263,26 @@
   .chip[aria-pressed="true"] .n{opacity:.75}
   .chip.zone[aria-pressed="true"]{background:var(--gochu); border-color:var(--gochu); color:#fff}
   .chip.type[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
-  /* 종류 필터: 지도 핀 색과 통일 — 🔥 오늘의해장 = --pin-4, 🍺 오늘의음주 = --beer, 🙋 술쟁이 제보 = #059669 */
+  /* 종류 필터: 지도 핀 색과 통일 — 🔥 오늘의해장 = --pin-4, 🍺 오늘의음주 = --beer, 전체 = 기본 잉크색 */
   .chip.kind{--kc:var(--ink); --kink:var(--ink)}
   .chip.kind.k-hang{--kc:var(--pin-4); --kink:var(--pin-4)}
   .chip.kind.k-drink{--kc:var(--beer); --kink:var(--beer)}
-  .chip.kind.k-report{--kc:#059669; --kink:#047857}
-  html[data-theme="dark"] .chip.kind.k-report{--kink:#34d399}
-  .chip.kind:is(.k-hang,.k-drink,.k-report):not([aria-pressed="true"]){
+  .chip.kind:is(.k-hang,.k-drink):not([aria-pressed="true"]){
     background:color-mix(in srgb, var(--kc) 9%, var(--card));
     border-color:color-mix(in srgb, var(--kc) 44%, var(--line));
     color:var(--kink);
   }
-  html[data-theme="dark"] .chip.kind:is(.k-hang,.k-drink,.k-report):not([aria-pressed="true"]){
+  html[data-theme="dark"] .chip.kind:is(.k-hang,.k-drink):not([aria-pressed="true"]){
     background:color-mix(in srgb, var(--kc) 16%, var(--card));
     border-color:color-mix(in srgb, var(--kc) 40%, var(--line));
   }
-  .chip.kind:is(.k-hang,.k-drink,.k-report):not([aria-pressed="true"]) .n{color:var(--kink); opacity:.72}
+  .chip.kind:is(.k-hang,.k-drink):not([aria-pressed="true"]) .n{color:var(--kink); opacity:.72}
   .chip.kind[aria-pressed="true"]{
     background:var(--kc); border-color:var(--kc);
     box-shadow:0 1px 2px color-mix(in srgb, var(--kc) 30%, transparent), 0 4px 12px color-mix(in srgb, var(--kc) 22%, transparent);
   }
-  .chip.kind:is(.k-hang,.k-drink,.k-report)[aria-pressed="true"]{color:#fff}
-  .chip.kind:is(.k-hang,.k-drink,.k-report)[aria-pressed="true"] .n{color:#fff; opacity:.85}
+  .chip.kind:is(.k-hang,.k-drink)[aria-pressed="true"]{color:#fff}
+  .chip.kind:is(.k-hang,.k-drink)[aria-pressed="true"] .n{color:#fff; opacity:.85}
   /* 다크모드에서 밝은 핀 색(주황·보라) 위 흰 글씨는 대비가 약해 어두운 글씨로 */
   html[data-theme="dark"] .chip.kind.k-hang[aria-pressed="true"],
   html[data-theme="dark"] .chip.kind.k-drink[aria-pressed="true"]{color:#1b1109}
@@ -975,7 +970,6 @@
   .tag.rkind{background:transparent; color:#047857; border:1px solid rgba(5,150,105,.5); font-size:9.5px}
   html[data-theme="dark"] .tag.rkind{color:#34d399; border-color:rgba(52,211,153,.55)}
   html[data-theme="dark"] .stamp.report{--pc:#34d399; --pc-soft:rgba(52,211,153,.16)}
-  .chip.kind.k-report[aria-pressed="true"]{background:#059669; border-color:#059669; color:#fff}
   .stat.report b{color:#059669}
   .conf.report{background:rgba(5,150,105,.12); color:#047857}
   .kindline.report{background:rgba(5,150,105,.12); color:#047857}
@@ -1530,11 +1524,11 @@
     {id:'domestic',label:'🇰🇷 국내'},
     {id:'world',   label:'🌏 해외'}
   ];
+  /* 종류는 초심플 3개: 전체 · 🔥 오늘의해장 · 🍺 오늘의음주 (제보는 분류에 따라 이 둘에 들어간다) */
   var KINDS = [
     {id:'all',   label:'전체'},
     {id:'hang',  label:'🔥 오늘의해장'},
-    {id:'drink', label:'🍺 오늘의음주'},
-    {id:'report',label:'🙋 술쟁이 제보'}
+    {id:'drink', label:'🍺 오늘의음주'}
   ];
 
   /* ---------- helpers ---------- */
@@ -1561,6 +1555,8 @@
   function reportKindWord(p){ return reportKind(p) === 'drink' ? '음주' : '해장'; }
   function zOf(p){ return isReport(p) ? Z_PIN_REPORT : (isDrink(p) ? Z_PIN_DRINK : Z_PIN_HP); }
   function kindLabel(id){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===id) return KINDS[i].label; return '전체'; }
+  /* 종류 칩에 없는 값(옛 '🙋 술쟁이 제보' 등)은 '전체'로 되돌린다 */
+  function kindOk(k){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===k) return true; return false; }
   function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(v){
@@ -1687,6 +1683,7 @@
 
   /* ---------- state ---------- */
   var state = { view:'map', hcat:'all', zone:'all', kind:'all', q:'', sel:null, theme:'light', list:[], hlist:[], near:false, pos:null };
+  if(!kindOk(state.kind)) state.kind = 'all';   /* 옛 값이 남아 있어도 칩에 있는 값만 */
   try{
     var t = localStorage.getItem('hm.theme');
     if(t==='dark'||t==='light') state.theme=t;
@@ -1812,8 +1809,7 @@
       if(q) return placeHit(p, q);
       if(state.zone!=='all' && zoneOf(p)!==state.zone) return false;
       /* 🔥 오늘의해장 = 숙취남 해장집 + 해장 제보 / 🍺 오늘의음주 = 숙취남 음주집 + 음주 제보
-         (제보는 초록 핀·스탬프로 구분) · 🙋 술쟁이 제보 = 제보 전부 모아 보기 */
-      if(state.kind==='report') return rep;
+         (제보는 초록 핀·스탬프·🙋 배지로 구분) */
       if(state.kind==='hang') return rep ? reportKind(p) !== 'drink' : !isDrink(p);
       if(state.kind==='drink') return rep ? reportKind(p) === 'drink' : isDrink(p);
       return true;
@@ -1993,21 +1989,20 @@
   /* ---------- chips ---------- */
   function renderChips(){
     var pool = pooled();
-    var zc = {}, ch=0, cd=0, cr=0;
-    /* 칩 숫자는 '전체 = 🔥 + 🍺'가 되게 센다 — 제보도 분류에 따라 🔥/🍺에 들어가고,
-       🙋 술쟁이 제보 칩은 그중 제보만 따로 세는 숫자다(같은 집을 두 번 더하지 않는다) */
+    var zc = {}, ch=0, cd=0;
+    /* 칩 숫자는 '전체 = 🔥 + 🍺'가 되게 센다 — 제보도 분류(해장/음주)에 따라 🔥/🍺에 들어간다 */
     pool.forEach(function(p){
       var z = zoneOf(p); zc[z]=(zc[z]||0)+1;
-      if(isReport(p)){ cr++; if(reportKind(p) === 'drink') cd++; else ch++; return; }
+      if(isReport(p)){ if(reportKind(p) === 'drink') cd++; else ch++; return; }
       if(isDrink(p)) cd++; else ch++;
     });
-    var kcnt = {all:pool.length,hang:ch,drink:cd,report:cr};
+    var kcnt = {all:pool.length,hang:ch,drink:cd};
     document.getElementById('zones').innerHTML = ZONES.map(function(z){
       var n = z.id==='all'?pool.length:(zc[z.id]||0);
       return '<button class="chip zone" type="button" data-zone="'+z.id+'" aria-pressed="'+(state.zone===z.id)+'">'+z.label+'<span class="n">'+n+'</span></button>';
     }).join('');
     document.getElementById('kinds').innerHTML = KINDS.map(function(k){
-      var c = k.id==='hang'?' k-hang':(k.id==='drink'?' k-drink':(k.id==='report'?' k-report':''));
+      var c = k.id==='hang'?' k-hang':(k.id==='drink'?' k-drink':'');
       return '<button class="chip kind'+c+'" type="button" data-kind="'+k.id+'" aria-pressed="'+(state.kind===k.id)+'">'+k.label+'<span class="n">'+kcnt[k.id]+'</span></button>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#zones button'), function(b){
@@ -2030,6 +2025,7 @@
     state.zone = z; syncChips(); apply(true);
   }
   function setKind(k){
+    if(!kindOk(k)) k = 'all';   /* 칩에 없는 값(옛 링크의 'report' 등)은 전체로 */
     if(state.kind===k) return;
     state.kind = k;
     syncChips(); apply(true);
@@ -2175,11 +2171,9 @@
     var html = s.map(rowHtml).join('');
     var qt = qText();
     var foot = '<div class="listfoot">목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 초록색 <b>🔥/🍺</b> 핀은 술쟁이 제보로, 🔥는 해장집·🍺는 음주집으로 추천한 곳이에요. 수치는 영상 엔딩 카드에 남은 값 그대로, 별점은 숙취남 본인 기준(5점 만점)입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
-    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : (state.kind==='report'?'🙋':'🍲'))+'</b>'+(qt
+    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : '🍲')+'</b>'+(qt
       ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>상호명·메뉴·지역을 다른 말로 찾아보거나 ×로 지워 보세요.'
-      : (state.kind==='report'
-        ? '아직 술쟁이 제보가 없어요.<br>📍 여기 추천! 버튼으로 첫 맛집을 알려 주세요.'
-        : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요.'))+'</div>';
+      : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요.')+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
       el.innerHTML = (qt ? '' : '<div class="t5wrap" id="'+(id==='sideList'?'top5Side':'top5Mob')+'">'+topBlockHtml(list)+'</div>') + empty + html + (s.length?foot:'');
@@ -2827,11 +2821,7 @@
           ? (list.length
             ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+list.length+'곳</b> — 지도에 찍힌 곳은 없어요. 목록에서 확인하세요.'
             : '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.')
-          : (state.kind==='report'
-            ? (list.length
-              ? '<b>술쟁이 제보 '+list.length+'곳</b> — 아직 지도에 위치를 찍은 제보가 없어요. 목록에서 내용을 확인하세요.'
-              : '아직 술쟁이 제보가 없어요. <b>📍 여기 추천!</b> 버튼으로 첫 맛집을 알려 주세요!')
-            : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
+          : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.');
       }
     }
     state.list = list;
