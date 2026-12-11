@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="숙취남(@hangover_lab)이 다녀온 오늘의해장 33곳과 오늘의음주 37곳. 해장력 별점과 음주측정 수치, 영상으로 확인하는 해장 지도. 지도에 핀이 없는 집밥·편의점·밀키트 방구석 해장 40편도 한 탭에.">
 <meta property="og:type" content="website">
@@ -320,13 +320,13 @@
   .sinput{position:relative; flex:1 1 auto; display:flex; align-items:center; min-width:0}
   .sinput>svg{position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none}
   .sinput input{
-    width:100%; min-width:0; height:34px; border-radius:999px; border:1px solid var(--line);
-    background:var(--card); color:var(--ink); font-family:inherit; font-size:13px;
+    width:100%; min-width:0; height:36px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); font-family:inherit; font-size:16px;
     padding:0 32px 0 30px; box-shadow:var(--shadow); outline:none;
     -webkit-appearance:none; appearance:none;
   }
   .sinput input::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none}
-  .sinput input::placeholder{color:var(--muted); font-size:12.5px}
+  .sinput input::placeholder{color:var(--muted); font-size:13px}
   .sinput input:focus{border-color:var(--gochu); box-shadow:0 0 0 3px var(--gochu-soft)}
   .sinput .qclr{
     position:absolute; right:4px; top:50%; transform:translateY(-50%); width:26px; height:26px;
@@ -345,8 +345,8 @@
   }
   .qclose:active{transform:scale(.96)}
   @media (max-width:380px){
-    .sinput input{font-size:12.5px; padding-left:28px; padding-right:30px}
-    .sinput input::placeholder{font-size:12px}
+    .sinput input{padding-left:28px; padding-right:30px}
+    .sinput input::placeholder{font-size:13px}
     .qclose{padding:0 8px; font-size:11px}
     .sqbtn{width:30px; height:30px}
     /* 좁은 화면: 방구석 해장 머리말의 설명은 아래 안내에 이미 있어 접고, 제목·🔍·제보가 한 줄에 서게 한다 */
@@ -897,7 +897,7 @@
   .cmtempty{font-size:11.5px; color:var(--muted); background:var(--card-2); border-radius:10px; padding:9px 11px; line-height:1.5}
   .cmtform{margin-top:9px; display:flex; flex-direction:column; gap:6px}
   .cmtform input,.cmtform textarea{
-    font-family:inherit; font-size:13px; color:var(--ink); background:var(--card); border:1px solid var(--line);
+    font-family:inherit; font-size:16px; color:var(--ink); background:var(--card); border:1px solid var(--line);
     border-radius:10px; padding:8px 10px; width:100%; outline:none; -webkit-appearance:none; appearance:none;
   }
   .cmtform input:focus,.cmtform textarea:focus{border-color:var(--gochu); box-shadow:0 0 0 3px var(--gochu-soft)}
@@ -907,7 +907,7 @@
   .cmthint{font-size:10.5px; color:var(--muted); line-height:1.4; flex:1 1 auto; min-width:0}
   .cmtbtn{flex:0 0 auto; margin-left:auto; padding:9px 15px}
   .cmtbtn[disabled]{opacity:.55; cursor:default; transform:none}
-  @media (max-width:359px){ .cmtform input,.cmtform textarea{font-size:12.5px} .cmthint{font-size:10px} }
+  @media (max-width:359px){ .cmthint{font-size:10px} }
   /* ❤️ 인정(좋아요) */
   .likerow{display:flex; align-items:center; gap:8px; margin:9px 0 0; flex-wrap:wrap}
   .likebtn{
@@ -996,7 +996,7 @@
   .rplab{display:flex; flex-direction:column; gap:4px; font-size:10px; letter-spacing:.08em; color:var(--muted); font-weight:800; text-transform:uppercase}
   .rplab .req{color:var(--gochu)}
   .rplab input,.rplab textarea{
-    font-family:inherit; font-size:14px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--ink);
+    font-family:inherit; font-size:16px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--ink);
     background:var(--card-2); border:1px solid var(--line); border-radius:11px; padding:10px 11px; width:100%; outline:none;
     -webkit-appearance:none; appearance:none;
   }
@@ -1012,7 +1012,7 @@
   .rpsearch{display:flex; flex-direction:column; gap:6px; margin-top:12px}
   .rpsearchrow{display:flex; gap:7px; align-items:stretch}
   .rpsearchrow input{
-    flex:1 1 auto; min-width:0; font-family:inherit; font-size:14px; font-weight:500; color:var(--ink);
+    flex:1 1 auto; min-width:0; font-family:inherit; font-size:16px; font-weight:500; color:var(--ink);
     background:var(--card-2); border:1px solid var(--line); border-radius:11px; padding:10px 11px; outline:none;
     -webkit-appearance:none; appearance:none;
   }
@@ -1106,7 +1106,7 @@
   .tkform.on{display:flex}
   .tkrow{display:flex; gap:6px; align-items:center}
   .tkform input[type="text"], .tkform textarea, .tkform select{
-    font-family:inherit; font-size:13.5px; color:var(--ink); background:var(--card-2);
+    font-family:inherit; font-size:16px; color:var(--ink); background:var(--card-2);
     border:1px solid var(--line); border-radius:10px; padding:8px 10px; width:100%; outline:none;
     -webkit-appearance:none; appearance:none; font-weight:500;
   }
@@ -1177,7 +1177,7 @@
   .tkcmt .t{float:right; margin-left:6px; color:var(--muted); font-size:10px; font-variant-numeric:tabular-nums}
   .tkcmt.empty{color:var(--muted); font-size:11.5px}
   .tkcmtform{display:flex; gap:6px; margin-top:1px}
-  .tkcmtform input{flex:1 1 auto; min-width:0; font-family:inherit; font-size:12.5px; background:var(--card); border:1px solid var(--line);
+  .tkcmtform input{flex:1 1 auto; min-width:0; font-family:inherit; font-size:16px; background:var(--card); border:1px solid var(--line);
     border-radius:9px; padding:7px 9px; color:var(--ink); outline:none}
   .tkcmtform input:focus{border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft)}
   .tkcmtform button{flex:0 0 auto; border:1px solid var(--teal); background:var(--teal-soft); color:var(--teal);
@@ -1224,6 +1224,10 @@
     h1{font-size:20px}
     .logo{width:38px;height:38px;font-size:14px;border-radius:11px}
   }
+  /* iOS Safari 자동 확대 방지 — 입력창 글자가 16px보다 작으면 포커스할 때 화면 전체가 확대되고,
+     키보드를 닫아도 확대된 채로 남는다. 위 규칙에서 빠진 입력창이 뒤에 생겨도 16px 아래로 내려가지 않게 한다. */
+  input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+  textarea, select{font-size:16px}
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; animation:none !important}
   }
@@ -5612,6 +5616,18 @@
   }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(invalidateSoon);
   window.addEventListener('load', invalidateSoon);
+
+  /* iOS Safari·홈 화면 PWA: 입력창에서 손을 떼도 화면이 밀리거나 확대된 채 남는 경우가 있어 한 번 되돌린다 */
+  document.addEventListener('focusout', function(e){
+    var t = e.target;
+    if(!t || !t.tagName || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    setTimeout(function(){
+      if(window.scrollX || window.scrollY){ try{ window.scrollTo(0, 0); }catch(err){} }
+      var de = document.documentElement, bd = document.body;
+      if(de && (de.scrollTop || de.scrollLeft)){ de.scrollTop = 0; de.scrollLeft = 0; }
+      if(bd && (bd.scrollTop || bd.scrollLeft)){ bd.scrollTop = 0; bd.scrollLeft = 0; }
+    }, 60);
+  });
 
   /* ---------- start ---------- */
   var hashOpened = '';
