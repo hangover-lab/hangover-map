@@ -4122,16 +4122,11 @@
     RP_DUP = null;
     rpShowDup(null);
     rpMode(false);
-    /* 새 제보는빈 상태로 시작한다 — 앞서 골라 둔 위치가 남아 있으면 엉뚱한 자리로 올라간다 */
-    PICK = null;
-    if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
-    setRpLoc();
+    /* 새 제보는 빈 상태로 시작한다 — 앞서 적어 둔 이름·지역·메뉴·이유나 골라 둔 위치가 남아 있으면
+       보지 못한 값이 그대로 올라간다. 비밀번호는 초기화하지 않고(편의), 닉네임만 저장된 값으로 되돌린다. */
+    rpReset();
     var nick = rpEl('rpNick');
-    if(nick && !nick.value){ try{ var sv = localStorage.getItem('hm.nick'); if(sv) nick.value = sv; }catch(e){} }
-    var pin = rpEl('rpPin'); if(pin) pin.value = '';
-    setRpAddr('');   /* 새 제보: 앞서 검색해 둔 주소가 남아 있지 않게 */
-    var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
-    setRpHint(RP_HINT_DEFAULT);
+    if(nick){ var sv = ''; try{ sv = localStorage.getItem('hm.nick') || ''; }catch(e){} nick.value = sv; }
     rpSheet.classList.add('on');
     HMNav.open('report');
     setTimeout(function(){ rpMiniReady(); }, 280);
@@ -4289,7 +4284,11 @@
     }
     try{ rpMiniMap.relayout(); }catch(e){}
     if(PICK) rpMiniMarkerAt(PICK.lat, PICK.lng);
-    else if(rpMiniMarker) rpMiniMarker.setMap(null);
+    else {
+      if(rpMiniMarker) rpMiniMarker.setMap(null);
+      /* 새 제보: 앞서 찍어 둔 위치가 미니 지도에 남아 보이지 않게 기본 위치로 되돌린다 */
+      try{ rpMiniMap.setLevel(6); rpMiniMap.setCenter(new kakao.maps.LatLng(36.0195, 129.3435)); }catch(e){}
+    }
     setTimeout(function(){ try{ if(rpMiniMap) rpMiniMap.relayout(); }catch(e){} }, 140);
   }
   function rpMiniMarkerAt(lat, lng){
@@ -4704,6 +4703,15 @@
     if(btn){ btn.disabled = true; btn.textContent = '등록 중…'; }
     setRpHint('제보를 올리고 있어요…');
     try{ localStorage.setItem('hm.nick', nick); localStorage.setItem('hm.rpAt', String(Date.now())); }catch(e){}
+    /* 등록 전에 이미 있던 제보 id — 새로 생긴 행만 '내 제보'로 본다
+       (서버가 공백을 정리해 돌려주거나 같은 이름의 옛 제보가 있어도 성공을 놓치지 않게) */
+    var beforeIds = {};
+    try{ for(var bi=0; bi<REPORTS.length; bi++) beforeIds[REPORTS[bi].id] = 1; }catch(e){}
+    function rpSpace(s){ return String(s==null ? '' : s).replace(/\s+/g,' ').trim(); }
+    function rpRowId(r){
+      var rid = String((r && r.id) || '').trim();
+      return 'r' + (rid || ('x' + String((r && r.place) || '').length + String((r && r.created_at) || '').replace(/[^0-9]/g,'').slice(-6)));
+    }
     rpPost(payload).then(function(){
       setRpHint('지도에 올리는 중…');
       var tries = 0;
@@ -4712,7 +4720,10 @@
         reportJsonp().then(function(res){
           var rows = (res && res.ok && res.reports) || [];
           var hit = rows.some(function(r){
-            return String(r.place||'').trim() === place && String(r.comment||'').trim() === comment && String(r.nickname||'익명').trim() === nick;
+            if(beforeIds[rpRowId(r)]) return false;
+            if(rpSpace(r.place) !== rpSpace(place)) return false;
+            if(rpSpace(r.nickname || '익명') !== rpSpace(nick)) return false;
+            return true;
           });
           if(hit){
             applyReports(rows);
