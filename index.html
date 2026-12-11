@@ -451,7 +451,7 @@
   .legend i.lgpin .fl{font-size:8.5px; line-height:1; filter:brightness(0) invert(1)}
   .legend i.lgpin.s4{--pc:var(--pin-4)} .legend i.lgpin.s3{--pc:var(--pin-3)}
   .legend i.lgpin.s2{--pc:var(--pin-2)} .legend i.lgpin.s1{--pc:var(--pin-1)}
-  .legend i.lgpin.numb{--pc:var(--pin-num)} .legend i.lgpin.beer{--pc:var(--beer); border-radius:4px; padding:0 4px}
+  .legend i.lgpin.numb{--pc:var(--pin-4)} .legend i.lgpin.beer{--pc:var(--beer); border-radius:4px; padding:0 4px}
   .legend .lg-sep{display:inline-block; width:1px; height:11px; background:var(--line); margin:0 1px}
   .legend .lg-title{font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
   .legend[hidden]{display:none}
@@ -494,6 +494,8 @@
   .pin i.b b{transform:rotate(45deg); color:#fff; font-size:11px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.2px}
   .pin.s4{--pc:var(--pin-4)} .pin.s3{--pc:var(--pin-3)} .pin.s2{--pc:var(--pin-2)}
   .pin.s1{--pc:var(--pin-1)} .pin.numb{--pc:var(--pin-num)} .pin.none{--pc:var(--pin-none)}
+  /* 지도 핀은 빨강(해장)·보라(음주)만 — 별점·수치 없이 색이 돌던 핀도 해장 빨강으로 */
+  .pin.numb,.pin.none{--pc:var(--pin-4)}
   /* 해장집 핀: 물방울 배지 안에 불꽃 + 해장력 숫자 (아이콘 옆 숫자) */
   .pin.hp{
     position:absolute; left:50%; bottom:0; width:max-content; height:36px; transform:translateX(-50%);
@@ -563,7 +565,7 @@
   }
   .cluster b{font-size:13px; line-height:1; font-variant-numeric:tabular-nums}
   .cluster.s4{--pc:var(--pin-4)} .cluster.s3{--pc:var(--pin-3)} .cluster.s2{--pc:var(--pin-2)}
-  .cluster.s1{--pc:var(--pin-1)} .cluster.numb{--pc:var(--pin-num)} .cluster.none{--pc:var(--pin-none)}
+  .cluster.s1{--pc:var(--pin-1)} .cluster.numb{--pc:var(--pin-4)} .cluster.none{--pc:var(--pin-4)}
   .cluster.beer{--pc:var(--beer)}
   .cluster.mixed{background:conic-gradient(var(--pin-4) 0 50%, var(--beer) 50% 100%)}
   .areawrap{background:none !important; border:0 !important}
