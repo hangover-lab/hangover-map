@@ -2478,8 +2478,12 @@
     if(!pts.length){ showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.'); return; }
     hideMapNote();
     if(pts.length===1){
-      map.setCenter(new kakao.maps.LatLng(pts[0][0], pts[0][1]));
+      var one = new kakao.maps.LatLng(pts[0][0], pts[0][1]);
+      /* 레벨을 먼저 바꾸고 중심을 잡는다. 중심을 먼저 잡으면 줌 애니메이션이 예전 중심으로 되돌려
+         핀이 화면 밖에 남는 일이 있다(검색 결과 한 곳일 때). 애니메이션 뒤에 한 번 더 잡아 준다. */
       map.setLevel(MAXZOOM_LV, {animate:!!animate});
+      map.setCenter(one);
+      if(animate) setTimeout(function(){ try{ if(kmReady()) map.setCenter(one); }catch(e){} }, 460);
       return;
     }
     var b = new kakao.maps.LatLngBounds();
