@@ -4773,9 +4773,10 @@
           });
           if(hit){
             applyReports(rows);
+            var doneKind = RP_KIND;   /* rpReset()이 분류를 🔥로 되돌리므로 먼저 기억해 둔다 */
             rpReset();
             closeReport();
-            toast('추천 고맙습니다! 지도에 '+(RP_KIND==='drink'?'🍺 음주':'🔥 해장')+' 핀으로 올렸어요', 3200);
+            toast('추천 고맙습니다! 지도에 '+(doneKind==='drink'?'🍺 음주':'🔥 해장')+' 핀으로 올렸어요', 3200);
             return;
           }
           /* 서버가 중복으로 막았거나 그사이 다른 사람이 먼저 올렸을 수 있다: 새 목록을 반영해 보고 기존 가게로 안내한다 */
