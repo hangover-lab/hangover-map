@@ -3467,7 +3467,7 @@
       /* 목록을 올렸을 때 지도에 남는 높이가 너무 좀으면(320×568 등) 범례·± 버튼이
          위쪽 지도 버튼과 겹친다 — 그때는 둘 다 숨긴다. */
       var wr = wrapEl.getBoundingClientRect();
-      var visible = wr.bottom - Math.max(wr.top, window.innerHeight - cover);
+      var visible = (window.innerHeight - cover) - wr.top;
       wrapEl.classList.toggle('sheet-tight', pos !== 'collapsed' && visible < 170);
     }
     var btn = document.getElementById('sheetToggle');
