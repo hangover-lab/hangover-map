@@ -701,8 +701,12 @@
     display:none; position:fixed; left:0; right:0; bottom:0; z-index:900; height:88vh; height:88dvh;
     background:var(--card); border-radius:22px 22px 0 0; box-shadow:0 -12px 40px rgba(30,22,8,.22);
     border-top:1px solid var(--line);
-    /* 접힘 기본값(JS가 실제 px로 다시 잡는다): 손잡이 22 + 헤더 52 + 미리보기 40 = 114px만 남긴다 */
-    transform:translateY(calc(88dvh - 114px - env(safe-area-inset-bottom)));
+    /* 접힘 기본값: 시트 자기 높이(100%) 기준 — 손잡이 22 + 헤더 52 + 미리보기 40 = 114px과
+       홈바 여백만 남긴다. 첫 화면에서 dvh·홈바 여백(env)이 첫 페인트 뒤에야 잡혀도,
+       그 뒤에 뷰포트가 바뀌어도 이 식은 늘 같은 높이를 남긴다(px로 굳히면 그때 틀어진다). */
+    transform:translateY(calc(88vh - 114px));
+    transform:translateY(calc(88dvh - 114px));
+    transform:translateY(calc(100% - 114px - env(safe-area-inset-bottom, 0px)));
     transition:transform .28s cubic-bezier(.22,.8,.24,1); display:flex; flex-direction:column;
     padding-bottom:env(safe-area-inset-bottom); will-change:transform;
   }
@@ -3420,18 +3424,26 @@
   var sheetBackPos = null;
   var fabEl = document.getElementById('mapFab');
   var mobListEl = document.getElementById('mobileList');
-  var sheetPeekPx = 114;
+  var sheetPeekPx = 114;   /* 손잡이 22 + 헤더 52 + 미리보기 40 (홈바 여백 제외) */
 
   function sheetH(){ return sheetEl.offsetHeight || Math.round(window.innerHeight * 0.88); }
-  /* 접힌 바 높이(손잡이 + 헤더 + 미리보기 한 줄)를 실제로 재어 둔다 */
-  function peekPx(){
+  /* 접힌 상태에서 시트 안에 남기는 부분(손잡이 + 헤더 + 미리보기 한 줄)을 실제로 재어 둔다 */
+  function basePeekPx(){
     var g = document.getElementById('listGrab');
     var hd = sheetEl.querySelector('.lhead');
     var pk = document.getElementById('sheetPeek');
-    var padB = parseFloat(getComputedStyle(sheetEl).paddingBottom) || 0;  /* 아이폰 홈바 여백 */
-    var v = (g ? g.offsetHeight : 0) + (hd ? hd.offsetHeight : 0) + (pk ? pk.offsetHeight : 0) + padB;
-    if(v > 70) sheetPeekPx = v;
+    var v = (g ? g.offsetHeight : 0) + (hd ? hd.offsetHeight : 0) + (pk ? pk.offsetHeight : 0);
+    if(v > 60) sheetPeekPx = v;
     return sheetPeekPx;
+  }
+  /* 아이폰 홈바 여백(첫 페인트 전에는 아직 0으로 잡힐 수 있다) */
+  function padBottomPx(){ return parseFloat(getComputedStyle(sheetEl).paddingBottom) || 0; }
+  /* 접힌 바가 덮는 높이 = 손잡이+헤더+미리보기 + 홈바 여백 */
+  function peekPx(){ return basePeekPx() + padBottomPx(); }
+  /* 접힘 위치는 px로 굳히지 않고 시트 자기 높이(100%) 기준 식으로 넣는다 —
+     iOS에서 환경값이 늦게 잡히거나 뷰포트가 바뀌어도 손잡이·헤더·미리보기가 늘 같은 자리에 남는다. */
+  function collapsedTransform(){
+    return 'translateY(calc(100% - ' + basePeekPx() + 'px - env(safe-area-inset-bottom, 0px)))';
   }
   /* 반 열기: 화면 아래 48% — 단, 지도 핀을 누를 수 있게 지도는 150px 이상 남긴다 */
   function halfOffset(){
@@ -3456,7 +3468,8 @@
     sheetPos = pos;
     sheetEl.classList.remove('collapsed','half','full');
     sheetEl.classList.add(pos);
-    sheetEl.style.transform = 'translateY(' + posY(pos) + 'px)';
+    if(pos === 'collapsed') sheetEl.style.transform = collapsedTransform();
+    else sheetEl.style.transform = 'translateY(' + posY(pos) + 'px)';
     /* 지도 위 ± 버튼·범례·안내가 시트에 가리지 않도록, 시트가 덮는 높이를 지도 칸에 넘긴다 */
     var wrapEl = document.getElementById('mapWrap');
     if(wrapEl){
@@ -3576,8 +3589,28 @@
     });
     if(fabEl) fabEl.addEventListener('click', function(){ setSheet('collapsed'); });
     if(mobListEl) mobListEl.addEventListener('scroll', updateFab, {passive:true});
-    window.addEventListener('resize', function(){ if(!isWide()) setSheet(sheetPos); });
-    window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(!isWide()) setSheet(sheetPos); }, 260); });
+    /* iOS는 첫 페인트 뒤에야 dvh·홈바 여백(env)·주소창 높이가 잡힌다. 접힘은 CSS 식(100%)이
+       알아서 따라가지만, 반 열기·전체 위치와 --sheetcover는 한 번 더 재야 맞는다.
+       이때는 미끄러지는 애니메이션 없이 제자리만 다시 잡고, 히스토리 칸은 HMNav가
+       이미 열려 있으면 새로 쌓지 않으므로 그대로 둔다. */
+    function resync(){
+      if(dragging || isWide()) return;
+      sheetEl.style.transition = 'none';
+      setSheet(sheetPos);
+      void sheetEl.offsetHeight;
+      sheetEl.style.transition = '';
+    }
+    function resyncSoon(){ requestAnimationFrame(function(){ resync(); }); }
+    window.addEventListener('resize', function(){ if(!isWide()) resync(); });
+    window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(!isWide()) resync(); }, 260); });
+    window.addEventListener('load', resyncSoon);
+    window.addEventListener('pageshow', resyncSoon);
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize', resyncSoon);
+    }
+    resyncSoon();
+    setTimeout(resync, 120);
+    setTimeout(resync, 400);
   })();
   setSheet('collapsed');
   renderPeek();
