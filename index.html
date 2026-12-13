@@ -2689,8 +2689,55 @@
     if(mb){ var lr = mb.getBoundingClientRect(); if(lr.height) bottom = Math.max(bottom, r0.bottom - lr.top + 8); }
     return {t: Math.max(52, Math.round(top)), r: 52, b: Math.max(28, Math.round(bottom)), l: 26};
   }
-  /* 전체 보기·첫 화면이 ‘세계지도’처럼 멀어지지 않게 축소 한도를 둔다(레벨이 클수록 멀다) */
+  /* 첫 화면 보정 — 제보 핀이 늦게 도착했을 때 한 번 더 맞춘다(지도를 옮기기 전에만, 최대 3번) */
+  function wideRefit(){
+    if(!wideFitFix) return;
+    var want = wideFitFix;
+    wideFitFix = null;
+    if(!kmReady() || worldMode()) return;
+    var now = map.getCenter();
+    if(Math.abs(map.getLevel() - want.lv) > 0.001 ||
+       Math.abs(now.getLat() - want.lat) > 0.03 || Math.abs(now.getLng() - want.lng) > 0.03) return;
+    if(wideFitN >= 3) return;
+    wideFitN++;
+    fitTo(filtered(), false);
+  }
+  /* 넓게 흩어진 보기에서 중심을 잡는다 — 담을 지역(fitB)의 동쪽 끝 핀은 살리고 동해 여백은 줄이며,
+     범례·목록 시트에 남쪽 핀이 가리지 않게 한다(레벨 한도 12에서 화면 폭 2.1도·높이 2.6도뿐이라
+     서울~포항 2.5도를 다 담을 수는 없어, 데이터가 몰린 남동쪽과 동해를 기준으로 잡는다). */
+  function wideFitCenter(fitB, pad){
+    var el = document.getElementById('map');
+    if(!el || !kmReady()) return null;
+    var mw = el.clientWidth, mh = el.clientHeight;
+    if(!mw || !mh) return null;
+    var vb = map.getBounds();
+    var degX = (vb.getNorthEast().getLng() - vb.getSouthWest().getLng()) / mw;
+    var degY = (vb.getNorthEast().getLat() - vb.getSouthWest().getLat()) / mh;
+    var west = fitB.getSouthWest().getLng(), east = fitB.getNorthEast().getLng();
+    var south = fitB.getSouthWest().getLat(), north = fitB.getNorthEast().getLat();
+    var winW = Math.max(1, mw - pad.l - pad.r) * degX;
+    var winH = Math.max(1, mh - pad.t - pad.b) * degY;
+    var mgX = 44 * degX, mgY = 8 * degY;   /* 오른쪽은 핀·클러스터 원과 ± 버튼 자리, 아래는 범례 위 여백 */
+    var cLng, cLat;
+    if(east - west > winW - mgX * 2){
+      cLng = east + mgX - mw / 2 * degX;
+    } else {
+      cLng = (east + west) / 2 + (pad.r - pad.l) / 2 * degX;
+    }
+    if(north - south > winH - mgY * 2){
+      /* 남쪽 끝 핀이 범례 위로 오게 내린다. 화면 높이가 담을 지역의 절반도 안 되는 작은 폰에서는
+         남쪽만 보이지 않도록 담을 지역 중심에서 1/4 폭까지만 내린다. */
+      cLat = south + mgY + (mh / 2 - pad.b) * degY;
+      if(winH < (north - south) * 0.5){
+        cLat = Math.max(cLat, (north + south) / 2 - (north - south) * 0.25);
+      }
+    } else {
+      cLat = (north + south) / 2 + (pad.b - pad.t) / 2 * degY;
+    }
+    return new kakao.maps.LatLng(cLat, cLng);
+  }
   var FIT_MAX_LV = 12;
+  var wideFitTimer = null, wideFitFix = null, wideFitN = 0;
   function fitTo(list, animate){
     if(worldMode()){ fitWorld(list); return; }
     if(!kmReady()) return;
@@ -2714,10 +2761,38 @@
     var b = new kakao.maps.LatLngBounds();
     pts.forEach(function(c){ b.extend(new kakao.maps.LatLng(c[0], c[1])); });
     var pad = mapPadPx();
+    /* 전국처럼 넓게 흩어진 보기인지 — 이때만 동해 원거리 섬(울릉도·독도)을 뺀 본토 기준으로 잡는다.
+       검색 결과가 한 지역에 모였거나 좁은 범위(1.4도 미만)면 지금처럼 그 핀들 중심을 그대로 쓴다. */
+    var spanLng = b.getNorthEast().getLng() - b.getSouthWest().getLng();
+    var spanLat = b.getNorthEast().getLat() - b.getSouthWest().getLat();
+    var wide = (spanLng >= 1.4 && spanLat >= 1.4);
+    var fitB = b;
+    if(wide){
+      var land = pts.filter(function(c){ return c[1] <= 130; });
+      if(land.length >= 2){
+        var lb = new kakao.maps.LatLngBounds();
+        land.forEach(function(c){ lb.extend(new kakao.maps.LatLng(c[0], c[1])); });
+        fitB = lb;
+      }
+    }
     /* 위·아래 여백을 실제로 보이는 자리에 맞춰 핀이 목록 시트·범례 뒤로 숨지 않게 */
-    map.setBounds(b, pad.t, pad.r, pad.b, pad.l);
+    map.setBounds(fitB, pad.t, pad.r, pad.b, pad.l);
     if(map.getLevel() > FIT_MAX_LV) map.setLevel(FIT_MAX_LV);
     if(map.getLevel() < MAXZOOM_LV) map.setLevel(MAXZOOM_LV);
+    if(wide){
+      /* setBounds는 그 순간의 시트·범례 자리만큼 중심을 밀어 두어 첫 화면이 동해·남쪽으로 치우친다.
+         담을 지역이 보이는 칸보다 넓으면 동쪽 바다는 조금만 남기고, 아래는 범례·목록에 가리지 않게
+         남쪽 끝 핀을 기준에 맞춘다. 담기는 하면 보이는 칸 한가운데에 둔다. */
+      var ctr = wideFitCenter(fitB, pad);
+      if(ctr) map.setCenter(ctr);
+      if(ctr){
+        /* 첫 화면은 술쟁이 제보 핀이 늦게 도착해 핀 범위가 달라진다. 늦게 온 핀까지 넣어
+           한 번 더 맞추되, 그 사이 사용자가 지도를 옮겼으면 건드리지 않는다. */
+        wideFitFix = {lv: map.getLevel(), lat: ctr.getLat(), lng: ctr.getLng()};
+        clearTimeout(wideFitTimer);
+        wideFitTimer = setTimeout(wideRefit, 900);
+      }
+    }
   }
   /* 화면 밖으로 밀린 핀·아직 안 담긴 해외를 한 줄로 알려 준다(전체 보기·첫 화면) */
   function noteFitOutside(list){
@@ -4452,6 +4527,7 @@
     rebuildPins();
     if(state.sel && !findItem(state.sel)) closeDetail();
     renderTabCounts(); renderChips(); apply(false);
+    if(wideFitFix) setTimeout(wideRefit, 0);
     if(quiet) return;
     /* #r... 공유 링크로 들어왔는데 제보 목록이 늦게 도착했으면, 이제 상세를 연다
        (그 사이 사용자가 다른 가게를 열어 두었으면 건드리지 않는다) */
