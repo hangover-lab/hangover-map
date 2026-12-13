@@ -1627,12 +1627,24 @@
   var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13.5v5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-5"/></svg>';
   var SHARE_BTN = '<button class="shbtn" type="button" data-act="share" aria-label="링크 공유하기" title="공유하기">'+SHARE_ICON+'공유</button>';
 
-  /* 권역 필터는 초심플 3개: 전체 · 🇰🇷 국내 · 🌏 해외 */
+  /* ── 🌏 해외 기능 스위치 ──────────────────────────────────────────
+     해외 데이터(도쿄·나트랑)·Leaflet/오픈스트리트맵 코드는 지우지 않고 그대로 둔다.
+     이 값 하나로 화면에서만 감춘다 — false면 해외 2곳은 상단 숫자·핀·목록·검색·인기 TOP·
+     권역 칩 어디에도 나오지 않고, true로 바꾸면 🌏 해외 칩과 함께 그대로 되살아난다. */
+  var SHOW_WORLD = false;
+
+  /* 권역 필터 — 국내 6대 표준 권역(전체 · 수도권 · 강원 · 충청 · 전라 · 경상 · 제주)
+     SHOW_WORLD = true면 맨 끝에 🌏 해외 칩이 다시 붙는다. */
   var ZONES = [
-    {id:'all',     label:'전체'},
-    {id:'domestic',label:'🇰🇷 국내'},
-    {id:'world',   label:'🌏 해외'}
+    {id:'all',         label:'전체'},
+    {id:'sudo',        label:'수도권'},
+    {id:'gangwon',     label:'강원'},
+    {id:'chungcheong', label:'충청'},
+    {id:'jeolla',      label:'전라'},
+    {id:'gyeongsang',  label:'경상'},
+    {id:'jeju',        label:'제주'}
   ];
+  if(SHOW_WORLD) ZONES.push({id:'world', label:'🌏 해외'});
   /* 종류는 초심플 3개: 전체 · 🔥 오늘의해장 · 🍺 오늘의음주 (제보는 분류에 따라 이 둘에 들어간다) */
   var KINDS = [
     {id:'all',   label:'전체'},
@@ -1665,9 +1677,64 @@
   function naverPlaceUrl(p){
     return 'https://search.naver.com/search.naver?query=' + encodeURIComponent(naverPlaceQuery(p));
   }
-  /* 해외가 아니면 모두 국내(포항·부산·대구경북경남·기타·전국·유저 제보 포함) */
+  /* ---------- 국내 6대 표준 권역 매핑 ----------
+     region + addr을 합쳐 판단한다. ① 시·도 이름 → ② 시·군 이름 → ③ 좌표로 가장 가까운 권역.
+     '경기 광주'(수도권)가 '광주'(전라)보다 먼저 걸리도록 시·도를 먼저 본다. */
+  /* 시·도 이름 — '경기'는 도로명 '경기전길'(전주)에 걸리지 않게 뒤에 도/공백/끝을 요구한다 */
+  var ZONE_SIDO = [
+    ['jeju',        /제주|서귀포/],
+    ['sudo',        /서울|인천|경기(?:도|\s|$)/],
+    ['gangwon',     /강원/],
+    ['chungcheong', /충청|충남|충북|대전|세종/],
+    ['jeolla',      /전라|전남|전북|광주/],
+    ['gyeongsang',  /경상|경북|경남|부산|대구|울산/]
+  ];
+  /* 시·군 이름 뒤에 '동'이 붙으면 동네 이름이라 시·군이 아니다 — '포항 장성동'을 전남 장성군으로
+     잘못 잡지 않도록 (?!동)을 붙인다. */
+  var ZONE_CITY = [
+    ['sudo',        /(?:수원|성남|용인|부천|안산|안양|의왕|화성|평택|파주|김포|광명|하남|시흥|군포|오산|이천|안성|양주|구리|포천|의정부|동두천|과천|여주|양평|가평|연천|남양주|고양)(?!동)/],
+    ['gangwon',     /(?:강릉|태백|춘천|원주|속초|삼척|홍천|횡성|영월|평창|정선|철원|화천|양구|인제|양양)(?!동)/],
+    ['chungcheong', /(?:청주|천안|아산|충주|제천|공주|보령|서산|논산|계룡|당진|홍성|예산|태안|부여|서천|진천|음성|괴산|단양|청양|금산|옥천|영동|증평)(?!동)/],
+    ['jeolla',      /(?:전주|익산|군산|정읍|남원|김제|목포|여수|순천|나주|광양|완주|해남|담양|무주|장수|고창|부안|진도|완도|영암|함평|장성|곡성|구례|보성|화순|강진|장흥|영광|신안)(?!동)/],
+    ['gyeongsang',  /(?:포항|경주|구미|영천|경산|안동|영덕|울진|김천|울릉|청도|칠곡|상주|문경|영주|창원|김해|진주|통영|거제|양산|밀양|사천|의성|청송|영양|봉화|예천|성주|군위|고령|합천|함양|산청|거창|함안|창녕|남해|하동)(?!동)/]
+  ];
+  /* 핀이 하나도 없는 권역을 골랐을 때 지도를 두는 자리 */
+  var ZONE_CENTER = {
+    sudo:[37.55,126.95], gangwon:[37.75,128.3], chungcheong:[36.5,127.4],
+    jeolla:[35.35,126.85], gyeongsang:[35.7,128.7], jeju:[33.38,126.55]
+  };
+  var ZONE_EMPTY_LV = 10;   /* 빈 권역을 골랐을 때의 배율 — 제주도 한 장이 담기는 정도 */
+  function zoneOfCoords(p){
+    var lat = Number(p && p.lat), lng = Number(p && p.lng);
+    if(!isFinite(lat) || !isFinite(lng) || (!lat && !lng)) return 'gyeongsang';
+    var best = 'gyeongsang', bd = Infinity, k, c, d;
+    for(k in ZONE_CENTER){
+      c = ZONE_CENTER[k];
+      d = (lat-c[0])*(lat-c[0]) + (lng-c[1])*(lng-c[1]);
+      if(d < bd){ bd = d; best = k; }
+    }
+    return best;
+  }
   function zoneOf(p){
-    return isOverseas(p) ? 'world' : 'domestic';
+    if(!p) return 'all';
+    if(isOverseas(p)) return 'world';
+    var s = String(p.region||'') + ' ' + String(p.addr||'') + ' ' + String((p.area && p.area.label)||'');
+    var i;
+    for(i=0;i<ZONE_SIDO.length;i++){ if(ZONE_SIDO[i][1].test(s)) return ZONE_SIDO[i][0]; }
+    /* 강원 고성 / 경남 고성: 도 이름 없이 '고성'만 있으면 좌표로 가른다(강원 38.3 / 경남 34.9) */
+    if(/고성/.test(s)){
+      var gl = Number(p.lat);
+      if(isFinite(gl) && gl) return gl >= 38 ? 'gangwon' : 'gyeongsang';
+      return 'gangwon';
+    }
+    for(i=0;i<ZONE_CITY.length;i++){ if(ZONE_CITY[i][1].test(s)) return ZONE_CITY[i][0]; }
+    return zoneOfCoords(p);
+  }
+  /* 그 권역에 등록된 가게 수 — 빈 권역 안내를 "아직 없다"와 "필터 때문에 없다"로 가를 때 쓴다 */
+  function zonePlaceCount(z){
+    var n = 0;
+    pooled().forEach(function(p){ if(zoneOf(p) === z) n++; });
+    return n;
   }
   function hasStars(p){ return p.stars != null; }
   function hasBac(p){ return p.bac && (p.bac.before!=null || p.bac.after!=null || p.bac.hour!=null); }
@@ -1684,6 +1751,8 @@
   /* 종류 칩에 없는 값(옛 '🙋 술쟁이 제보' 등)은 '전체'로 되돌린다 */
   function kindOk(k){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===k) return true; return false; }
   function zoneLabel(id){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===id) return ZONES[i].label; return '전체'; }
+  /* 지금 칩에 없는 권역(예전 링크의 'domestic'·'world', 오타)은 '전체'로 되돌린다 */
+  function zoneOk(z){ for(var i=0;i<ZONES.length;i++) if(ZONES[i].id===z) return true; return false; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(v){
     if(v==null) return null;
@@ -1833,6 +1902,8 @@
 
   /* ---------- state ---------- */
   var state = { view:'map', hcat:'all', zone:'all', kind:'all', q:'', sel:null, theme:'light', list:[], hlist:[], near:false, pos:null };
+  /* 예전 주소·저장값의 'domestic'/'world'처럼 지금 칩에 없는 권역은 '전체'로 안전하게 되돌린다 */
+  if(!zoneOk(state.zone)) state.zone = 'all';
   if(!kindOk(state.kind)) state.kind = 'all';   /* 옛 값이 남아 있어도 칩에 있는 값만 */
   try{
     var t = localStorage.getItem('hm.theme');
@@ -1967,7 +2038,13 @@
   }
 
   /* ---------- 🏠 방구석 해장 (지도 핀 없는 편) ---------- */
-  function pooled(){ return REPORTS.length ? PLACES.concat(REPORTS) : PLACES; }
+  /* 화면에 올리는 가게 모수 — SHOW_WORLD = false면 해외(도쿄·나트랑)는 데이터에 그대로 두고
+     여기서만 뺀다. 상단 🏃 나가서 해장 숫자·핀·목록·검색·인기 TOP·권역 칩 숫자가 모두 국내 기준이 된다. */
+  function pooled(){
+    var all = REPORTS.length ? PLACES.concat(REPORTS) : PLACES;
+    if(SHOW_WORLD) return all;
+    return all.filter(function(p){ return !isOverseas(p); });
+  }
   function catOf(p){
     for(var i=0;i<HCATS.length;i++) if(HCATS[i].id===p.cat) return HCATS[i];
     return {id:p.cat, label:p.catLabel||'방구석', short:'방구석', emoji:'🏠', n:0};
@@ -2171,6 +2248,7 @@
     });
   }
   function setZone(z){
+    if(!zoneOk(z)) z = 'all';   /* 칩에 없는 값(예전 링크의 domestic·world)은 전체로 */
     if(state.zone===z) return;
     state.zone = z; syncChips(); apply(true);
     listScrollTop();
@@ -2332,7 +2410,9 @@
     var foot = '<div class="listfoot">해장력 별점은 1시간에 <b>0.01%</b> 떨어지면 별 하나(숙취남 기준, 5점 만점)입니다. 목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 술쟁이 제보는 지도에서 분류 색 핀(🔥 해장 빨강 · 🍺 음주 보라)으로 뜨고, 목록에서는 🙋 배지로 구분해요. 수치는 영상 엔딩 카드에 남은 값 그대로입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
     var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : '🍲')+'</b>'+(qt
       ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>상호명·메뉴·지역을 다른 말로 찾아보거나 ×로 지워 보세요.<br><span class="emuted">이 지역은 아직 모으는 중이에요 — 알고 있는 집이 있으면 첫 제보를 남겨 주세요.</span><br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>'
-      : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요. 이 지역은 아직 모으는 중이에요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>')+'</div>';
+      : (state.zone!=='all' && !zonePlaceCount(state.zone)
+        ? '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요.<br>다른 권역을 골라 보거나, 알고 있는 집이 있으면 첫 제보를 남겨 주세요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>'
+        : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요. 이 지역은 아직 모으는 중이에요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>'))+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
       var top = qt ? '' :
@@ -2825,7 +2905,17 @@
     if(worldMode()){ fitWorld(list); return; }
     if(!kmReady()) return;
     var f = fitBoundsOf(list);
-    if(!f){ showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.'); return; }
+    if(!f){
+      /* 핀이 하나도 없는 권역(지금은 제주 0곳)을 골랐을 때 — 지도는 그 권역 중심으로 옮기고
+         안내 문구는 apply가 띄운다(목록에도 빈 안내가 깔린다). */
+      var zc = ZONE_CENTER[state.zone];
+      if(zc && kmReady()){
+        map.setLevel(ZONE_EMPTY_LV, {animate:false});
+        map.setCenter(new kakao.maps.LatLng(zc[0], zc[1]));
+      }
+      showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.');
+      return;
+    }
     var pts = f.pts, wide = f.wide, fitB = f.fitB;
     hideMapNote();
     if(pts.length===1){
@@ -2863,7 +2953,7 @@
       }
     }
   }
-  /* 화면 밖으로 밀린 핀·아직 안 담긴 해외를 한 줄로 알려 준다(전체 보기·첫 화면) */
+  /* 화면 밖으로 밀린 핀·(스위치를 켰을 때만) 아직 안 담긴 해외를 한 줄로 알려 준다 */
   function noteFitOutside(list){
     if(!kmReady() || worldMode()) return;
     var base = (list || []).filter(function(p){ return !isOverseas(p); });
@@ -2873,7 +2963,7 @@
       var ll = llOf(p);
       if(ll && !b.contain(ll)) out++;
     });
-    var far = pooled().filter(isOverseas).length;
+    var far = SHOW_WORLD ? pooled().filter(isOverseas).length : 0;
     if(!out && !far){ return; }
     var parts = [];
     if(out) parts.push('국내 <b>' + (base.length-out) + '/' + base.length + '곳</b>을 담았어요 — 나머지 <b>' + out + '곳</b>은 지도를 옮기거나 🔍 검색으로');
@@ -2897,7 +2987,7 @@
   var TILE_PRIMARY = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   var TILE_FALLBACK = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
   var OSM_MIN_ZOOM = 2, OSM_MAX_ZOOM = 18;
-  function worldMode(){ return state.zone === 'world'; }
+  function worldMode(){ return SHOW_WORLD && state.zone === 'world'; }
   function loadScriptOnce(urls){
     return new Promise(function(resolve){
       var i = 0;
@@ -3130,14 +3220,23 @@
     return parts.join(' · ');
   }
   function apply(animateFit, initial, skipView){
-    /* 🔍 검색 결과가 권역 칩과 어긋나지 않게 맞춘다 — 해외 필터가 눌린 채 국내 결과를 찾으면
-       국내로, 국내 필터에서 해외 결과만 나오면 해외로 칩을 옮긴다(지도 엔진도 같이 바뀜). */
+    if(!zoneOk(state.zone)) state.zone = 'all';   /* 모르는 권역 값은 전체로 폴백 */
+    /* 🔍 검색 결과가 권역 칩과 어긋나지 않게 맞춘다 — 검색은 칩과 상관없이 전체에서 찾으므로
+       결과가 지금 권역(해외 포함) 밖이면 칩도 함께 되돌려 목록과 칩이 엇갈리지 않게 한다. */
     if(qNow()){
       var qList = filtered();
       if(qList.length){
-        var wcount = qList.filter(isOverseas).length;
-        if(wcount === 0 && state.zone === 'world'){ state.zone = 'domestic'; syncChips(); }
-        else if(wcount === qList.length && state.zone !== 'world'){ state.zone = 'world'; syncChips(); }
+        if(SHOW_WORLD){
+          var wcount = qList.filter(isOverseas).length;
+          if(wcount === 0 && state.zone === 'world') state.zone = 'all';
+          else if(wcount === qList.length && state.zone !== 'world') state.zone = 'world';
+        }
+        if(state.zone !== 'all' && state.zone !== 'world'){
+          var inZone = false;
+          for(var qi=0;qi<qList.length;qi++){ if(zoneOf(qList[qi]) === state.zone){ inZone = true; break; } }
+          if(!inZone) state.zone = 'all';
+        }
+        syncChips();
       }
     }
     var list = filtered();
@@ -3182,11 +3281,14 @@
       }
       if(!hasPins && !initial){
         var qt = qText();
+        var zN = zonePlaceCount(state.zone);
         showMapNote(qt
           ? (list.length
             ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+list.length+'곳</b> — 지도에 찍힌 곳은 없어요. 목록에서 확인하세요.'
             : '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.')
-          : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.');
+          : (state.zone!=='all' && !zN
+            ? '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요 — 알고 있는 집이 있으면 <b>🙋 술생이 제보</b>로 알려 주세요'
+            : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
       }
     }
     state.list = list;
