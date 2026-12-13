@@ -3287,7 +3287,7 @@
             ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+list.length+'곳</b> — 지도에 찍힌 곳은 없어요. 목록에서 확인하세요.'
             : '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.')
           : (state.zone!=='all' && !zN
-            ? '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요 — 알고 있는 집이 있으면 <b>🙋 술생이 제보</b>로 알려 주세요'
+            ? '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요 — 알고 있는 집이 있으면 <b>🙋 술쟁이 제보</b>로 알려 주세요'
             : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
       }
     }
@@ -3771,7 +3771,8 @@
       var qt = qText();
       var msg = qt
         ? (list.length ? '“' + qt + '” ' + list.length + '곳 · 위로 올려 보기' : '“' + qt + '” 결과가 없어요')
-        : (list.length ? cnt(list.length) + '곳 · 위로 올려 목록 보기' : '조건에 맞는 가게가 없어요');
+        : (list.length ? cnt(list.length) + '곳 · 위로 올려 목록 보기'
+           : (state.zone!=='all' && !zonePlaceCount(state.zone) ? zoneLabel(state.zone) + '에는 아직 없어요' : '조건에 맞는 가게가 없어요'));
       el.innerHTML = '<span class="pkm">' + (qt ? '🔍' : '🍲') + '</span><span class="pkn">' + esc(msg) +
         '</span><span class="pkh">▲</span>';
     }
