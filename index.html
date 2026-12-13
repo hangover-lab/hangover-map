@@ -6215,6 +6215,9 @@
 
   document.getElementById('resetBtn').addEventListener('click', function(){
     if(state.near) clearNear(true);
+    /* 핀이 0곳인 권역에서는 맞출 핀이 없어 '전체 보기'가 아무것도 하지 못하고 갇힌다 —
+       그때는 전체로 되돌려 전국을 보여 준다. */
+    if(state.zone!=='all' && !zonePlaceCount(state.zone)){ setZone('all'); return; }
     fitTo(filtered(), true);
     setTimeout(function(){ noteFitOutside(filtered()); }, 520);
   });
