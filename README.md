@@ -54,6 +54,8 @@
 - **관리 방법**: `status`가 `visible`(또는 빈칸)인 행만 지도에 보입니다. `hidden`으로 바꾸거나 행을 지우면 즉시 사라집니다.
 - 입력: 지도 위 **`📍 제보하기`** → 가게 이름(필수)·동네/지역·추천 메뉴·한줄 추천 이유·주소·닉네임(비우면 익명) → **`📍 지도에서 위치 찍기`**로 지도를 한 번 눌러 좌표를 지정(안 찍어도 목록에는 등록).
 - 서버: 같은 Apps Script 웹 앱의 `?mode=reports`(JSONP) 조회, `{"action":"report", ...}` `text/plain` POST 등록. 길이 제한: 가게명 50 · 지역 40 · 메뉴 60 · 추천이유 200 · 주소 100 · 닉네임 20자.
+- **📦 기본 제보 내장(`SEED_REPORTS`) — script.google.com 이 막힌 환경용**: 사내망(포스코 PC 등)에서 `script.google.com` 접속이 막히거나 느리면 제보 목록을 받지 못해 지도가 기본 68곳으로만 보였습니다. 그래서 2026-12-14 기준 `visible` 제보 20건을 템플릿의 `SEED_REPORTS` 배열에 서버 응답(`?mode=reports`) 형태 그대로 담았습니다 — `localStorage` 캐시(`hm.reports.v1`)가 없으면 이 목록으로 바로 그려 첫 화면부터 **88곳**(기본 68 + 제보 20)이 뜨고, 이어 도착하는 `reportSync()` 응답이 `applyReports()`에서 `REPORTS`를 비우고 다시 채우므로 겹치지 않으며, 서버가 차단·오프라인·시간 초과로 답하지 못하면 이 목록이 그대로 남습니다. 제보가 늘거나 줄면 `?mode=reports` 응답을 받아 이 배열도 같은 형식(`id`·`place`·`region`·`menu`·`comment`·`address`·`lat`·`lng`·`nickname`·`has_pin`·`kind`·`image_id`·`image_url`·`created_at`·`status`)으로 갱신한 뒤 `python3 work/build_web.py`로 다시 빌드하세요.
+- **🔍 제보 창 검색**: 입력창(`#rpSearch`)에서 공백을 뺀 2글자 이상을 치고 350ms 멈추면 자동으로 검색합니다(한글 조합 중에는 `compositionend` 뒤로 미룸, Enter·검색 버튼은 대기 없이 즉시, 방금 같은 말이면 중복 호출 생략, 입력창을 비우면 결과 박스 닫힘). 카카오 키워드 검색은 `size: 15`(API 최대치)와 결과 상한 15곳으로 넓혔습니다.
 
 ## 📍 내 주변 — 거리순 · 내 주변 인정 TOP 5
 
