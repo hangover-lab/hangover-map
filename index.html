@@ -424,40 +424,32 @@
     border-radius:6px; padding:2px 6px; white-space:nowrap; font-variant-numeric:tabular-nums}
   .tag.dist{background:var(--teal-soft); color:var(--teal); font-variant-numeric:tabular-nums}
   .mapbottom{position:absolute; left:10px; bottom:34px; z-index:500; max-width:calc(100% - 58px); display:flex; pointer-events:none}
+  /* 지도 하단 한 줄 제보 배너 — 예전 여러 줄 범례(🔥4 ★★★★ … 해장력 별점 기준)를 대신한다.
+     한 줄이라 지도 아래쪽을 거의 가리지 않고, 누르면 바로 제보 창(openReport)이 열린다. */
   .legend{
-    pointer-events:auto;
-    background:var(--card); background:color-mix(in srgb, var(--card) 92%, transparent); border:1px solid var(--line);
-    border-radius:11px; padding:7px 9px; box-shadow:var(--shadow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    display:flex; flex-direction:column; gap:4px; font-size:10px; color:var(--ink-2); line-height:1.2;
+    pointer-events:auto; display:inline-flex; align-items:center; gap:6px;
+    font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.35px; line-height:1.15;
+    color:var(--ink); background:var(--card); background:color-mix(in srgb, var(--card) 93%, transparent);
+    border:1px solid var(--line); border-radius:999px; padding:9px 13px;
+    box-shadow:var(--shadow); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    cursor:pointer; white-space:nowrap; max-width:100%; overflow:hidden;
+    transition:transform .12s ease, border-color .15s ease;
   }
+  .legend:hover{border-color:var(--line-2)}
+  .legend:active{transform:scale(.97)}
+  .legend .cta-emo{flex:0 0 auto; font-size:12.5px; line-height:1; font-weight:400}
+  .legend .cta-txt{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}
+  .legend .cta-go{flex:0 0 auto; color:var(--gochu); font-weight:900; letter-spacing:-.2px}
   @media (max-width:959px){
-    /* 좁은 화면에서는 가로 스크롤로 잘리던 범례를 두 줄로 접어 🍺 음주·권역까지 한눈에 보이게 한다 */
-    .legend{flex-direction:row; align-items:center; gap:4px 8px; font-size:9.5px; padding:6px 9px;
-            flex-wrap:wrap; max-width:100%; overflow:visible; white-space:normal}
-    .legend > span{white-space:nowrap}
-    .legend .lg-title{display:none}
-    .legend .lg-note{flex:1 0 100%; padding-top:2px; border-top:1px solid var(--line-2); font-size:9px}
+    .legend{font-size:11px; padding:8px 12px; gap:5px}
     /* 모바일은 목록 헤더(nearBtnM)에 📍 내 주변 이 있으니 지도 위 버튼은 숨겨 중복을 없앤다 → ⤢ 전체 보기만 남김 */
     .maptop #findBtn{display:none !important}
   }
-  .legend i{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle}
-  .legend i.sq{width:9px; height:9px; border-radius:3px; background:var(--beer); color:#fff; font-size:7px;
-               line-height:9px; text-align:center; margin-right:4px}
-  .legend i.rd{width:9px; height:9px; background:var(--gochu)}
-  .legend i.lgpin{
-    display:inline-flex; align-items:center; justify-content:center; gap:1px;
-    width:auto; min-width:0; height:15px; padding:0 5px; border-radius:7.5px; margin-right:5px;
-    background:var(--pc,var(--pin-4)); color:#fff; font-size:8.5px; font-weight:800; line-height:1;
-    letter-spacing:-.2px; vertical-align:middle; border:1px solid rgba(0,0,0,.06); white-space:nowrap;
+  @media (max-width:359px){
+    /* 320px 폰에서도 우측 ± 버튼을 피해 한 줄로 들어가게 자간·패딩을 줄인다 */
+    .legend{font-size:10.5px; padding:7px 10px; gap:4px; letter-spacing:-.45px}
+    .legend .cta-emo{font-size:11.5px}
   }
-  .legend i.lgpin .fl{font-size:8.5px; line-height:1; filter:brightness(0) invert(1)}
-  .legend i.lgpin.s4{--pc:var(--pin-4)} .legend i.lgpin.s3{--pc:var(--pin-3)}
-  .legend i.lgpin.s2{--pc:var(--pin-2)} .legend i.lgpin.s1{--pc:var(--pin-1)}
-  .legend i.lgpin.numb{--pc:var(--pin-4)} .legend i.lgpin.beer{--pc:var(--beer); border-radius:4px; padding:0 4px}
-  .legend .lg-sep{display:inline-block; width:1px; height:11px; background:var(--line); margin:0 1px}
-  .legend .lg-title{font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:700}
-  .legend .lg-note{font-size:9px; color:var(--ink-2); letter-spacing:-.1px}
-  .legend .lg-note b{color:var(--ink); font-weight:800}
   .legend[hidden]{display:none}
 
   .mapnote{
@@ -1412,18 +1404,11 @@
         <button class="mbtn report" id="reportBtn" type="button" title="술쟁이 제보 — 여기 추천!">📍 여기 추천!</button>
       </div>
       <div class="mapbottom">
-        <div class="legend" id="legend">
-          <span class="lg-title">범례</span>
-          <span><i class="lgpin s4"><span class="fl">🔥</span>4</i>★★★★</span>
-          <span><i class="lgpin s3"><span class="fl">🔥</span>3</i>★★★</span>
-          <span><i class="lgpin s2"><span class="fl">🔥</span>2</i>★★</span>
-          <span><i class="lgpin s1"><span class="fl">🔥</span>1</i>★</span>
-          <span><i class="lgpin numb"><span class="fl">🔥</span>%</i>수치만</span>
-          <span class="lg-sep"></span>
-          <span><i class="lgpin beer">🍺</i>음주</span>
-          <span><i style="background:none;border:1.5px dashed var(--teal)"></i>권역</span>
-          <span class="lg-note">해장력 별점 기준 — 1시간에 <b>0.01%</b> 떨어지면 <b>별 하나</b></span>
-        </div>
+        <button class="legend" id="legend" type="button" aria-label="동네 해장 맛집 제보하기 — 제보 창 열기">
+          <span class="cta-emo" aria-hidden="true">📍</span>
+          <span class="cta-txt">동네 해장 맛집 알고 계신가요?</span>
+          <span class="cta-go">제보하기 →</span>
+        </button>
       </div>
       <div class="mapnote" id="mapNote"></div>
     </div>
@@ -5407,8 +5392,10 @@
   }
   (function bindReportUi(){
     var b1 = document.getElementById('reportBtn'), b2 = document.getElementById('reportBtn2');
+    var lg = document.getElementById('legend');   /* 지도 하단 한 줄 제보 배너 */
     if(b1) b1.addEventListener('click', openReport);
     if(b2) b2.addEventListener('click', openReport);
+    if(lg) lg.addEventListener('click', openReport);
     if(!rpSheet) return;
     var x = rpEl('rpClose'); if(x) x.addEventListener('click', function(){ closeReport(); });
     var pk = rpEl('rpPick'); if(pk) pk.addEventListener('click', startPick);
