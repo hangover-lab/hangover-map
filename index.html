@@ -2953,23 +2953,9 @@
       }
     }
   }
-  /* 화면 밖으로 밀린 핀·(스위치를 켰을 때만) 아직 안 담긴 해외를 한 줄로 알려 준다 */
-  function noteFitOutside(list){
-    if(!kmReady() || worldMode()) return;
-    var base = (list || []).filter(function(p){ return !isOverseas(p); });
-    if(!base.length) return;
-    var b = map.getBounds(), out = 0;
-    base.forEach(function(p){
-      var ll = llOf(p);
-      if(ll && !b.contain(ll)) out++;
-    });
-    var far = SHOW_WORLD ? pooled().filter(isOverseas).length : 0;
-    if(!out && !far){ return; }
-    var parts = [];
-    if(out) parts.push('국내 <b>' + (base.length-out) + '/' + base.length + '곳</b>을 담았어요 — 나머지 <b>' + out + '곳</b>은 지도를 옮기거나 🔍 검색으로');
-    if(far) parts.push('🌏 해외 <b>' + far + '곳</b>은 <b>해외</b> 필터에서');
-    showMapNote(parts.join(' · '));
-  }
+  /* 2026-12-14 '국내 N/M곳을 담았어요 — 나머지 N곳은 …' 말풍선 제거:
+     첫 화면·전체 보기에서 지도를 가리던 안내를 없애 지도만 깔끔하게 보이게 했다.
+     (검색 결과·빈 권역·지도 로딩 실패 안내와 겹친 핀 펼치기 안내는 그대로 둔다.) */
   function showMapNote(html){ var el=document.getElementById('mapNote'); el.__fanNote=false; el.innerHTML=html; el.classList.add('on'); }
   function hideMapNote(){ var el=document.getElementById('mapNote'); el.__fanNote=false; el.classList.remove('on'); }
   /* 클러스터가 더 당겨지지 않아 핀을 펼칩니다 */
@@ -6219,7 +6205,6 @@
        그때는 전체로 되돌려 전국을 보여 준다. */
     if(state.zone!=='all' && !zonePlaceCount(state.zone)){ setZone('all'); return; }
     fitTo(filtered(), true);
-    setTimeout(function(){ noteFitOutside(filtered()); }, 520);
   });
   document.getElementById('zoomIn').addEventListener('click', function(){ zoomBy(true); });
   document.getElementById('zoomOut').addEventListener('click', function(){ zoomBy(false); });
