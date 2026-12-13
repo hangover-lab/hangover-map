@@ -1611,9 +1611,41 @@
   var HCATS = DATA.homeCats || [];
   var REPORTS = [];   /* 🙋 술쟁이 제보 (구글 시트 '유저제보') */
   /* 🗂️ 마지막으로 받은 제보 목록을 브라우저에 남겨 둔다.
-     다시 열 때 제보가 도착하기 전에 70곳(직접 확인)만 먼저 그렸다가 76곳으로 숫자가
+     다시 열 때 제보가 도착하기 전에 68곳(직접 확인)만 먼저 그렸다가 88곳으로 숫자가
      튀던 깜빡임을 없앤다 — 캐시로 먼저 그리고, 응답이 오면 최신 값으로 바꾼다. */
   var RPT_CACHE = 'hm.reports.v1';
+  /* 📦 기본 제보 20곳 — 구글 시트 '유저제보'의 visible 20건을 서버 응답(?mode=reports) 그대로 담았다.
+     script.google.com 이 막히거나 느린 사내망(포스코 PC 등)에서도 첫 화면부터
+     기본 68곳 + 제보 20곳 = 88곳이 바로 뜨게 하는 안전망이다.
+     · localStorage 캐시(hm.reports.v1)가 있으면 그걸 먼저 쓰고, 없으면 이 목록을 쓴다.
+     · 이어서 reportSync()가 최신 목록을 받아 오면 applyReports()가 REPORTS 를 비우고
+       다시 채우므로 이 목록과 겹쳐 보이지 않는다.
+     · 서버가 답하지 못하면(차단·오프라인·시간 초과) 이 목록이 그대로 남아 88곳이 유지된다.
+     · status 는 서버가 visible 만 내려줘 모두 'visible' 이고, 수정·삭제 비번(pin)은
+       서버 시트에만 있어 응답에 없으므로 has_pin 으로만 담는다.
+     · 제보가 늘거나 줄면 이 배열도 같은 방식으로 갱신해야 첫 화면 숫자가 어긋나지 않는다. */
+  var SEED_REPORTS = [
+    {"id": "4feb545cae", "place": "홍콩중화요리", "region": "성남 중원구 성남동", "menu": "짬뽕·짜장", "comment": "모란에서 술 마시고 밤늦게 들르기 좋음 짬뽕 국물 칼칼하고 매장 넓어서 편함", "address": "경기 성남시 중원구 광명로 62", "lat": 37.4338837195668, "lng": 127.136017414882, "nickname": "성남동", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 06:28:41", "status": "visible"},
+    {"id": "dabca0ec40", "place": "송천강재첩국", "region": "영덕 병곡면 덕천리", "menu": "재첩국", "comment": "시원함", "address": "경북 영덕군 병곡면 덕천길 177", "lat": 36.56539946885268, "lng": 129.42169474700145, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 05:56:11", "status": "visible"},
+    {"id": "61b488fd3f", "place": "영웅반점 모란본점", "region": "성남 중원구 성남동", "menu": "특허 해물짬뽕·고기듬뿍짬뽕", "comment": "모란역 근처에서 해장할 때 여기 해물짬뽕 국물 진하고 불향 살아있음", "address": "경기 성남시 중원구 산성대로 60", "lat": 37.4326803443365, "lng": 127.12591409361, "nickname": "짬뽕파", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 02:26:00", "status": "visible"},
+    {"id": "b3b2879bd6", "place": "복진면 백운호수본점", "region": "의왕 청계동 540-2", "menu": "얼큰복칼국수·복지리", "comment": "백운호수 쪽에서 해장할 때 딱임 얼큰복칼국수 국물이 시원하고 미나리 듬뿍 들어감", "address": "경기 의왕시 독정이길 28", "lat": 37.3932858789662, "lng": 127.010665024789, "nickname": "의왕주민", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 01:16:50", "status": "visible"},
+    {"id": "61402e449d", "place": "건봉국밥", "region": "전남광주통합특별 순천시 인제동", "menu": "건봉국밥·1인 인기세트", "comment": "아랫장 들렀다 국밥 먹었는데 국물 진하고 잡내 없어서 해장 잘됨", "address": "전남광주통합특별시 순천시 장평로 65", "lat": 34.94553910858391, "lng": 127.49395611781057, "nickname": "아랫장", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 22:07:20", "status": "visible"},
+    {"id": "b64f2f93db", "place": "삼경해물탕", "region": "포항 남구 일월동", "menu": "아구탕", "comment": "국물이 진짜 시원하고 고기 많이줌", "address": "경북 포항시 남구 동해안로5876번길 1", "lat": 35.9929133146864, "lng": 129.420094393827, "nickname": "직장인", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 18:55:44", "status": "visible"},
+    {"id": "3d3a9b0df9", "place": "만민먹골집", "region": "포항 북구 장성동", "menu": "들깨칼국수", "comment": "구수하게해장하면 땀쪽빠지", "address": "경북 포항시 북구 법원로 20", "lat": 36.07673589898181, "lng": 129.38645884802332, "nickname": "순정파", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 18:39:37", "status": "visible"},
+    {"id": "a5580900b4", "place": "영명국밥", "region": "광주 광산구 송정동(1913송정역시장)", "menu": "모듬국밥·암뽕순대국밥", "comment": "기차 타기 전에 모듬국밥 먹고 왔는데 국물 맑고 해장 잘됨", "address": "전남광주통합특별시 광산구 송정로8번길 5", "lat": 35.1367973756266, "lng": 126.792192001765, "nickname": "국밥파", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 16:51:12", "status": "visible"},
+    {"id": "1d89d2aca9", "place": "수가성 쌍용점", "region": "포항 북구 죽도동", "menu": "순두부찌개", "comment": "마성의 조미료맛", "address": "경북 포항시 북구 상대로 31", "lat": 36.017859785898644, "lng": 129.35128249429252, "nickname": "미원", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 16:42:23", "status": "visible"},
+    {"id": "c9c208fe09", "place": "제주은희네해장국 포항죽도점", "region": "포항 북구 죽도동", "menu": "해장국", "comment": "깔끔하고 얼큰함", "address": "경북 포항시 북구 중흥로 146", "lat": 36.017248168988154, "lng": 129.35407463602323, "nickname": "죽도파출소", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 16:15:52", "status": "visible"},
+    {"id": "12b6eff3d3", "place": "제주통해장국 본점", "region": "구미 공단동 252", "menu": "해장국", "comment": "잡내없이 깔끔함", "address": "경북 구미시 산호대로 213", "lat": 36.10271004012642, "lng": 128.38495086531074, "nickname": "깔끔", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 13:40:13", "status": "visible"},
+    {"id": "422e935fc6", "place": "태백순두부", "region": "태백 화전동 83-3", "menu": "순두부", "comment": "아침일찍 문열고 하얀거라 자극적이지 않게 해장", "address": "강원특별자치도 태백시 초막2길 5", "lat": 37.186314653311, "lng": 128.962982742806, "nickname": "나는솔로", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 13:35:12", "status": "visible"},
+    {"id": "c834febd7d", "place": "초당훈이순두부짬뽕", "region": "강릉 초당동 321-1", "menu": "순두부짬뽕", "comment": "칼칼함 불맛", "address": "강원특별자치도 강릉시 초당순두부길55번길 38", "lat": 37.791985409756876, "lng": 128.91355318440952, "nickname": "손절", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 13:29:55", "status": "visible"},
+    {"id": "5c2f8e7a5f", "place": "신머이쌀국수 화곡점", "region": "서울 강서구 화곡동", "menu": "닭반마리/소고기", "comment": "양도많고 국물 시원", "address": "서울 강서구 강서로12길 8-11", "lat": 37.5311026716065, "lng": 126.847876621469, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-13 13:22:57", "status": "visible"},
+    {"id": "d823eeafcb", "place": "화목순대국", "region": "서울 영등포구 여의도동", "menu": "순대국", "comment": "다좋은데 웨이팅 ㅜㅜ", "address": "서울 영등포구 여의대방로 383", "lat": 37.51925139233756, "lng": 126.93129172468807, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-11 15:36:19", "status": "visible"},
+    {"id": "157fe082e5", "place": "괴정동공주칼국수", "region": "대전 서구 괴정동", "menu": "얼큰이칼국수", "comment": "먹어보면 알아유", "address": "대전 서구 용문로 32", "lat": 36.339589065313305, "lng": 127.38723707988287, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-11 15:33:00", "status": "visible"},
+    {"id": "72b1f80a55", "place": "베테랑", "region": "전북특별자치도 전주시 완산구", "menu": "칼국수", "comment": "묘하게 맛잇음", "address": "전북특별자치도 전주시 완산구 경기전길 135", "lat": 35.8134558171736, "lng": 127.151430276776, "nickname": "익산술쟁이", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-11 15:29:14", "status": "visible"},
+    {"id": "ac31235f53", "place": "양전사", "region": "포항 북구 장성동", "menu": "황태돼지국밥", "comment": "그냥 맛이있음 해장력굿일듯", "address": "경북 포항시 북구 법원로140번길 22", "lat": 36.0864125, "lng": 129.3889527, "nickname": "만취남", "has_pin": true, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-11 13:48:54", "status": "visible"},
+    {"id": "d695d17cea", "place": "몽짬뽕", "region": "포항 북구 죽도동", "menu": "몽짬뽕", "comment": "국물이 찐하다 못해 걸쭉함", "address": "경북 포항시 북구 양학천로 75", "lat": 36.0208006, "lng": 129.3595816, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-08 16:54:34", "status": "visible"},
+    {"id": "be4a3aa87d", "place": "짬뽕마스터", "region": "포항 북구 양덕동", "menu": "순두부짬뽕", "comment": "맵기조절 가능 그냥 맛있음", "address": "경북 포항시 북구 양덕남로 53", "lat": 36.0787157, "lng": 129.3982159, "nickname": "술찌", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-08 01:09:00", "status": "visible"}
+  ];
   function readReportsCache(){
     try{
       var o = JSON.parse(localStorage.getItem(RPT_CACHE) || 'null');
@@ -6304,10 +6336,14 @@
   });
 
   /* ---------- start ---------- */
-  /* 🗂️ 지난번 받아 둔 제보 목록으로 먼저 그린다 — 첫 화면부터 76곳으로 보이고, 응답이 오면 최신으로 바꿈 */
+  /* 🗂️ 지난번 받아 둔 제보 목록(없으면 내장 제보 20곳)으로 먼저 그린다 —
+     첫 화면부터 88곳으로 보이고, 응답이 오면 최신으로 바꿈 */
   (function seedReports(){
     var rows = readReportsCache();
-    if(!rows) return;
+    /* 캐시가 없으면(첫 방문·저장값 지움·시크릿 창) 내장 제보 20곳으로 바로 그린다 —
+       script.google.com 이 막힌 환경에서도 첫 화면부터 88곳이 뜬다. */
+    if(!rows || !rows.length) rows = SEED_REPORTS;
+    if(!rows || !rows.length) return;
     try{ applyReports(rows, true); COUNTS_READY = true; }catch(e){}
   })();
   /* 응답이 늦거나 막혀도 숫자가 '···'에 머물지 않게 2.6초 뒤에는 지금 값으로 채운다 */
