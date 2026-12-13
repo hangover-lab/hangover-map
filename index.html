@@ -1762,7 +1762,7 @@
         var ll = new kakao.maps.LatLng(state.pos.lat, state.pos.lng);
         /* panTo 와 setLevel(animate) 을 같이 쓰면 이동 애니메이션이 끊기므로 중심은 바로, 확대만 부드럽게 */
         map.setCenter(ll);
-        if(map.getLevel() > 4) map.setLevel(4, {animate:true});
+        if(map.getLevel() > NEAR_ZOOM_LV) map.setLevel(NEAR_ZOOM_LV, {animate:true});
       }
       drawMe();
       apply(false, false, true);
@@ -2368,6 +2368,12 @@
   var clusterOverlays=[], tooltipOverlay=null, locOverlay=null, fanState=null;
   var activeIds={};
   var MIN_LV=1, MAX_LV=14, CLUSTER_FROM_LV=3, MAXZOOM_LV=5;
+  /* 📍 내 주변을 눌렀을 때 맞추는 배율 — 장성동 기준 화면에 포항지청(위)부터 두호항(아래)까지
+     동네 한 바퀴가 담기는 레벨 6(화면 폭 390px에서 약 3km). 예전 레벨 4는 골목만 보여 너무 가까웠다. */
+  var NEAR_ZOOM_LV=6;
+  /* 이 레벨 이하(동네가 보이는 배율)에서는 숫자 클러스터를 풀고 매장 핀을 그대로 보여 준다.
+     클러스터는 겹침을 줄여 주지만 숫자만 남아 '더 확대해야 핀이 보이는' 불편이 있었다. */
+  var PIN_MODE_LV=6;
   /* 겹침 방지용 z순서: 일반 핀 < 권역 핀 < 클러스터 < 펼친 핀·선택 핀 */
   var Z_PIN_DRINK=4, Z_PIN_HP=5, Z_PIN_REPORT=6, Z_AREA=11, Z_CLUSTER=20, Z_SEL=60;
   var CLUSTER_R=48;
@@ -2657,6 +2663,11 @@
     }
     var entries = activeEntries();
     if(!entries.length) return;
+    /* 동네 배율(레벨 6 이하)은 클러스터 없이 매장 핀을 그대로 찍는다. 전국·권역처럼 넓게 볼 때만 숫자로 묶는다. */
+    if(map.getLevel() <= PIN_MODE_LV){
+      entries.forEach(function(en){ showEntry(en, true); });
+      return;
+    }
     groupPins(entries).forEach(function(g){
       if(g.items.length===1) showEntry(g.items[0], true);
       else clusterOverlays.push(addClusterOverlay(g));
