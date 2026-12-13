@@ -2689,82 +2689,105 @@
     if(mb){ var lr = mb.getBoundingClientRect(); if(lr.height) bottom = Math.max(bottom, r0.bottom - lr.top + 8); }
     return {t: Math.max(52, Math.round(top)), r: 52, b: Math.max(28, Math.round(bottom)), l: 26};
   }
-  /* 첫 화면 보정 — 제보 핀이 늦게 도착했을 때 한 번 더 맞춘다(지도를 옮기기 전에만, 최대 3번) */
+  /* 지금 지도 칸에서 핀이 보이는 자리(px) — 칸 크기와 범례·목록 시트가 덮는 위쪽 끝 */
+  function wideGeo(){
+    var el = document.getElementById('map');
+    if(!el) return null;
+    var r0 = el.getBoundingClientRect(), mw = el.clientWidth, mh = el.clientHeight;
+    if(!mw || !mh) return null;
+    var bt = mh;
+    var mb = document.querySelector('.mapbottom');
+    if(mb){ var lr = mb.getBoundingClientRect(); if(lr.height) bt = Math.min(bt, lr.top - r0.top); }
+    var sh = document.getElementById('listSheet');
+    if(sh && getComputedStyle(sh).display !== 'none'){
+      var sr = sh.getBoundingClientRect();
+      bt = Math.min(bt, sr.top - r0.top);
+    }
+    return {w: mw, h: mh, bt: bt};
+  }
+  function wideGeoIs(a, b){
+    return !!(a && b) && Math.abs(a.w - b.w) < 3 && Math.abs(a.h - b.h) < 3 && Math.abs(a.bt - b.bt) < 3;
+  }
+  /* 첫 화면 보정 — 제보 핀이 늦게 도착하거나 목록 시트가 펴지며 지도 칸이 달라지면 그 자리에서 다시 맞춘다.
+     시트는 CSS로 미끄러지므로 두 번 연속 같은 자리가 된 뒤에만 다시 맞추고(최대 8번),
+     그 사이 사용자가 확대·이동했으면 손대지 않는다. */
+  function wideWatch(on){
+    clearInterval(wideWatchT);
+    wideWatchT = null;
+    if(!on) return;
+    wideTicks = 0; wideLastG = null;
+    wideWatchT = setInterval(wideRefit, 250);
+  }
   function wideRefit(){
-    if(!wideFitFix) return;
-    var want = wideFitFix;
-    wideFitFix = null;
-    if(!kmReady() || worldMode()) return;
+    if(!wideFitFix || !wideFitGeo || wideTicks > 32){ wideWatch(false); return; }
+    if(!kmReady() || worldMode()){ wideWatch(false); return; }
+    wideTicks++;
+    if(Math.abs(map.getLevel() - wideFitFix.lv) > 0.001){ wideWatch(false); return; }
     var now = map.getCenter();
-    if(Math.abs(map.getLevel() - want.lv) > 0.001 ||
-       Math.abs(now.getLat() - want.lat) > 0.03 || Math.abs(now.getLng() - want.lng) > 0.03) return;
-    if(wideFitN >= 3) return;
+    if(Math.abs(now.getLat() - wideFitFix.lat) > 0.5 || Math.abs(now.getLng() - wideFitFix.lng) > 0.5){ wideWatch(false); return; }
+    var g = wideGeo();
+    if(!g){ wideWatch(false); return; }
+    var stable = wideGeoIs(g, wideLastG);
+    wideLastG = g;
+    if(!stable) return;                       /* 시트가 아직 미끄러지는 중 */
+    var f = fitBoundsOf(filtered());
+    var sameBox = !!f && Math.abs(f.fitB.getNorthEast().getLat() - wideFitFix.n) < 0.002 &&
+                 Math.abs(f.fitB.getSouthWest().getLat() - wideFitFix.s) < 0.002 &&
+                 Math.abs(f.fitB.getNorthEast().getLng() - wideFitFix.e) < 0.002 &&
+                 Math.abs(f.fitB.getSouthWest().getLng() - wideFitFix.w) < 0.002;
+    if(sameBox && wideGeoIs(g, wideFitGeo)) return;   /* 담을 범위도 칸도 그대로면 손댈 것 없음 */
+    if(wideFitN >= 8){ wideWatch(false); return; }
     wideFitN++;
     fitTo(filtered(), false);
   }
-  /* 넓게 흩어진 보기에서 중심을 잡는다 — 담을 지역(fitB)의 동쪽 끝 핀은 살리고 동해 여백은 줄이며,
-     범례·목록 시트에 남쪽 핀이 가리지 않게 한다(레벨 한도 12에서 화면 폭 2.1도·높이 2.6도뿐이라
-     서울~포항 2.5도를 다 담을 수는 없어, 데이터가 몰린 남동쪽과 동해를 기준으로 잡는다). */
+  /* 넓게 흩어진 보기(전국)에서 중심을 잡는다 — 담을 지역(fitB)이 보이는 칸에 들어오면 그 한가운데에 두고,
+     칸보다 넓으면 남쪽 끝(부산)·동쪽 끝(포항) 핀을 살린다. 레벨 13에서도 부산 클러스터가 범례 뒤로
+     들어가지 않도록 위쪽 버튼 줄과 아래쪽 범례·목록 시트를 뺀 실제 보이는 자리를 기준으로 잡는다.
+     핀 머리는 좌표 위로 36px 솟고 클러스터 원은 반지름 24px이라 그만큼 여백을 둔다. */
   function wideFitCenter(fitB, pad){
-    var el = document.getElementById('map');
-    if(!el || !kmReady()) return null;
-    var mw = el.clientWidth, mh = el.clientHeight;
-    if(!mw || !mh) return null;
+    var g = wideGeo();
+    if(!g || !kmReady()) return null;
+    var mw = g.w, mh = g.h, bottomTop = g.bt;
     var vb = map.getBounds();
     var degX = (vb.getNorthEast().getLng() - vb.getSouthWest().getLng()) / mw;
     var degY = (vb.getNorthEast().getLat() - vb.getSouthWest().getLat()) / mh;
+    if(!(degX > 0) || !(degY > 0)) return null;
     var west = fitB.getSouthWest().getLng(), east = fitB.getNorthEast().getLng();
     var south = fitB.getSouthWest().getLat(), north = fitB.getNorthEast().getLat();
-    var winW = Math.max(1, mw - pad.l - pad.r) * degX;
-    var winH = Math.max(1, mh - pad.t - pad.b) * degY;
-    var mgX = 44 * degX, mgY = 8 * degY;   /* 오른쪽은 핀·클러스터 원과 ± 버튼 자리, 아래는 범례 위 여백 */
-    var cLng, cLat;
-    if(east - west > winW - mgX * 2){
-      cLng = east + mgX - mw / 2 * degX;
-    } else {
-      cLng = (east + west) / 2 + (pad.r - pad.l) / 2 * degX;
-    }
-    if(north - south > winH - mgY * 2){
-      /* 남쪽 끝 핀이 범례 위로 오게 내린다. 화면 높이가 담을 지역의 절반도 안 되는 작은 폰에서는
-         남쪽만 보이지 않도록 담을 지역 중심에서 1/4 폭까지만 내린다. */
-      cLat = south + mgY + (mh / 2 - pad.b) * degY;
-      if(winH < (north - south) * 0.5){
-        cLat = Math.max(cLat, (north + south) / 2 - (north - south) * 0.25);
-      }
-    } else {
-      cLat = (north + south) / 2 + (pad.b - pad.t) / 2 * degY;
-    }
-    return new kakao.maps.LatLng(cLat, cLng);
+    /* 담을 지역의 핀 좌표가 놓일 수 있는 칸(px). 좌우는 지도 가장자리에서 클러스터 원 반지름만큼,
+       위는 버튼 줄 아래(핀 머리 36px), 아래는 범례·목록 시트 위(원 반지름만큼) */
+    var mx = 26;
+    var xL = 6 + mx, xR = mw - 6 - mx;
+    var yN = 40;
+    var yS = Math.min(mh - 6 - mx, bottomTop - mx);
+    if(yS - yN < 80) return null;
+    var wPx = (east - west) / degX, hPx = (north - south) / degY;
+    var cx, cy;
+    if(wPx <= xR - xL){ cx = (xL + xR) / 2; }
+    else { cx = xR - wPx / 2; }   /* 칸보다 넓으면 동쪽 끝(포항)을 살리고 서쪽(서울)을 조금 자른다 */
+    if(hPx <= yS - yN){ cy = (yN + yS) / 2; }
+    else { cy = yS - hPx / 2; }   /* 칸보다 높이면 남쪽 끝(부산)을 살리고 북쪽(강릉)을 자른다 */
+    var lng = (east + west) / 2 + (mw / 2 - cx) * degX;
+    var lat = (north + south) / 2 - (mh / 2 - cy) * degY;
+    return {ll: new kakao.maps.LatLng(lat, lng), w: mw, h: mh, bt: bottomTop};
   }
-  var FIT_MAX_LV = 12;
-  var wideFitTimer = null, wideFitFix = null, wideFitN = 0;
-  function fitTo(list, animate){
-    if(worldMode()){ fitWorld(list); return; }
-    if(!kmReady()) return;
+  var FIT_MAX_LV = 13;
+  var wideFitFix = null, wideFitN = 0, wideFitGeo = null;
+  var wideWatchT = null, wideLastG = null, wideTicks = 0;
+  /* 지도에 담을 범위 — 전국처럼 넓게 흩어졌는지(wide)와, 동해 원거리 섬(울릉도·독도)을 뺀 본토 범위(fitB) */
+  function fitBoundsOf(list){
     var coordPts = pointsOf(list.filter(function(p){ return p.lat!=null; }));
     var pts = coordPts.length ? coordPts : pointsOf(list);
     if(state.zone==='all'){
       var kp = pts.filter(inKorea);
       if(kp.length) pts = kp;
     }
-    if(!pts.length){ showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.'); return; }
-    hideMapNote();
-    if(pts.length===1){
-      var one = new kakao.maps.LatLng(pts[0][0], pts[0][1]);
-      /* 레벨을 먼저 바꾸고 중심을 잡는다. 중심을 먼저 잡으면 줌 애니메이션이 예전 중심으로 되돌려
-         핀이 화면 밖에 남는 일이 있다(검색 결과 한 곳일 때). 애니메이션 뒤에 한 번 더 잡아 준다. */
-      map.setLevel(MAXZOOM_LV, {animate:!!animate});
-      map.setCenter(one);
-      if(animate) setTimeout(function(){ try{ if(kmReady()) map.setCenter(one); }catch(e){} }, 460);
-      return;
-    }
+    if(!pts.length) return null;
     var b = new kakao.maps.LatLngBounds();
     pts.forEach(function(c){ b.extend(new kakao.maps.LatLng(c[0], c[1])); });
-    var pad = mapPadPx();
-    /* 전국처럼 넓게 흩어진 보기인지 — 이때만 동해 원거리 섬(울릉도·독도)을 뺀 본토 기준으로 잡는다.
-       검색 결과가 한 지역에 모였거나 좁은 범위(1.4도 미만)면 지금처럼 그 핀들 중심을 그대로 쓴다. */
     var spanLng = b.getNorthEast().getLng() - b.getSouthWest().getLng();
     var spanLat = b.getNorthEast().getLat() - b.getSouthWest().getLat();
+    /* 검색 결과가 한 지역에 모였거나 좁은 범위(1.4도 미만)면 그 핀들 중심을 그대로 쓴다. */
     var wide = (spanLng >= 1.4 && spanLat >= 1.4);
     var fitB = b;
     if(wide){
@@ -2775,22 +2798,43 @@
         fitB = lb;
       }
     }
+    return {pts: pts, b: b, fitB: fitB, wide: wide};
+  }
+  function fitTo(list, animate){
+    if(worldMode()){ fitWorld(list); return; }
+    if(!kmReady()) return;
+    var f = fitBoundsOf(list);
+    if(!f){ showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.'); return; }
+    var pts = f.pts, wide = f.wide, fitB = f.fitB;
+    hideMapNote();
+    if(pts.length===1){
+      var one = new kakao.maps.LatLng(pts[0][0], pts[0][1]);
+      /* 레벨을 먼저 바꾸고 중심을 잡는다. 중심을 먼저 잡으면 줌 애니메이션이 예전 중심으로 되돌려
+         핀이 화면 밖에 남는 일이 있다(검색 결과 한 곳일 때). 애니메이션 뒤에 한 번 더 잡아 준다. */
+      map.setLevel(MAXZOOM_LV, {animate:!!animate});
+      map.setCenter(one);
+      if(animate) setTimeout(function(){ try{ if(kmReady()) map.setCenter(one); }catch(e){} }, 460);
+      return;
+    }
+    var pad = mapPadPx();
     /* 위·아래 여백을 실제로 보이는 자리에 맞춰 핀이 목록 시트·범례 뒤로 숨지 않게 */
     map.setBounds(fitB, pad.t, pad.r, pad.b, pad.l);
     if(map.getLevel() > FIT_MAX_LV) map.setLevel(FIT_MAX_LV);
     if(map.getLevel() < MAXZOOM_LV) map.setLevel(MAXZOOM_LV);
     if(wide){
       /* setBounds는 그 순간의 시트·범례 자리만큼 중심을 밀어 두어 첫 화면이 동해·남쪽으로 치우친다.
-         담을 지역이 보이는 칸보다 넓으면 동쪽 바다는 조금만 남기고, 아래는 범례·목록에 가리지 않게
-         남쪽 끝 핀을 기준에 맞춘다. 담기는 하면 보이는 칸 한가운데에 둔다. */
+         담을 지역이 보이는 칸 안에 들어오면 그 한가운데에, 넘치면 남쪽·동쪽 끝 핀을 살려 잡는다. */
       var ctr = wideFitCenter(fitB, pad);
-      if(ctr) map.setCenter(ctr);
       if(ctr){
-        /* 첫 화면은 술쟁이 제보 핀이 늦게 도착해 핀 범위가 달라진다. 늦게 온 핀까지 넣어
-           한 번 더 맞추되, 그 사이 사용자가 지도를 옮겼으면 건드리지 않는다. */
-        wideFitFix = {lv: map.getLevel(), lat: ctr.getLat(), lng: ctr.getLng()};
-        clearTimeout(wideFitTimer);
-        wideFitTimer = setTimeout(wideRefit, 900);
+        map.setCenter(ctr.ll);
+        /* 첫 화면은 술쟁이 제보 핀이 늦게 도착해 핀 범위가 달라지고, 목록 시트가 펴지며 지도 칸 높이도
+           달라진다. 늦게 온 핀·바뀐 칸까지 넣어 한 번 더 맞추되, 사용자가 지도를 옮겼으면 건드리지 않는다. */
+        wideFitFix = {lv: map.getLevel(), lat: ctr.ll.getLat(), lng: ctr.ll.getLng(),
+                      n: fitB.getNorthEast().getLat(), s: fitB.getSouthWest().getLat(),
+                      e: fitB.getNorthEast().getLng(), w: fitB.getSouthWest().getLng()};
+        wideFitGeo = {w: ctr.w, h: ctr.h, bt: ctr.bt};
+        wideFitN = 0;
+        wideWatch(true);
       }
     }
   }
