@@ -5043,9 +5043,36 @@
     var dup = rpCheckDup();
     if(dup) setRpHint('이미 지도에 등록된 곳이에요. 아래 ‘기존 가게 상세 보기’로 기존 가게에 인정·한줄평을 남겨 주세요.', true);
   }
+  /* 🔍 제보 창 검색 — 앞글자만 쳐도 원하는 가게가 걸리게 입력하는 동안 자동으로 찾는다.
+     공백을 뺀 2글자 이상일 때 350ms 멈추면 rpSearch() 를 부르고, 한글 조합 중에는 조합이
+     끝난 뒤(compositionend)로 미룬다. Enter·검색 버튼은 기다리지 않고 바로 찾는다. */
+  var RPS_DELAY = 350, rpsTimer = null, rpsLastQ = '';
+  function rpSearchNow(){
+    if(rpsTimer){ clearTimeout(rpsTimer); rpsTimer = null; }
+    rpSearch();
+  }
+  function rpSearchInput(){
+    var el = rpEl('rpSearch'); if(!el) return;
+    var q = String(el.value || '').replace(/\s+/g,' ').trim();
+    var box = rpEl('rpResults');
+    if(!q){                       /* 입력창을 비우면 결과 박스를 닫고 다음 입력을 기다린다 */
+      if(rpsTimer){ clearTimeout(rpsTimer); rpsTimer = null; }
+      rpsLastQ = '';
+      if(box){ box.hidden = true; box.innerHTML = ''; }
+      return;
+    }
+    if(q.replace(/\s/g,'').length < 2) return;   /* 한 글자로는 찾지 않는다 */
+    if(q === rpsLastQ) return;                   /* 방금 같은 말로 찾았으면 또 부르지 않는다 */
+    if(rpsTimer) clearTimeout(rpsTimer);
+    rpsTimer = setTimeout(function(){
+      rpsTimer = null;
+      if(rpsLastQ !== q) rpSearch();
+    }, RPS_DELAY);
+  }
   function rpSearch(){
     var q = String((rpEl('rpSearch')||{}).value||'').replace(/\s+/g,' ').trim();
     var box = rpEl('rpResults');
+    rpsLastQ = q;
     if(!q){ if(box){ box.hidden = true; box.innerHTML = ''; } return; }
     var svc = rpPlacesSvc(), geo = rpGeoSvc();
     if(!svc && !geo){
@@ -5055,7 +5082,7 @@
     if(box){ box.hidden = false; box.innerHTML = '<div class="rpmsg">검색 중…</div>'; }
     var out = [], waiting = 0, addrStarted = false, addrDone = false, failed = false;
     function addAll(list){
-      for(var i=0;i<list.length && out.length<10;i++){
+      for(var i=0;i<list.length && out.length<15;i++){
         if(!rpHasResult(out, list[i])) out.push(list[i]);
       }
     }
@@ -5098,7 +5125,7 @@
           }
           waiting--;
           settle();
-        }, {size: 8});
+        }, {size: 15});   /* 카카오 키워드 검색 최대치 — 앞글자만 쳐도 걸리게 */
       }catch(e){ failed = true; waiting--; settle(); }
       if(rpLooksAddr(q)) startAddr();
     } else {
@@ -5310,6 +5337,8 @@
   }
   function rpReset(){
     ['rpPlace','rpRegion','rpMenu','rpComment','rpPin','rpSearch'].forEach(function(id){ var el = rpEl(id); if(el) el.value = ''; });
+    /* 다음 제보에서 같은 말을 다시 쳤을 때 '방금 찾은 말'로 보고 거르지 않도록 검색 기억도 비운다 */
+    rpsLastQ = ''; if(rpsTimer){ clearTimeout(rpsTimer); rpsTimer = null; }
     setRpAddr('');
     rpPhotoClear();
     var box = rpEl('rpResults'); if(box){ box.hidden = true; box.innerHTML = ''; }
@@ -5527,14 +5556,25 @@
     if(kg) Array.prototype.forEach.call(kg.querySelectorAll('.rkbtn'), function(b){
       b.addEventListener('click', function(){ rpSetKind(b.getAttribute('data-rkind')); });
     });
-    var sb = rpEl('rpSearchBtn'); if(sb) sb.addEventListener('click', rpSearch);
+    var sb = rpEl('rpSearchBtn'); if(sb) sb.addEventListener('click', rpSearchNow);
     var dg = rpEl('rpDupGo'); if(dg) dg.addEventListener('click', rpGoDup);
     ['rpPlace','rpRegion'].forEach(function(id){
       var el = rpEl(id);
       if(el) el.addEventListener('input', function(){ rpCheckDup(); });
     });
     var si = rpEl('rpSearch');
-    if(si) si.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); rpSearch(); } });
+    if(si){
+      si.addEventListener('input', function(e){
+        /* 한글 조합 중(isComposing)에는 조합 중간 글자로 찾지 않고 기다린다 */
+        if(e && (e.isComposing || e.keyCode === 229)){
+          if(rpsTimer){ clearTimeout(rpsTimer); rpsTimer = null; }
+          return;
+        }
+        rpSearchInput();
+      });
+      si.addEventListener('compositionend', function(){ rpSearchInput(); });
+      si.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); rpSearchNow(); } });
+    }
     var pi = rpEl('rpPin');
     if(pi) pi.addEventListener('input', function(){ pi.value = pi.value.replace(/[^0-9]/g,'').slice(0,8); });
     rpPhotoBind();
