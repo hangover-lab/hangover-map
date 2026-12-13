@@ -2817,6 +2817,10 @@
       return;
     }
     var pad = mapPadPx();
+    /* 목록을 올려 지도가 거의 다 가려졌을 때는 지도를 옮기지 않는다 — 보이지도 않는 좁은 칸에
+       전국을 밀어 넣으면 중심이 엉뚱한 곳으로 튄다. */
+    var mEl = document.getElementById('map');
+    if(mEl && (mEl.clientHeight - pad.t - pad.b) < 120) return;
     /* 위·아래 여백을 실제로 보이는 자리에 맞춰 핀이 목록 시트·범례 뒤로 숨지 않게 */
     map.setBounds(fitB, pad.t, pad.r, pad.b, pad.l);
     if(map.getLevel() > FIT_MAX_LV) map.setLevel(FIT_MAX_LV);
