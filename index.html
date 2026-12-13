@@ -859,6 +859,11 @@
   .btn.yt{background:var(--gochu-soft); border-color:transparent; color:var(--gochu)}
   .btn.ig{background:var(--teal-soft); border-color:transparent; color:var(--teal)}
   .btn.ghost{background:transparent}
+  .btn.naver{background:#03c75a; border-color:#02b152; color:#fff; font-weight:800}
+  /* 위치 버튼 2×2 네 칸 (카카오·네이버·구글·지도에서 보기) */
+  .btns.grid2{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-top:10px}
+  .btns.grid2 .btn{width:100%; justify-content:center; box-sizing:border-box; padding:9px 8px; white-space:nowrap}
+  .btns.grid2 .btn.span2{grid-column:1 / -1}
   .menu{font-size:13px; color:var(--ink); line-height:1.5}
   .memo{font-size:12.5px; color:var(--ink-2); line-height:1.6}
   .warnbox{
@@ -1318,6 +1323,11 @@
   html[data-theme="dark"] .tkcat.c-notice,html[data-theme="dark"] .tkcat.c-notice{color:#2a1a06}
   .tkcat.c-notice{color:#150e02}
   html[data-theme="dark"] .tag.report,html[data-theme="dark"] .conf.report,html[data-theme="dark"] .kindline.report{color:#34d399}
+  /* 네이버 초록 버튼: 밝은 초록 위 흰 글씨가 다크모드에서 흐려 보이지 않게 글씨를 어둡게 */
+  html[data-theme="dark"] .btn.naver{color:#04301a; border-color:#05d463; background:#04d463}
+  @media (max-width:365px){
+    .btns.grid2 .btn{padding:9px 4px; font-size:11px; gap:3px}
+  }
   .mbtn.report{background:#047857; border-color:#047857; box-shadow:0 2px 8px rgba(4,120,87,.32)}
   .rpbar{background:#047857}
   /* 흰 글씨가 흐린 보라·빨강 배지(인스타)와 종류 칩 글씨를 조금 진하게 */
@@ -1654,6 +1664,20 @@
     if(OVERSEAS_RE.test(r)) return true;
     if(p.lat!=null && p.lng!=null && !(p.lat>32.5 && p.lat<39.5 && p.lng>124 && p.lng<132.5)) return true;
     return false;
+  }
+  /* 네이버 식당 정보 링크 — 상호 + 시/구/동만 넘겨 네이버 지도가 그 가게를 바로 찾게 한다.
+     도로명·번지까지 붙이면 오히려 '조건에 맞는 업체가 없습니다'가 나와, 동 단위 권역을 쓴다. */
+  function naverPlaceQuery(p){
+    var nm = String(p.mapName || p.name || '').replace(/\s+/g,' ').trim();
+    var rg = String(p.region || '').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+    rg = rg.replace(/\s+\d+(-\d+)?$/,'').trim();            /* 권역 끝의 지번 숫자 제거 */
+    if(rg) return (nm + ' ' + rg).trim();
+    var ad = String(p.addr || '').replace(/\([^)]*\)/g,' ')
+      .replace(/\s*\d+\s*층\s*$/,'').replace(/\s+/g,' ').trim();
+    return (nm + (ad ? ' ' + ad : '')).trim();
+  }
+  function naverPlaceUrl(p){
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(naverPlaceQuery(p));
   }
   /* 해외가 아니면 모두 국내(포항·부산·대구경북경남·기타·전국·유저 제보 포함) */
   function zoneOf(p){
@@ -3295,12 +3319,19 @@
         '<div class="addr"><span>'+esc(p.addr||p.region||'주소 미확인')+'</span>'+confBadge(p)+(distChip(p)?'<span class="distin">'+distChip(p)+'</span>':'')+'</div>'+
         contact+
         (cnote?'<div class="dnote">'+esc(cnote)+'</div>':'')+
-        '<div class="btns">'+
-          (os ? '' : '<a class="btn kakao" href="'+kakao+'" target="_blank" rel="noopener">🟡 카카오맵 길찾기</a>')+
-          '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">'+esc(os?'🟢 구글맵 길찾기':'구글맵 길찾기')+'</a>'+
-          '<button class="btn ghost" type="button" data-act="show">지도에서 보기</button>'+
-          (p.mapsUrl?'<a class="btn ghost" href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">가게 정보 원본</a>':'')+
-        '</div>';
+        (os
+          ? '<div class="btns">'+
+              '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">🟢 구글맵 길찾기</a>'+
+              '<button class="btn ghost" type="button" data-act="show">지도에서 보기</button>'+
+              (p.mapsUrl?'<a class="btn ghost" href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">가게 정보 원본</a>':'')+
+            '</div>'
+          : '<div class="btns grid2">'+
+              '<a class="btn kakao" href="'+kakao+'" target="_blank" rel="noopener">🟡 카카오맵 길찾기</a>'+
+              '<a class="btn naver" href="'+naverPlaceUrl(p)+'" target="_blank" rel="noopener">🟢 네이버 식당 정보</a>'+
+              '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">구글맵 길찾기</a>'+
+              '<button class="btn ghost" type="button" data-act="show">📍 지도에서 보기</button>'+
+              (p.mapsUrl?'<a class="btn ghost span2" href="'+esc(p.mapsUrl)+'" target="_blank" rel="noopener">가게 정보 원본</a>':'')+
+            '</div>');
     } else if(p.area){
       var kq = 'https://map.kakao.com/?q='+encodeURIComponent(p.name+' '+(p.area.label||''));
       var gq = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.area.label||''));
@@ -5335,11 +5366,17 @@
       var gdir = 'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
       where = '<div class="addr"><span>'+esc(p.addr||p.region||'주소 미입력')+'</span>'+confBadge(p)+(distChip(p)?'<span class="distin">'+distChip(p)+'</span>':'')+'</div>'+
         '<div class="dnote">'+esc(p.coordNote||'')+'</div>'+
-        '<div class="btns">'+
-          '<a class="btn kakao" href="'+kakao+'" target="_blank" rel="noopener">🟡 카카오맵 길찾기</a>'+
-          '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">구글맵 길찾기</a>'+
-          '<button class="btn ghost" type="button" data-act="show">지도에서 보기</button>'+
-        '</div>';
+        (isOverseas(p)
+          ? '<div class="btns">'+
+              '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">🟢 구글맵 길찾기</a>'+
+              '<button class="btn ghost" type="button" data-act="show">지도에서 보기</button>'+
+            '</div>'
+          : '<div class="btns grid2">'+
+              '<a class="btn kakao" href="'+kakao+'" target="_blank" rel="noopener">🟡 카카오맵 길찾기</a>'+
+              '<a class="btn naver" href="'+naverPlaceUrl(p)+'" target="_blank" rel="noopener">🟢 네이버 식당 정보</a>'+
+              '<a class="btn gmap" href="'+gdir+'" target="_blank" rel="noopener">구글맵 길찾기</a>'+
+              '<button class="btn ghost" type="button" data-act="show">📍 지도에서 보기</button>'+
+            '</div>');
     } else {
       var kq = 'https://map.kakao.com/?q='+encodeURIComponent(p.name+' '+(p.region||''));
       var gq = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.region||''));
