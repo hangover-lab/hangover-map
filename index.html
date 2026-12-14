@@ -2478,7 +2478,18 @@
       state.qZoneBack = null;
       syncChips();
     }
-    refresh(true);
+    /* 지우기는 지도를 움직이지 않는다 — 검색으로 맞춰 둔 중심·배율 그대로 두고
+       그 자리 주변의 핀·목록만 다시 그린다. 전체로 돌아가는 건 '⤢ 전체 보기' 몫. */
+    if(state.view==='map'){
+      apply(false, false, true);
+      /* 그 자리에 핀이 하나도 안 보이면(예: 권역을 되돌린 경우) 지도는 그대로 두고 안내만 띄운다 */
+      if(kmReady()){
+        var ptsNow = pointsOf(state.list || []);
+        var seenNow = ptsNow.some(function(ll){ return map.getBounds().contain(new kakao.maps.LatLng(ll[0], ll[1])); });
+        if(ptsNow.length && !seenNow) showMapNote('핀 <b>'+ptsNow.length+'곳</b>이 화면 밖에 흩어져 있어요. <b>⤢ 전체 보기</b>나 권역을 골라 보세요.');
+      }
+    }
+    else refresh(false);
     updateSearchUI();
     if(focus && qEl){ try{ qEl.focus(); }catch(e){} }
   }
