@@ -512,8 +512,16 @@
   .legend .cta-go{flex:0 0 auto; color:var(--gochu); font-weight:900; letter-spacing:-.2px}
   @media (max-width:959px){
     .legend{font-size:11px; padding:8px 12px; gap:5px}
-    /* 모바일은 목록 헤더(nearBtnM)에 📍 내 주변 이 있으니 지도 위 버튼은 숨겨 중복을 없앤다 → ⤢ 전체 보기만 남김 */
-    .maptop #findBtn{display:none !important}
+    /* 2026-12-14 사용자 요청: 모바일 지도 위에도 ⤢ 전체 보기 옆에 📍 내 주변을 그대로 둔다.
+       (목록 머리말 nearBtnM과 같은 버튼 — 어느 쪽을 눌러도 둘 다 '📍 가까운 순 ✓'로 함께 바뀐다)
+       390px·320px에서 ⤢ 전체 보기 / 📍 내 주변 / 📍 여기 추천! 세 버튼이 한 줄에 들어가도록 조금 줄인다 */
+    .maptop .mbtn{font-size:11px; padding:6px 9px; gap:4px; border-radius:9px}
+    .maptop .mapbtns{gap:5px}
+  }
+  @media (max-width:359px){
+    /* 320px 폰: 세 버튼이 한 줄에 남도록 자간·패딩을 더 줄인다 */
+    .maptop .mbtn{font-size:10.5px; padding:6px 7px; gap:3px; letter-spacing:-.4px}
+    .maptop .mapbtns{gap:4px}
   }
   @media (max-width:359px){
     /* 320px 폰에서도 우측 ± 버튼을 피해 한 줄로 들어가게 자간·패딩을 줄인다 */
@@ -6887,35 +6895,32 @@
     }, 60);
   });
 
-  /* ---------- 📱 키보드가 입력칸을 가리지 않게 (iOS Safari·PWA, 안드로이드 크롬) ---------- */
+  /* ---------- 📱 키보드가 입력칸을 가리지 않게 (iOS Safari·홈 화면 PWA, 안드로이드 크롬) ---------- */
   /* 상세 시트(#detail)·제보 시트(#rpSheet)는 화면 아래에 붙은 fixed 시트다. 키보드가 열려도
      layout viewport가 그대로인 브라우저(iOS 전부, 안드로이드 크롬의 interactive-widget=resizes-visual)에서는
-     시트 아래쪽이 키보드 뒤로 들어가고, 브라우저가 제멋대로 시트를 스크롤해 입력칸이 키보드에 걸친다.
-     2026-12-14 제보 시트의 '추천 메뉴'·'한줄 추천 이유'를 누르면 정렬이 어긋난다는 제보로 다시 손봤다.
-     · 키보드가 덮은 높이 = window.innerHeight − (visualViewport.height + visualViewport.offsetTop)
-       → 시트 bottom을 그만큼 올리고 max-height를 지금 보이는 높이에 맞춘다(시트 위는 8px만 남김).
-     · layout viewport 자체가 줄어드는 브라우저(resizes-content·구형 안드로이드)에서는 bottom은 그대로 두고
-       스크롤만 맞춘다 — window resize·visualViewport resize 양쪽에서 같은 계산.
-     · 입력칸 위치는 rect(줌·팬에 따라 좌표계가 달라짐) 대신 시트 안 offset 좌표로 계산해, 포커스된 칸의
-       아래 끝이 키보드 바로 위(16px)에 오도록 시트를 스크롤한다. 마지막 칸(닉네임·비번)도 올릴 수 있게
-       모자란 만큼만 시트 아래 여백을 임시로 늘리고, 계산 뒤 rect로 한 번 더 확인해 어긋난 만큼 되돌린다.
-     · iOS가 키보드 애니메이션 뒤·글자를 칠 때마다 시트를 다시 스크롤하므로, 포커스 뒤 1.4초 동안은
-       프레임마다 위치를 다시 맞춘다(그 뒤로는 resize·scroll 이벤트에만 반응).
-     · 키보드가 닫히면 인라인 값(bottom·max-height·padding-bottom)을 지워 원래 CSS(88/92dvh·safe-area)로
-       되돌리고, 입력칸 포커스까지 나가면 상태를 정리한다. 데스크톱(960px 이상)에서는 동작하지 않는다. */
+     시트 아래쪽이 키보드 뒤로 들어간다.
+     2026-12-14 "제보창을 누르면 그전보다 더 이상하고 시트가 튄다"는 제보로 구조를 바꿨다.
+     · 프레임마다 도는 requestAnimationFrame 루프와 시트 scroll을 되돌리던 guard를 없앴다.
+       iOS 네이티브 스크롤과 정면으로 싸우던 것이 튐·덜컹거림의 원인이었다.
+     · 시트를 '지금 보이는 영역'에 크기로 맞춘다: bottom = (layoutH − 보이는 아래끝),
+       maxHeight = 보이는 높이 − 8px. 뷰포트 이벤트(visualViewport resize·scroll, window resize) 때만
+       한 번 계산한다. 시트 아래 끝이 늘 키보드 바로 위이므로 시트 안 어떤 것도 키보드 뒤로 갈 수 없다.
+     · 입력칸 스크롤은 포커스 직후 120ms에 딱 한 번, 칸이 시트 보이는 영역 밖일 때만 맞춘다.
+       사용자가 스크롤하거나 글자를 입력하는 중에는 절대 scrollTop을 덮어쓰지 않는다.
+     · paddingBottom은 아예 건드리지 않는다(예전엔 프레임마다 14px로 되돌렸다가 늘려 레이아웃이 출렁였다).
+     · 키보드가 닫히면 인라인 값(bottom·max-height)을 지워 원래 CSS(88/92dvh·safe-area)로 되돌린다.
+     데스크톱(960px 이상)에서는 동작하지 않는다. */
   (function(){
     var vv = window.visualViewport || null;
-    var MIN_KB = 90;        /* 이보다 작으면 키보드가 아니라 브라우저 툴바가 접힌 것으로 본다 */
-    var GAP = 16;           /* 입력칸 아래로 남길 여유 — 키보드 바로 위 */
-    var TOPGAP = 8;         /* 시트 위쪽에 남길 여유 */
-    var SETTLE = 1400;      /* 포커스 뒤 iOS가 늦게 스크롤하는 것까지 덮는 재정렬 시간(ms) */
+    var MIN_KB = 90;     /* 이보다 작으면 키보드가 아니라 브라우저 툴바가 접힌 것으로 본다 */
+    var GAP = 14;        /* 입력칸 아래로 남길 여유 — 시트 보이는 영역의 아래 끝(키보드 위) 기준 */
+    var TOPGAP = 8;      /* 시트 위쪽에 남길 여유 */
+    var REVEAL_MS = 120; /* 키보드 애니메이션이 끝난 뒤 한 번만 맞추는 시점 */
 
-    var curSheet = null;    /* 지금 키보드 대응 중인 시트 */
-    var curField = null;    /* 마지막으로 포커스된 입력칸 */
-    var layoutBase = 0;     /* 키보드가 닫혀 있을 때의 layout viewport 높이 */
-    var settleUntil = 0, rafId = 0;
-    var guardUntil = 0;     /* 포커스 직후 브라우저가 시트를 제멋대로 스크롤하는 구간 — 그동안은 되돌린다 */
-    var watched = {};
+    var curSheet = null; /* 지금 키보드 대응 중인 시트 */
+    var curField = null; /* 마지막으로 포커스된 입력칸 */
+    var baseH = 0;       /* 키보드가 닫혀 있을 때의 layout viewport 높이 */
+    var revealT = 0, viewT = 0, outT = 0, contentT = 0;
 
     function layoutH(){ return window.innerHeight || document.documentElement.clientHeight || 0; }
     function isField(el){
@@ -6932,22 +6937,23 @@
       }
       return null;
     }
-    function focusInside(){
+    function fieldIn(sheet){
       var a = document.activeElement;
-      return !!(curSheet && a && curSheet.contains(a) && isField(a));
+      return (sheet && a && a !== document.body && sheet.contains(a) && isField(a)) ? a : null;
     }
-    /* 지금 화면에 실제로 보이는 영역 — fixed 시트는 레이아웃 뷰포트 기준이라
-       visualViewport.offsetTop(키보드 때문에 화면이 위로 밀린 양)까지 반영해야 정확하다 */
-    function view(){
+    /* 지금 화면에 실제로 보이는 영역 — fixed 시트는 layout viewport 기준이라
+       visualViewport.offsetTop(화면이 위로 밀린 양)까지 반영해야 정확하다 */
+    function geom(){
       var ih = layoutH();
       var vh = vv ? (vv.height || ih) : ih;
       var vt = vv ? Math.max(0, vv.offsetTop || 0) : 0;
       if(vt > ih) vt = ih;
       var visBot = Math.min(ih, vt + vh);
-      var lift = Math.max(0, Math.round(ih - visBot));                   /* visual viewport만 줄어든 경우 */
-      var drop = layoutBase ? Math.max(0, Math.round(layoutBase - ih)) : 0; /* layout viewport까지 줄어든 경우 */
-      return { ih: ih, visTop: vt, visBot: visBot, lift: lift,
-               open: (lift >= MIN_KB || drop >= MIN_KB) };
+      if(visBot < vt) visBot = vt;
+      var lift = Math.max(0, Math.round(ih - visBot));                    /* visual viewport만 줄어든 경우 */
+      var drop = baseH ? Math.max(0, Math.round(baseH - ih)) : 0;         /* layout viewport까지 줄어든 경우 */
+      return { ih: ih, visTop: vt, visBot: visBot, visible: Math.max(0, Math.round(visBot - vt)),
+               lift: lift, open: (lift >= MIN_KB || drop >= MIN_KB) };
     }
     /* 입력칸이 '시트 스크롤 내용' 안에서 차지하는 위치 — 스크롤·좌표계와 무관한 값 */
     function boxIn(sheet, el){
@@ -6955,10 +6961,10 @@
       while(n && n !== sheet && guard++ < 40){ y += n.offsetTop; n = n.offsetParent; }
       return { top: y, bottom: y + el.offsetHeight };
     }
-    /* 시트 위에 붙어 있는 손잡이(그랩존)·여백 높이 — 스크롤해도 입력칸 위가 여기에 걸리지 않게 */
+    /* 시트 위에 붙어 있는 손잡이(그랩존) 높이 — 스크롤해도 입력칸 위가 여기에 걸리지 않게 */
     function headH(sheet){
       var g = sheet.querySelector('.grabzone');
-      return ((g && g.offsetHeight) || 0) + 10;
+      return ((g && g.offsetHeight) || 0) + 8;
     }
     function subBtn(el){
       var form = el.form;
@@ -6966,13 +6972,36 @@
       var b = form.querySelector('button[type="submit"]');
       return (b && b.offsetHeight) ? b : null;
     }
+    function clearInline(sheet){
+      sheet = sheet || curSheet;
+      if(!sheet) return;
+      sheet.style.bottom = '';
+      sheet.style.maxHeight = '';
+    }
 
-    /* 포커스된 입력칸(+바로 아래 등록 버튼)을 키보드 바로 위로 올린다 */
-    function reveal(sheet, el){
+    /* 시트를 보이는 영역에 맞춘다 — 뷰포트가 바뀔 때만 호출. 키보드가 닫혀 있으면 원래 CSS로 되돌린다 */
+    function sizeToView(){
+      var sheet = curSheet;
+      if(!sheet || !document.contains(sheet)) return false;
+      var g = geom();
+      if(!g.open){ clearInline(sheet); return false; }
+      sheet.style.bottom = g.lift > 0 ? g.lift + 'px' : '';
+      sheet.style.maxHeight = Math.max(180, g.visible - TOPGAP) + 'px';
+      return true;
+    }
+
+    /* 포커스된 칸(+바로 아래 등록 버튼)이 시트 보이는 영역 밖이면 한 번만 스크롤해 올린다 */
+    function revealOnce(){
+      var sheet = curSheet, el = curField;
       if(!sheet || !el || !sheet.contains(el)) return;
+      if(document.activeElement !== el) return;
+      if(!geom().open) return;
       var ch = sheet.clientHeight;
       if(!ch) return;
       var box = boxIn(sheet, el);
+      var topY = sheet.scrollTop + headH(sheet);
+      var botY = sheet.scrollTop + ch;
+      if(box.top >= topY && box.bottom <= botY - GAP) return;   /* 이미 잘 보이면 손대지 않는다 */
       var want = box.bottom;
       var btn = subBtn(el);
       if(btn){
@@ -6980,98 +7009,44 @@
         /* 등록 버튼이 입력칸 바로 아래(160px 안)에 있으면 버튼까지 함께 보이게 한다 */
         if(bb.bottom > want && bb.bottom - want < 160) want = bb.bottom;
       }
+      var maxScroll = Math.max(0, sheet.scrollHeight - ch);
       var target = Math.round(want + GAP - ch);
-      var maxScroll = sheet.scrollHeight - ch;
-      /* 마지막 칸이라 더 못 올리면, 모자란 만큼만 아래 여백을 늘려 올릴 자리를 만든다 */
-      if(target > maxScroll){
-        sheet.style.paddingBottom = (14 + (target - maxScroll)) + 'px';
-        maxScroll = sheet.scrollHeight - ch;
-      }
-      /* 입력칸 위쪽이 시트 헤더(그랩존)에 걸리지 않게 */
-      var limit = Math.max(0, Math.round(box.top - headH(sheet)));
+      var limit = Math.round(box.top - headH(sheet));            /* 칸 위쪽이 손잡이에 가리지 않게 */
       if(target > limit) target = limit;
       if(target > maxScroll) target = maxScroll;
       if(target < 0) target = 0;
-      if(Math.abs(sheet.scrollTop - target) > 1) sheet.scrollTop = target;
-      /* rect로 마지막 확인 — 늦게 도착한 브라우저 스크롤까지 어긋난 만큼 되돌린다 */
-      var fr = el.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
-      var over = Math.round(fr.bottom - (sr.bottom - GAP));
-      if(over > 1){
-        sheet.scrollTop = Math.min(sheet.scrollTop + over, sheet.scrollHeight - ch);
-      }
+      if(Math.abs(sheet.scrollTop - target) > 2) sheet.scrollTop = target;
     }
 
-    function unlift(){
-      var sheet = curSheet;
-      if(!sheet) return;
-      sheet.style.bottom = '';
-      sheet.style.maxHeight = '';
-      sheet.style.paddingBottom = '';
-    }
-    function lift(){
-      var sheet = curSheet;
-      if(!sheet) return;
-      var v = view();
-      if(!v.open){ unlift(); return; }
-      sheet.style.bottom = v.lift + 'px';
-      sheet.style.maxHeight = Math.max(200, Math.round(v.visBot - v.visTop - TOPGAP)) + 'px';
-      sheet.style.paddingBottom = '14px';
-      if(curField && sheet.contains(curField)) reveal(sheet, curField);
-    }
-    function release(){
-      if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
-      settleUntil = 0; guardUntil = 0;
-      unlift();
-      curSheet = null; curField = null;
+    /* 포커스 직후 한 번만 — 키보드가 올라오는 중이면 resize 이벤트가 먼저 맞추고,
+       애니메이션이 끝난 120ms에 마지막으로 칸 위치만 확인한다 */
+    function settleLater(){
+      clearTimeout(revealT);
+      revealT = setTimeout(function(){
+        if(!curSheet) return;
+        if(!sizeToView()) return;
+        if(!curField) return;
+        revealOnce();
+      }, REVEAL_MS);
     }
 
-    /* 포커스 직후엔 프레임마다 다시 맞춘다 — iOS가 키보드 애니메이션 뒤에 시트를 한 번 더
-       스크롤해 입력칸을 키보드 뒤로 밀어 넣는 경우가 있어, 마지막에 우리 값이 남아야 한다 */
-    function tick(){
-      rafId = 0;
-      if(!curSheet || !document.contains(curSheet)){ release(); return; }
-      if(isWide()){ release(); return; }
-      if(view().open) lift();
-      else if(!focusInside()){ release(); return; }
-      else unlift();
-      if(performance.now() < settleUntil) rafId = requestAnimationFrame(tick);
-    }
-    function kick(ms){
-      var now = performance.now(), until = now + (ms || SETTLE);
-      /* 이미 잡아 둔 재정렬 시간을 줄이지 않는다(키보드 이벤트가 포커스보다 늦게 와도 계속 맞추게) */
-      if(until > settleUntil) settleUntil = until;
-      if(now + 2400 > guardUntil) guardUntil = now + 2400;
-      if(!rafId) rafId = requestAnimationFrame(tick);
-    }
-    /* 브라우저가 키보드 뒤로 입력칸을 밀어 넣으려고 시트를 스크롤하면(scroll 이벤트) 바로 되돌린다.
-       포커스 뒤 2.4초 동안만 — 그 뒤에는 사용자가 직접 스크롤할 수 있게 둔다. */
-    function watchScroll(sheet){
-      if(!sheet || sheet.__kbScroll) return;
-      sheet.__kbScroll = 1;
-      sheet.addEventListener('scroll', function(){
-        if(curSheet !== sheet || !curField || !sheet.contains(curField)) return;
-        if(performance.now() > guardUntil || !view().open) return;
-        clearTimeout(sheet.__kbScrollT);
-        sheet.__kbScrollT = setTimeout(function(){
-          if(curSheet === sheet && curField && document.activeElement === curField && view().open) reveal(sheet, curField);
-        }, 0);
-      }, {passive:true});
-    }
-
-    /* 시트 안 내용이 늘거나 줄면(한줄평 목록이 늦게 불러와지거나, 사진 미리보기·글이 길어질 때)
-       입력칸이 다시 키보드 쪽으로 밀릴 수 있다 — 그때도 보이는 자리로 다시 맞춘다 */
+    /* 시트 내용이 늦게 늘면(한줄평 목록·사진이 뒤늦게 붙어 입력칸이 아래로 밀릴 때) 한 번만 다시 맞춘다.
+       프레임 루프가 아니라 내용이 실제로 커진 순간에만 도는 것이라 화면이 흔들리지 않는다. */
+    var roWatch = {};
     function watchContent(sheet){
-      if(!sheet || !window.ResizeObserver || watched[sheet.id]) return;
+      if(!sheet || !window.ResizeObserver || roWatch[sheet.id]) return;
       var boxEl = sheet.querySelector('.dwrap') || sheet.querySelector('.rpwrap');
       if(!boxEl) return;
-      watched[sheet.id] = 1;
+      roWatch[sheet.id] = 1;
       try{
         new ResizeObserver(function(){
-          if(curSheet !== sheet) return;
-          clearTimeout(watched[sheet.id + '.t']);
-          watched[sheet.id + '.t'] = setTimeout(function(){
-            if(curSheet === sheet && view().open && curField) reveal(sheet, curField);
-          }, 60);
+          if(curSheet !== sheet || !curField) return;
+          clearTimeout(contentT);
+          contentT = setTimeout(function(){
+            if(curSheet !== sheet || !curField) return;
+            if(!sizeToView()) return;
+            revealOnce();   /* 칸이 보이는 영역 밖으로 밀렸을 때만 움직인다 */
+          }, 120);
         }).observe(boxEl);
       }catch(e){}
     }
@@ -7081,56 +7056,69 @@
       if(!isField(el)) return;
       var sheet = sheetOf(el);
       if(!sheet) return;
+      clearTimeout(outT);
       curSheet = sheet; curField = el;
+      if(!baseH) baseH = layoutH();
       watchContent(sheet);
-      kick();
-    });
-    document.addEventListener('focusout', function(e){
-      if(!curSheet || e.target !== curField) return;
-      setTimeout(function(){
-        if(!curSheet) return;
-        if(focusInside()){ curField = document.activeElement; kick(); return; }
-        kick(400);   /* 키보드가 닫히는지 잠깐 더 본다 */
-      }, 60);
-    });
-    /* 한 글자 칠 때마다 iOS가 스크롤을 건드리는 경우가 있어 잠깐만 다시 맞춘다 */
-    document.addEventListener('input', function(e){
-      if(!curSheet || !isField(e.target) || !curSheet.contains(e.target)) return;
-      if(view().open) kick(600);
+      sizeToView();       /* 키보드가 이미 열려 있으면 바로, 아니면 아무 일도 하지 않는다 */
+      settleLater();
     });
 
-    function onViewportChange(){
-      if(!curSheet){
-        /* 키보드가 닫힌 상태에서의 높이를 기억해 둔다 — layout viewport가 줄어드는 브라우저 판별용 */
-        if(!view().open) layoutBase = layoutH();
-        return;
-      }
-      clearTimeout(onViewportChange._t);
-      onViewportChange._t = setTimeout(function(){ if(curSheet) kick(600); }, 40);
+    document.addEventListener('focusout', function(e){
+      if(!curSheet || e.target !== curField) return;
+      var sheet = curSheet;
+      clearTimeout(revealT);
+      clearTimeout(outT);
+      outT = setTimeout(function(){
+        if(curSheet !== sheet) return;
+        var a = fieldIn(sheet);
+        if(a){ curField = a; return; }        /* 다음 칸으로 옮겨 간 경우 */
+        curField = null;
+        if(!geom().open){ clearInline(sheet); curSheet = null; }   /* 키보드가 닫힌 상태 */
+        /* 키보드가 아직 열려 있으면 닫히는 resize 이벤트에서 정리된다 */
+      }, 260);
+    });
+
+    function onViewport(){
+      clearTimeout(viewT);
+      viewT = setTimeout(function(){
+        if(!curSheet){
+          if(!geom().open) baseH = layoutH();
+          return;
+        }
+        if(!document.contains(curSheet)){ curSheet = null; curField = null; return; }
+        if(isWide()){ clearInline(curSheet); curSheet = null; curField = null; return; }
+        if(!sizeToView()){
+          if(!curField) curSheet = null;
+          baseH = layoutH();
+        }
+      }, 60);
     }
-    layoutBase = layoutH();
-    window.addEventListener('resize', onViewportChange);
+    baseH = layoutH();
+    window.addEventListener('resize', onViewport);
     window.addEventListener('orientationchange', function(){
-      setTimeout(function(){ if(!curSheet) layoutBase = layoutH(); }, 420);
-      if(curSheet) kick(600);
+      setTimeout(onViewport, 420);   /* 회전 뒤 값이 늦게 잡히는 iOS 보정 — 이벤트 1회에 한 번만 */
     });
     if(vv){
-      vv.addEventListener('resize', onViewportChange);
-      vv.addEventListener('scroll', onViewportChange);
+      vv.addEventListener('resize', onViewport);
+      vv.addEventListener('scroll', onViewport);
     }
+
     /* 시트가 닫히면(×·← 목록으로·드래그·뒤로가기) 인라인 값을 남기지 않는다 */
     function watchClose(sheet){
       if(!sheet || !window.MutationObserver) return;
       try{
         new MutationObserver(function(){
-          if(!sheet.classList.contains('on')) release();
+          if(!sheet.classList.contains('on')){
+            clearTimeout(revealT);
+            clearInline(sheet);
+            if(curSheet === sheet){ curSheet = null; curField = null; }
+          }
         }).observe(sheet, {attributes:true, attributeFilter:['class']});
       }catch(e){}
     }
     watchClose(document.getElementById('detail'));
     watchClose(document.getElementById('rpSheet'));
-    watchScroll(document.getElementById('detail'));
-    watchScroll(document.getElementById('rpSheet'));
   })();
 
   /* ---------- start ---------- */
