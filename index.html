@@ -4293,14 +4293,17 @@
       var who = document.createElement('b'); who.textContent = String(c.nickname || '익명').slice(0,20);
       var when = document.createElement('span'); when.className = 'cmttime'; when.textContent = cmtFmt(c.created_at);
       meta.appendChild(who); meta.appendChild(when);
-      /* 🗑️ 삭제 버튼 — 내가 쓴 댓글(토큰 보유) 옆이나, 관리자 모드에서 모든 댓글 옆에만 그린다 */
+      /* 🗑️ 삭제 버튼 — 내가 쓴 댓글(토큰 보유) 옆이나, 관리자 모드에서 모든 댓글 옆에만 그린다
+         (var 은 함수 스코프라 클로저가 마지막 줄을 가리키지 않도록 IIFE 로 묶는다) */
       var tok = myCmtToken(c.id);
       if(((typeof ADM !== 'undefined') && ADM.isOn()) || tok){
         var delB = document.createElement('button');
         delB.type = 'button'; delB.className = 'cmtdel';
         delB.textContent = '삭제';
         delB.setAttribute('aria-label', String(c.nickname || '익명') + '님의 한줄평 삭제');
-        delB.addEventListener('click', function(){ cmtAskDelete(c, tok); });
+        (function(cm, tk){
+          delB.addEventListener('click', function(){ cmtAskDelete(cm, tk); });
+        })(c, tok);
         meta.appendChild(delB);
       }
       var bodyEl = document.createElement('div'); bodyEl.className = 'cmtbody'; bodyEl.textContent = String(c.comment || '').slice(0,300);
