@@ -7448,7 +7448,10 @@
         l.addEventListener('pointerup', pressEnd);
         /* iOS 는 touchstart 기본 동작을 막으면 pointerup 을 건너뛸 때가 있어 touchend·click 도 같이 받는다 */
         l.addEventListener('touchend', pressEnd);
-        l.addEventListener('click', pressEnd);
+        l.addEventListener('click', function(){
+          if(pressing){ pressEnd(); return; }   /* 보통 탭 — 위에서 처리한다 */
+          if(isOn()) lock(false);              /* 누름 이벤트가 하나도 없던 경우(키보드 Enter 등) */
+        });
         l.addEventListener('pointercancel', pressCancel);
         l.addEventListener('touchcancel', pressCancel);
         /* 마우스가 로고 밖으로 나가면 누름 표시만 걷고, 상태는 pointerup·click 이 마무리한다 */
