@@ -7326,13 +7326,15 @@
       repaint: repaint
     };
   })();
-  /* 🔐 관리자 모드: 제보 삭제(목록·상세 공통) */
+  /* 🔐 관리자 모드: 제보 삭제(목록·상세 공통)
+     목록 행의 data-rpdel 은 화면용 id(r…)이므로 서버에 보낼 때는 rpSheetId 로 앞의 r 을 뗀다 */
   function admDelReport(id){
     if(!ADM.isOn() || !id) return;
     var rec = findItem(id);
     var nm = rec && rec.p ? rec.p.name : '';
+    var sid = rpSheetId({id: id});
     if(!window.confirm((nm ? '‘' + nm + '’ ' : '') + '제보를 지울까요?\n\n관리자 모드로 바로 삭제합니다.')) return;
-    rpAct('rpdel', {id: id, pin: ADM.pin()}).then(function(res){
+    rpAct('rpdel', {id: sid, pin: ADM.pin()}).then(function(res){
       if(!res || !res.ok){ toast((res && res.error) || '삭제하지 못했어요', 3000); return; }
       toast('제보를 삭제했어요 🗑️', 2800);
       reportJsonp().then(function(r2){ if(r2 && r2.ok && r2.reports) applyReports(r2.reports); });
