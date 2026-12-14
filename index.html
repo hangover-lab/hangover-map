@@ -1838,17 +1838,31 @@
      다시 열 때 제보가 도착하기 전에 68곳(직접 확인)만 먼저 그렸다가 88곳으로 숫자가
      튀던 깜빡임을 없앤다 — 캐시로 먼저 그리고, 응답이 오면 최신 값으로 바꾼다. */
   var RPT_CACHE = 'hm.reports.v1';
-  /* 📦 기본 제보 20곳 — 구글 시트 '유저제보'의 visible 20건을 서버 응답(?mode=reports) 그대로 담았다.
+  /* 📦 기본 제보 34곳 — 구글 시트 '유저제보'의 visible 34건(2026-12-15 07:18 아침 스캔)을 서버 응답(?mode=reports) 그대로 담았다.
      script.google.com 이 막히거나 느린 사내망(포스코 PC 등)에서도 첫 화면부터
-     기본 68곳 + 제보 20곳 = 88곳이 바로 뜨게 하는 안전망이다.
+     기본 68곳 + 제보 34곳 = 102곳이 바로 뜨게 하는 안전망이다.
      · localStorage 캐시(hm.reports.v1)가 있으면 그걸 먼저 쓰고, 없으면 이 목록을 쓴다.
      · 이어서 reportSync()가 최신 목록을 받아 오면 applyReports()가 REPORTS 를 비우고
        다시 채우므로 이 목록과 겹쳐 보이지 않는다.
-     · 서버가 답하지 못하면(차단·오프라인·시간 초과) 이 목록이 그대로 남아 88곳이 유지된다.
+     · 서버가 답하지 못하면(차단·오프라인·시간 초과) 이 목록이 그대로 남아 102곳이 유지된다.
      · status 는 서버가 visible 만 내려줘 모두 'visible' 이고, 수정·삭제 비번(pin)은
        서버 시트에만 있어 응답에 없으므로 has_pin 으로만 담는다.
      · 제보가 늘거나 줄면 이 배열도 같은 방식으로 갱신해야 첫 화면 숫자가 어긋나지 않는다. */
   var SEED_REPORTS = [
+    {"id": "d8ee0b1278", "place": "광천식당", "region": "대전 중구 선화동", "menu": "두부두루치기", "comment": "두루치기에 사리추가하고 밥비벼먹으면 숙취 꾹 눌려 수육에 낮술도 좋아", "address": "대전 중구 대종로505번길 29", "lat": 36.3286714374113, "lng": 127.423596296507, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 21:03:07", "status": "visible"},
+    {"id": "07f35626d4", "place": "박병궁명인목포설렁탕 목포본점", "region": "전남광주통합특별 목포시 옥암동", "menu": "설렁탕", "comment": "구수하니 국물 찐해서 좋음", "address": "전남광주통합특별시 목포시 삼향천로 4", "lat": 34.802439826033165, "lng": 126.43577227901893, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 20:57:51", "status": "visible"},
+    {"id": "98fed9f50e", "place": "영생덕", "region": "대구 중구 종로2가", "menu": "만두", "comment": "만두에 낮술", "address": "대구 중구 종로 39", "lat": 35.869384767619, "lng": 128.591393678021, "nickname": "익명", "has_pin": false, "kind": "drink", "image_id": "", "image_url": "", "created_at": "2026-12-14 20:54:19", "status": "visible"},
+    {"id": "66775648af", "place": "파평옥 본점", "region": "거제 아주동 1693-21", "menu": "해장국", "comment": "다대기넣고 먹으면 해장 잘됨", "address": "경남 거제시 아주1로 31", "lat": 34.8663397105536, "lng": 128.689160372575, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 20:52:54", "status": "visible"},
+    {"id": "d80553262c", "place": "재건냉면 사천점", "region": "사천 사천읍 수석리", "menu": "물냉 비냉", "comment": "엄청오래됬고 호불호 있는편", "address": "경남 사천시 사천읍 무산3길 2-11", "lat": 35.08802898222905, "lng": 128.09222406457948, "nickname": "익룡", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 20:49:26", "status": "visible"},
+    {"id": "b5c1fab6c1", "place": "밀양돌짬뽕", "region": "밀양 내이동 1566-15", "menu": "돌짬뽕", "comment": "국물없어도 해장됨", "address": "경남 밀양시 백민로 82-1", "lat": 35.499887706339976, "lng": 128.74651473908233, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 20:38:14", "status": "visible"},
+    {"id": "f74536ec98", "place": "장사부 밀양본점", "region": "밀양 삼문동 387-15", "menu": "짬뽕", "comment": "웨이팅있지만 금방빠짐", "address": "경남 밀양시 남천강변로3길 9-1", "lat": 35.49160699591845, "lng": 128.7496753196838, "nickname": "짬뽕밥", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 20:34:58", "status": "visible"},
+    {"id": "74a9f331ab", "place": "언양닭칼국수 포항장량점", "region": "포항 북구 흥해읍", "menu": "닭칼국수,닭곰탕", "comment": "김치가 매워서 조합이 좋다", "address": "경북 포항시 북구 흥해읍 영일만산단로 73", "lat": 36.0993269739945, "lng": 129.399988195694, "nickname": "포항항항", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 14:37:48", "status": "visible"},
+    {"id": "b7e2b04249", "place": "큰손칼국수", "region": "경북 포항시 북구", "menu": "얼큰칼국수·손칼국수", "comment": "술 마신 다음날 얼큰칼국수에 공기밥 말아 먹으면 속이 확 풀려요 국물이 칼칼한게 딱 해장입니다", "address": "경북 포항시 북구 장량로158번길 5-14 1층", "lat": 36.0810625, "lng": 129.3985174, "nickname": "면발사랑", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 14:32:25", "status": "visible"},
+    {"id": "a788873e31", "place": "동원국밥", "region": "포항 북구 창포동", "menu": "얼큰국밥", "comment": "아침 일찍부터 해서 해장하러 가기 좋고 국물이 맑고 깔끔해요", "address": "경북 포항시 북구 창흥로 33", "lat": 36.062774941173366, "lng": 129.36726116715425, "nickname": "창포동주민", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 14:30:20", "status": "visible"},
+    {"id": "fcf741af0f", "place": "고향집얼큰이칼국수", "region": "포항 북구 두호동", "menu": "얼큰이칼국수", "comment": "가격착하고 국물 엄청 찐함", "address": "경북 포항시 북구 삼흥로18번길 8", "lat": 36.0643044222361, "lng": 129.380648946319, "nickname": "면럽", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 14:21:33", "status": "visible"},
+    {"id": "f87e5b5566", "place": "33년전통생고기김치찌개", "region": "광주 중대동 54-7", "menu": "김치찌개", "comment": "돈주고 김치찌개를 왜먹냐하겟지만 먹어보면 또 생각나는집", "address": "경기 광주시 순암로 208", "lat": 37.398001472287, "lng": 127.227516555287, "nickname": "순정파", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 12:38:59", "status": "visible"},
+    {"id": "52c69f5f6c", "place": "주백 순대국보쌈 성남본점", "region": "성남 중원구 성남동", "menu": "순대국밥", "comment": "깔끔함", "address": "경기 성남시 중원구 광명로 89", "lat": 37.4349394709838, "lng": 127.138550336625, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 12:33:33", "status": "visible"},
+    {"id": "813927227c", "place": "이박사냄비갈비 오천점", "region": "포항 남구 오천읍", "menu": "짜글이", "comment": "언제가도 과식함 맛좋음", "address": "경북 포항시 남구 오천읍 정몽주로546번길 3", "lat": 35.96687511983214, "lng": 129.41623678794303, "nickname": "멧돼지", "has_pin": true, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 10:54:05", "status": "visible"},
     {"id": "4feb545cae", "place": "홍콩중화요리", "region": "성남 중원구 성남동", "menu": "짬뽕·짜장", "comment": "모란에서 술 마시고 밤늦게 들르기 좋음 짬뽕 국물 칼칼하고 매장 넓어서 편함", "address": "경기 성남시 중원구 광명로 62", "lat": 37.4338837195668, "lng": 127.136017414882, "nickname": "성남동", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 06:28:41", "status": "visible"},
     {"id": "dabca0ec40", "place": "송천강재첩국", "region": "영덕 병곡면 덕천리", "menu": "재첩국", "comment": "시원함", "address": "경북 영덕군 병곡면 덕천길 177", "lat": 36.56539946885268, "lng": 129.42169474700145, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 05:56:11", "status": "visible"},
     {"id": "61b488fd3f", "place": "영웅반점 모란본점", "region": "성남 중원구 성남동", "menu": "특허 해물짬뽕·고기듬뿍짬뽕", "comment": "모란역 근처에서 해장할 때 여기 해물짬뽕 국물 진하고 불향 살아있음", "address": "경기 성남시 중원구 산성대로 60", "lat": 37.4326803443365, "lng": 127.12591409361, "nickname": "짬뽕파", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-14 02:26:00", "status": "visible"},
@@ -4667,7 +4681,7 @@
   }
 
   /* ---------- ❤️ 인정(좋아요) ---------- */
-  /* ❤️ 기본 인정(좋아요) 수 — 구글 시트 '좋아요' 탭의 2026-12-14 08:32 기준 값(?mode=likes 응답) 37곳·합계 50.
+  /* ❤️ 기본 인정(좋아요) 수 — 구글 시트 '좋아요' 탭의 2026-12-15 07:18 기준 값(?mode=likes 응답) 46곳·합계 71.
      script.google.com 이 막히거나 느린 사내망(포스코 PC 등)에서도 첫 화면부터 지도 핀의 ♥N 배지와
      상세·목록·인기 TOP 5 의 ❤️ 숫자가 바로 뜨게 하는 안전망이다.
      · LIKES 는 이 값으로 시작해 첫 렌더(renderPins·renderLists·paintLikes)부터 숫자가 보인다.
@@ -4675,11 +4689,18 @@
      · 서버가 답하지 못하면(차단·오프라인·시간 초과) 이 값이 그대로 남는다.
      · 인정 수가 바뀌면 ?mode=likes 응답을 받아 이 객체도 같은 형식(place_id: count)으로 갱신해야 한다. */
   var SEED_LIKES = {
-    "h12":1, "h16":1, "h28":1, "h44":1, "p02":2, "p05":2, "p09":1, "p10":2,
-    "p11":2, "p13":1, "p14":1, "p17":1, "p18":1, "p30":2, "p33":2, "p34":1,
-    "p38":3, "p40":1, "p43":1, "p44":1, "p52":1, "p54":1, "p56":1, "p59":1,
-    "p60":1, "p62":1, "p66":2, "p69":1, "p75":3, "p80":1, "r157fe082e5":1, "r61b488fd3f":1,
-    "r72b1f80a55":1, "rac31235f53":2, "rbe4a3aa87d":1, "rd695d17cea":1, "rd823eeafcb":2
+    "h07":1, "h12":2, "h16":1, "h28":2,
+    "h44":1, "p02":3, "p03":1, "p05":3,
+    "p09":1, "p10":2, "p11":2, "p13":1,
+    "p14":3, "p17":2, "p18":1, "p30":2,
+    "p33":3, "p34":1, "p38":4, "p40":1,
+    "p43":1, "p44":2, "p52":1, "p54":2,
+    "p56":1, "p59":1, "p60":1, "p62":1,
+    "p66":3, "p67":1, "p69":1, "p75":3,
+    "p80":1, "r07f35626d4":1, "r157fe082e5":1, "r61b488fd3f":1,
+    "r72b1f80a55":1, "rac31235f53":2, "rb64f2f93db":1, "rbe4a3aa87d":1,
+    "rd695d17cea":1, "rd80553262c":1, "rd823eeafcb":2, "rf74536ec98":1,
+    "rf87e5b5566":1, "rfcf741af0f":1
   };
   var LIKES = Object.assign({}, SEED_LIKES);
   var LK_SEQ = 0;
