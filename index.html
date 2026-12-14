@@ -130,7 +130,44 @@
     flex:0 0 auto; width:42px; height:42px; border-radius:13px; background:var(--gochu); color:#fff;
     display:grid; place-items:center; font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:-.5px;
     box-shadow:0 3px 0 rgba(0,0,0,.13), var(--shadow); line-height:1;
+    /* 🔐 5초 꾹 누르기: 길게 눌러도 글자 선택·이미지 저장 메뉴·확대가 뜨지 않게 */
+    position:relative; padding:0; margin:0; border:0; cursor:default;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    touch-action:none; -webkit-tap-highlight-color:transparent;
+    transition:box-shadow .18s, transform .12s;
   }
+  .logo:active{transform:scale(.96)}
+  /* 누르고 있는 동안(5초) 은은한 초록 테두리로 ‘인식 중’임을 본인만 알게 */
+  .logo.hold{box-shadow:0 3px 0 rgba(0,0,0,.13), var(--shadow), 0 0 0 3px rgba(22,163,74,.38)}
+  /* 관리자 모드 켜짐 표시 — 로고 테두리 + 오른쪽 위 🔐 배지 */
+  .logo.adm{box-shadow:0 3px 0 rgba(0,0,0,.13), var(--shadow), 0 0 0 2px var(--card), 0 0 0 4px #16a34a}
+  .logo .admbadge{
+    position:absolute; right:-5px; top:-5px; width:16px; height:16px; border-radius:50%;
+    display:none; place-items:center; font-size:9px; line-height:1; background:#16a34a; color:#fff;
+    border:1.5px solid var(--card); box-shadow:0 1px 3px rgba(0,0,0,.28);
+  }
+  .logo.adm .admbadge{display:grid}
+  /* 🗑️ 한줄평 삭제 — 내 글(토큰 보유) 또는 관리자 모드에서만 그려진다 */
+  .cmtdel{
+    flex:0 0 auto; margin-left:6px; padding:1px 8px; border-radius:999px; cursor:pointer;
+    border:1px solid color-mix(in srgb, var(--gochu) 34%, var(--line)); background:var(--card);
+    color:var(--gochu); font-size:10px; font-weight:800; letter-spacing:0; line-height:1.6;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cmtdel:active{transform:scale(.94)}
+  /* 🗑️ 수다 댓글 삭제 (관리자 모드) */
+  .tkcmtdel{
+    float:right; margin-left:6px; padding:0 2px; border:0; background:none; cursor:pointer;
+    color:var(--gochu); font-size:10px; font-weight:800; line-height:1.5;
+  }
+  /* 🗑️ 제보 목록 행 삭제 (관리자 모드) */
+  .rowdel{
+    position:relative; z-index:2; flex:0 0 auto; align-self:center; margin-left:4px;
+    padding:7px 8px; border-radius:10px; cursor:pointer;
+    border:1px solid color-mix(in srgb, var(--gochu) 30%, var(--line)); background:var(--card);
+    color:var(--gochu); font-size:12px; line-height:1;
+  }
+  .rowdel:active{transform:scale(.94)}
   .brandtxt{min-width:0; flex:1}
   h1{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.12; white-space:nowrap}
   .sub{margin-top:5px; display:flex; align-items:center; gap:6px; min-width:0;
@@ -1424,7 +1461,7 @@
 <div class="app">
   <header class="top">
     <div class="brandline">
-      <div class="logo" aria-hidden="true">해장</div>
+      <button class="logo" id="logoBtn" type="button" aria-label="해장지도 — 5초 동안 누르면 관리자 모드" title="해장지도">해장<span class="admbadge" aria-hidden="true">🔐</span></button>
       <div class="brandtxt">
         <h1>해장지도</h1>
         <div class="sub" id="subline"><a class="igbadge" id="igTop" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a><span class="vchip isloading" id="visitChip" title="사이트 누적 방문 수" aria-label="누적 방문 수"><span class="eye" aria-hidden="true">👀</span><span class="vtxt"><b id="visitN">···</b><span class="vu">명</span><span class="vt">방문</span></span></span></div>
@@ -1594,6 +1631,20 @@
     <div class="rpwbtns">
       <button class="btn ghost" id="rpPwCancel" type="button">취소</button>
       <button class="btn danger" id="rpPwOk" type="button">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔐 관리자 모드 비밀번호 (로고 5초 꾹 누르기) — 비밀번호는 서버에서 확인한다 -->
+<div class="rpw" id="admPw" role="dialog" aria-modal="true" aria-label="관리자 모드">
+  <div class="rpwbox">
+    <h3>🔐 관리자 모드</h3>
+    <div class="rpwmeta" id="admPwMeta">비밀번호를 넣으면 30분 동안 한줄평·수다·제보를 바로 지울 수 있어요.</div>
+    <input id="admPwInput" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]*" placeholder="관리자 비밀번호" autocomplete="off" aria-label="관리자 비밀번호">
+    <div class="rpwmsg" id="admPwMsg"></div>
+    <div class="rpwbtns">
+      <button class="btn ghost" id="admPwCancel" type="button">취소</button>
+      <button class="btn danger" id="admPwOk" type="button">들어가기</button>
     </div>
   </div>
 </div>
@@ -2566,6 +2617,7 @@
           '<span class="rmicro">'+rmicro+'</span>'+
         '</span>'+
         (rdis?'<span class="rdis">'+rdis+'</span>':'')+
+        ((typeof ADM !== 'undefined' && ADM.isOn()) ? '<span class="rowdel" role="button" tabindex="0" data-rpdel="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 제보 삭제">🗑️</span>' : '')+
       '</button>';
     }
     var drink = isDrink(p);
@@ -2630,6 +2682,15 @@
       el.innerHTML = top + empty + html + (s.length?foot:'');
       Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
+      });
+      /* 🔐 관리자 모드: 목록에서 바로 제보 삭제 */
+      Array.prototype.forEach.call(el.querySelectorAll('[data-rpdel]'), function(b){
+        b.addEventListener('click', function(ev){
+          if(ev && ev.stopPropagation) ev.stopPropagation();
+          if(ev && ev.preventDefault) ev.preventDefault();
+          admDelReport(b.getAttribute('data-rpdel'));
+        });
+        b.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); admDelReport(b.getAttribute('data-rpdel')); } });
       });
       Array.prototype.forEach.call(el.querySelectorAll('[data-act="report"]'), function(b){
         b.addEventListener('click', function(){ openReport(); });
@@ -4136,6 +4197,45 @@
   /* ---------- 한줄평(구글 시트 연동) ---------- */
   var CMT_API = 'https://script.google.com/macros/s/AKfycbxcxjtPZk5ovvxMMFsMAZXVvX051q-NQPdBKxY7OR6DidWeNORhCfn7CxNAZnJgHU0MUA/exec';
   var cmtSeq = 0;
+  var CMT_LAST = null;   /* 지금 상세에 그려진 한줄평 — 관리자 모드 켜짐/꺼짐에 맞춰 삭제 버튼만 다시 그리려고 */
+  /* 🗑️ 내가 쓴 한줄평 삭제 토큰 — 댓글을 등록할 때 서버가 준 토큰을 이 브라우저에만 둔다.
+     서버는 조회(mode=기본·cmtadd)로는 토큰을 내려주지 않으므로, 남의 댓글은 지울 수 없다. */
+  function myCmtMap(){
+    try{ var o = JSON.parse(localStorage.getItem('hm.myComments') || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; }
+  }
+  function myCmtToken(id){ var m = myCmtMap(); return m[String(id)] ? String(m[String(id)]) : ''; }
+  function myCmtSave(id, token){
+    if(!id || !token) return;
+    var m = myCmtMap(); m[String(id)] = String(token);
+    try{ localStorage.setItem('hm.myComments', JSON.stringify(m)); }catch(e){}
+  }
+  function myCmtDrop(id){ var m = myCmtMap(); delete m[String(id)]; try{ localStorage.setItem('hm.myComments', JSON.stringify(m)); }catch(e){} }
+  function cmtAdd(p, nickname, comment){
+    /* mode=cmtadd (GET·JSONP) — 등록과 함께 삭제 토큰을 돌려받는다 */
+    return rpAct('cmtadd', {place_id: p.id, place_name: p.name || '', nickname: nickname, comment: comment});
+  }
+  function cmtAskDelete(c, tok){
+    if(!c || !c.id) return;
+    var admin = (typeof ADM !== 'undefined') && ADM.isOn();
+    var token = admin ? '' : tok;
+    if(!admin && !token){ toast('내가 쓴 한줄평만 지울 수 있어요', 2600); return; }
+    var pid = CMT_LAST ? CMT_LAST.pid : '';
+    var body = String(c.comment || '').replace(/\s+/g, ' ').slice(0, 40);
+    var msg = admin
+      ? '관리자 모드로 이 한줄평을 지울까요?\n\n' + String(c.nickname || '익명') + ' · ' + body
+      : '내가 쓴 이 한줄평을 지울까요?\n\n' + body;
+    if(!window.confirm(msg)) return;
+    var params = admin ? {id: c.id, pin: ADM.pin()} : {id: c.id, token: token};
+    rpAct('cmtdel', params).then(function(res){
+      if(!res || !res.ok){
+        toast((res && res.error) || '삭제하지 못했어요', 3000);
+        return;
+      }
+      myCmtDrop(c.id);
+      toast('한줄평을 삭제했어요 🗑️', 2800);
+      if(pid) cmtLoad(pid, false);
+    }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
+  }
   function cmtFmt(s){
     if(!s) return '';
     var raw = String(s);
@@ -4173,6 +4273,7 @@
     });
   }
   function cmtRender(placeId, comments, fresh){
+    CMT_LAST = {pid: placeId, comments: (comments || []).slice()};
     var list = document.getElementById('cmtList');
     if(!list || list.getAttribute('data-pid') !== placeId) return;
     list.textContent = '';
@@ -4192,6 +4293,16 @@
       var who = document.createElement('b'); who.textContent = String(c.nickname || '익명').slice(0,20);
       var when = document.createElement('span'); when.className = 'cmttime'; when.textContent = cmtFmt(c.created_at);
       meta.appendChild(who); meta.appendChild(when);
+      /* 🗑️ 삭제 버튼 — 내가 쓴 댓글(토큰 보유) 옆이나, 관리자 모드에서 모든 댓글 옆에만 그린다 */
+      var tok = myCmtToken(c.id);
+      if(((typeof ADM !== 'undefined') && ADM.isOn()) || tok){
+        var delB = document.createElement('button');
+        delB.type = 'button'; delB.className = 'cmtdel';
+        delB.textContent = '삭제';
+        delB.setAttribute('aria-label', String(c.nickname || '익명') + '님의 한줄평 삭제');
+        delB.addEventListener('click', function(){ cmtAskDelete(c, tok); });
+        meta.appendChild(delB);
+      }
       var bodyEl = document.createElement('div'); bodyEl.className = 'cmtbody'; bodyEl.textContent = String(c.comment || '').slice(0,300);
       row.appendChild(meta); row.appendChild(bodyEl);
       list.appendChild(row);
@@ -4209,6 +4320,39 @@
       if(!list || list.getAttribute('data-pid') !== placeId) return res;
       cmtRender(placeId, res.comments || [], !!fresh);
       return res;
+    });
+  }
+  /* 예전 방식(no-cors POST)으로 보내고 목록에서 등록을 확인하는 대비책 */
+  function cmtPostThenVerify(p, nick, comment, textEl, hint, resetBtn, defaultHint){
+    hint.textContent = '등록 확인 중…';
+    cmtPost(p, nick, comment).then(function(){
+      textEl.value = '';
+      var tries = 0;
+      (function check(){
+        tries++;
+        cmtLoad(p.id, true).then(function(res){
+          var hit = false;
+          (res.comments || []).some(function(c){
+            if(String(c.comment) === comment && String(c.nickname || '익명') === nick){ hit = true; return true; }
+            return false;
+          });
+          if(hit){
+            resetBtn(); hint.textContent = defaultHint;
+            toast('한줄평을 남겼어요. 고맙습니다!');
+          } else if(tries < 4){
+            setTimeout(check, 1200);
+          } else {
+            resetBtn();
+            hint.textContent = '전송했지만 확인이 늦어지고 있어요. 잠시 뒤 새로고침해 보세요.';
+          }
+        }).catch(function(){
+          if(tries < 4){ setTimeout(check, 1500); }
+          else { resetBtn(); hint.textContent = '등록 확인에 실패했어요. 잠시 뒤 다시 시도해 주세요.'; }
+        });
+      })();
+    }).catch(function(){
+      resetBtn();
+      hint.textContent = '등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
     });
   }
   function cmtBind(p){
@@ -4232,33 +4376,26 @@
       btn.disabled = true; btn.textContent = '등록 중…'; hint.textContent = '등록하고 있어요…';
       try{ localStorage.setItem('hm.nick', nick); }catch(e){}
       var resetBtn = function(){ btn.disabled = false; btn.textContent = '등록'; };
-      cmtPost(p, nick, comment).then(function(){
-        textEl.value = '';
-        hint.textContent = '등록 확인 중…';
-        var tries = 0;
-        (function check(){
-          tries++;
-          cmtLoad(p.id, true).then(function(res){
-            var ok = (res.comments || []).some(function(c){
-              return String(c.comment) === comment && String(c.nickname || '익명') === nick;
-            });
-            if(ok){
-              resetBtn(); hint.textContent = defaultHint;
-              toast('한줄평을 남겼어요. 고맙습니다!');
-            } else if(tries < 4){
-              setTimeout(check, 1200);
-            } else {
-              resetBtn();
-              hint.textContent = '전송했지만 확인이 늦어지고 있어요. 잠시 뒤 새로고침해 보세요.';
-            }
-          }).catch(function(){
-            if(tries < 4){ setTimeout(check, 1500); }
-            else { resetBtn(); hint.textContent = '등록 확인에 실패했어요. 잠시 뒤 다시 시도해 주세요.'; }
-          });
-        })();
-      }).catch(function(){
+      /* 1) 서버가 만든 삭제 토큰까지 받는 JSONP 등록(mode=cmtadd) 을 먼저 시도하고,
+         2) JSONP 가 막힌 환경이면 예전처럼 POST 로 보낸 뒤 목록에서 확인한다. */
+      cmtAdd(p, nick, comment).then(function(res){
+        var err = (res && res.error) || '';
+        if(res && res.ok){
+          if(res.comment && res.comment.id) myCmtSave(res.comment.id, res.comment.token || '');
+          textEl.value = '';
+          resetBtn(); hint.textContent = defaultHint;
+          toast('한줄평을 남겼어요. 고맙습니다!');
+          cmtLoad(p.id, true);
+          return;
+        }
+        if(err === 'network' || err === 'timeout' || err === 'empty'){
+          cmtPostThenVerify(p, nick, comment, textEl, hint, resetBtn, defaultHint);
+          return;
+        }
         resetBtn();
-        hint.textContent = '등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+        hint.textContent = err || '등록하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      }).catch(function(){
+        cmtPostThenVerify(p, nick, comment, textEl, hint, resetBtn, defaultHint);
       });
     });
     cmtLoad(p.id).catch(function(){
@@ -5365,6 +5502,17 @@
   }
   /* ---------- 🗑️ 삭제 비밀번호 확인 창 ---------- */
   function rpPwOpen(p){
+    /* 🔐 관리자 모드: 비밀번호를 다시 묻지 않고 바로 지운다 */
+    if(p && p.id && (typeof ADM !== 'undefined') && ADM.isOn()){
+      if(!window.confirm('‘' + (p.name || '') + '’ 제보를 지울까요?\n\n관리자 모드로 바로 삭제합니다.')) return;
+      rpAct('rpdel', {id: rpSheetId(p), pin: ADM.pin()}).then(function(res){
+        if(!res || !res.ok){ toast((res && res.error) || '삭제하지 못했어요', 3000); return; }
+        closeDetail();
+        reportJsonp().then(function(r2){ if(r2 && r2.ok && r2.reports) applyReports(r2.reports); });
+        toast('제보를 삭제했어요 🗑️', 2800);
+      }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
+      return;
+    }
     RPW_TALK = null;
     RPW = p;
     var d = rpEl('rpPw'); if(!d) return;
@@ -5385,6 +5533,17 @@
   /* 💬 술쟁이 수다 글 삭제 — 같은 비밀번호 창을 수다용으로 비춰 쓴다 */
   function talkPwOpen(p){
     if(!p) return;
+    /* 🔐 관리자 모드: 비밀번호를 다시 묻지 않고 바로 지운다 */
+    if((typeof ADM !== 'undefined') && ADM.isOn()){
+      var t0 = String(p.body || '').replace(/\s+/g, ' ').trim();
+      if(!window.confirm('이 글을 지울까요?\n\n' + t0.slice(0, 40))) return;
+      rpAct('talkdel', {id: p.id, pin: ADM.pin()}).then(function(res){
+        if(!res || !res.ok){ toast((res && res.error) || '삭제하지 못했어요', 3000); return; }
+        toast('글을 삭제했어요 🗑️', 2800);
+        tkLoad();
+      }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
+      return;
+    }
     RPW = null; RPW_TALK = p;
     var d = rpEl('rpPw'); if(!d) return;
     var t = rpEl('rpPwTitle'); if(t) t.textContent = '🗑️ 수다 글 삭제';
@@ -6267,6 +6426,16 @@
     el.appendChild(cm);
     return el;
   }
+  /* 🗑️ 수다 댓글 삭제 — 관리자 모드에서만 */
+  function tkDelComment(pid, cid){
+    if(!ADM.isOn()){ toast('관리자 모드에서만 지울 수 있어요', 2400); return; }
+    if(!window.confirm('이 수다 댓글을 지울까요?')) return;
+    rpAct('tkcmtdel', {id: cid, pin: ADM.pin()}).then(function(res){
+      if(!res || !res.ok){ toast((res && res.error) || '삭제하지 못했어요', 3000); return; }
+      toast('댓글을 삭제했어요 🗑️', 2600);
+      tkLoad();
+    }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
+  }
   function tkPaintComments(box, pid, cmtBtn){
     box.textContent = '';
     var arr = TALK.comments[pid] || [];
@@ -6275,6 +6444,13 @@
       var t = document.createElement('span'); t.className = 't'; t.textContent = tkTime(c.created_at);
       var n = document.createElement('span'); n.className = 'n'; n.textContent = String(c.nickname || tkNickDefault()).slice(0, 20);
       d.appendChild(t); d.appendChild(n);
+      if((typeof ADM !== 'undefined') && ADM.isOn()){
+        var x = document.createElement('button');
+        x.type = 'button'; x.className = 'tkcmtdel'; x.textContent = '삭제';
+        x.setAttribute('aria-label', '이 수다 댓글 삭제');
+        x.addEventListener('click', function(){ tkDelComment(pid, c.id); });
+        d.appendChild(x);
+      }
       d.appendChild(document.createTextNode(String(c.comment || '')));
       box.appendChild(d);
     });
@@ -6972,6 +7148,194 @@
       apply(false, true);
     }
   };
+
+  /* ============================================================
+     🔐 관리자 모드 (v15, 2026-12-14)
+     · 왼쪽 위 [해장] 로고를 5초(5,000ms) 꾹 누르면 비밀번호 창이 뜨고, 서버(mode=adminAuth)가
+       RP_ADMIN_PIN 과 대조해 {ok:true} 를 줄 때만 켜진다 — 비밀번호는 이 파일에 없다.
+     · 켜지면 localStorage hm.admin.v1 = {active:true, pin, expiresAt:지금+30분}.
+       페이지 로드 때·주기 타이머·관리자 동작 직전마다 만료를 확인해 스스로 잠근다.
+     · 켜져 있는 동안 로고에 🔐 배지·초록 테두리가 붙고, 로고를 한 번 탭하면 바로 잠근다.
+     ============================================================ */
+  var ADM = (function(){
+    var KEY = 'hm.admin.v1', HOLD = 5000, TTL = 30 * 60 * 1000;
+    var S = { active:false, pin:'', expiresAt:0 };
+    var tickT = null, holdT = null, pressAt = 0, pressing = false;
+
+    function logoSel(){ return document.getElementById('logoBtn'); }
+    function read(){
+      var ok = false;
+      try{
+        var o = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if(o && o.active && o.pin && Number(o.expiresAt) > Date.now()){
+          S.active = true; S.pin = String(o.pin); S.expiresAt = Number(o.expiresAt); ok = true;
+        }
+      }catch(e){}
+      if(!ok){ S.active = false; S.pin = ''; S.expiresAt = 0; try{ localStorage.removeItem(KEY); }catch(e){} }
+      return ok;
+    }
+    function write(){ try{ localStorage.setItem(KEY, JSON.stringify({active:true, pin:S.pin, expiresAt:S.expiresAt})); }catch(e){} }
+    function paint(){
+      var l = logoSel();
+      if(!l) return;
+      l.classList.toggle('adm', !!S.active);
+      l.setAttribute('aria-label', S.active ? '해장지도 — 관리자 모드 켜짐, 한 번 누르면 잠금' : '해장지도 — 5초 동안 누르면 관리자 모드');
+    }
+    /* 화면에 이미 떠 있는 삭제 버튼을 관리자 상태에 맞춰 다시 그린다 */
+    function repaint(){
+      paint();
+      try{ if(CMT_LAST) cmtRender(CMT_LAST.pid, CMT_LAST.comments); }catch(e){}
+      try{ if(state.view === 'talk') tkRender(); }catch(e){}
+      try{ likeReorder(); }catch(e){}
+    }
+    function arm(){
+      if(tickT){ clearTimeout(tickT); tickT = null; }
+      if(!S.active) return;
+      var left = S.expiresAt - Date.now();
+      if(left <= 0){ lock(true); return; }
+      tickT = setTimeout(function(){ if(S.active && Date.now() >= S.expiresAt) lock(true); else arm(); }, Math.min(left, 60000));
+    }
+    function lock(auto){
+      var was = S.active;
+      S.active = false; S.pin = ''; S.expiresAt = 0;
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      if(tickT){ clearTimeout(tickT); tickT = null; }
+      repaint();
+      if(was && auto) toast('관리자 모드가 30분 지나 자동으로 잠겼어요 🔒', 3800);
+      else if(was) toast('관리자 모드를 껐어요 🔒', 2400);
+    }
+    /* 관리자 동작 직전마다 부른다 — 만료됐으면 그 자리에서 잠근다 */
+    function isOn(){
+      if(!S.active) return false;
+      if(Date.now() >= S.expiresAt){ lock(true); return false; }
+      return true;
+    }
+    function start(pin){
+      S.active = true; S.pin = String(pin || ''); S.expiresAt = Date.now() + TTL;
+      write(); arm(); repaint();
+      toast('관리자 모드 켜짐 🔐 30분 뒤 자동 잠금', 3400);
+    }
+    /* --- 비밀번호 창 --- */
+    function dlg(on){
+      var d = document.getElementById('admPw');
+      if(!d) return;
+      var i = document.getElementById('admPwInput');
+      var m = document.getElementById('admPwMsg');
+      var b = document.getElementById('admPwOk');
+      if(on){
+        if(i) i.value = '';
+        if(m){ m.textContent = '비밀번호는 서버에서 확인해요. 켜 두면 30분 뒤 자동으로 잠깁니다.'; m.className = 'rpwmsg'; }
+        if(b){ b.disabled = false; b.textContent = '들어가기'; }
+        d.classList.add('on');
+        HMNav.open('admin');
+        setTimeout(function(){ if(i && isWide()) i.focus(); }, 200);
+      } else {
+        d.classList.remove('on');
+        HMNav.close('admin');
+      }
+    }
+    function submit(){
+      var i = document.getElementById('admPwInput');
+      var m = document.getElementById('admPwMsg');
+      var b = document.getElementById('admPwOk');
+      var pin = String((i && i.value) || '').replace(/[^0-9]/g, '');
+      if(!pin){
+        if(m){ m.textContent = '비밀번호를 입력해 주세요.'; m.className = 'rpwmsg warn'; }
+        if(i) i.focus();
+        return;
+      }
+      if(b){ b.disabled = true; b.textContent = '확인 중…'; }
+      if(m){ m.textContent = '서버에서 확인하고 있어요…'; m.className = 'rpwmsg'; }
+      rpAct('adminAuth', {pin: pin}).then(function(res){
+        if(res && res.ok){
+          start(pin);
+          dlg(false);
+          return;
+        }
+        if(b){ b.disabled = false; b.textContent = '들어가기'; }
+        if(m){ m.textContent = (res && res.error) || '비밀번호가 맞지 않아요'; m.className = 'rpwmsg warn'; }
+        if(i) i.value = '';
+      }).catch(function(){
+        if(b){ b.disabled = false; b.textContent = '들어가기'; }
+        if(m){ m.textContent = '확인하지 못했어요. 네트워크를 확인해 주세요.'; m.className = 'rpwmsg warn'; }
+      });
+    }
+    /* --- 로고 5초 꾹 누르기 --- */
+    function pressStart(){
+      if(pressing) return;
+      pressing = true; pressAt = Date.now();
+      var l = logoSel(); if(l) l.classList.add('hold');
+      holdT = setTimeout(function(){
+        holdT = null;
+        var l2 = logoSel(); if(l2) l2.classList.remove('hold');
+        if(S.active){ toast('관리자 모드가 이미 켜져 있어요 🔐', 2200); return; }
+        try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+        dlg(true);
+      }, HOLD);
+    }
+    function pressEnd(){
+      var l = logoSel();
+      if(holdT){ clearTimeout(holdT); holdT = null; }
+      if(l) l.classList.remove('hold');
+      if(!pressing) return;
+      pressing = false;
+      var held = Date.now() - pressAt;
+      if(held >= HOLD) return;                                  /* 5초를 채워 비밀번호 창이 열렸다 */
+      if(S.active && held < 1200){ lock(false); return; }        /* 켜져 있을 때 한 번 탭 = 즉시 잠금 */
+    }
+    function bind(){
+      var l = logoSel();
+      if(l){
+        l.addEventListener('pointerdown', function(ev){ if(ev && ev.button != null && ev.button > 0) return; pressStart(); });
+        l.addEventListener('pointerup', pressEnd);
+        l.addEventListener('pointercancel', function(){
+          if(holdT){ clearTimeout(holdT); holdT = null; }
+          pressing = false;
+          if(l) l.classList.remove('hold');
+        });
+        l.addEventListener('pointerleave', function(){
+          if(holdT){ clearTimeout(holdT); holdT = null; }
+          pressing = false;
+          if(l) l.classList.remove('hold');
+        });
+        l.addEventListener('contextmenu', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); });
+        l.addEventListener('dragstart', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); });
+        /* iOS 길게 누르기: 글자 선택·이미지 저장 메뉴·확대 방지 */
+        l.addEventListener('touchstart', function(ev){ if(ev && ev.cancelable) ev.preventDefault(); }, {passive:false});
+      }
+      var ok = document.getElementById('admPwOk');
+      var cc = document.getElementById('admPwCancel');
+      var inp = document.getElementById('admPwInput');
+      var box = document.getElementById('admPw');
+      if(ok) ok.addEventListener('click', submit);
+      if(cc) cc.addEventListener('click', function(){ dlg(false); });
+      if(inp) inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); submit(); } });
+      if(box) box.addEventListener('click', function(ev){ if(ev.target === box) dlg(false); });
+      HMNav.register({ admin: function(){ dlg(false); } });
+    }
+    function init(){ read(); paint(); arm(); bind(); }
+    return {
+      init: init,
+      isOn: isOn,
+      pin: function(){ return isOn() ? S.pin : ''; },
+      lock: lock,
+      open: function(){ dlg(true); },
+      repaint: repaint
+    };
+  })();
+  /* 🔐 관리자 모드: 제보 삭제(목록·상세 공통) */
+  function admDelReport(id){
+    if(!ADM.isOn() || !id) return;
+    var rec = findItem(id);
+    var nm = rec && rec.p ? rec.p.name : '';
+    if(!window.confirm((nm ? '‘' + nm + '’ ' : '') + '제보를 지울까요?\n\n관리자 모드로 바로 삭제합니다.')) return;
+    rpAct('rpdel', {id: id, pin: ADM.pin()}).then(function(res){
+      if(!res || !res.ok){ toast((res && res.error) || '삭제하지 못했어요', 3000); return; }
+      toast('제보를 삭제했어요 🗑️', 2800);
+      reportJsonp().then(function(r2){ if(r2 && r2.ok && r2.reports) applyReports(r2.reports); });
+    }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
+  }
+  ADM.init();
 
   // 목록은 먼저 그리고, Kakao Maps SDK 가 준비되면 지도를 켠다
   apply(false, true);
