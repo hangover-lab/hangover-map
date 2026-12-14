@@ -310,6 +310,36 @@
     content:''; position:absolute; top:-1px; right:-1px; width:8px; height:8px; border-radius:50%;
     background:var(--gochu); border:1.5px solid var(--bg);
   }
+  /* ---------- ✕ 검색 지우기 (검색 중 상시 노출) ----------
+     검색어는 목록을 계속 거르고 있는데 지우개(×)는 검색 바 안에만 있어, 바를 닫으면
+     검색을 풀 방법이 사라졌다. 검색어가 남아 있는 동안에는 권역 줄과 목록 머리말에
+     지우개를 늘 띄워 한 번에 검색을 풀 수 있게 한다. */
+  .sqkill{
+    flex:0 0 auto; width:30px; height:32px; border-radius:999px; padding:0;
+    border:1px solid color-mix(in srgb, var(--gochu) 42%, var(--line));
+    background:var(--gochu-soft); color:var(--gochu);
+    display:inline-grid; place-items:center; font-size:13px; font-weight:900; line-height:1;
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  .sqkill[hidden]{display:none !important}
+  .sqkill:active{transform:scale(.95)}
+  .qkill{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:2px; height:25px; padding:0 9px;
+    border-radius:999px; border:1px solid color-mix(in srgb, var(--gochu) 45%, var(--line));
+    background:var(--gochu-soft); color:var(--gochu);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    font-size:11px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; cursor:pointer;
+  }
+  .qkill[hidden]{display:none !important}
+  .qkill:active{transform:scale(.96)}
+  /* 머리말은 [숫자 · 검색어(말줌임) · 권역] + ✕ 지우기 한 줄 —
+     검색어가 아무리 길어도 권역은 잘리지 않고, 검색어만 말줌임으로 깎인다 */
+  .sidehead .t, .lhead .lt{display:flex; align-items:center; min-width:0}
+  .sidehead .t>.tx, .lhead .lt>.ltx{flex:0 0 auto; white-space:nowrap}
+  .sidehead .t>.lq, .lhead .lt>.lq{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sidehead .t>.lq[hidden], .lhead .lt>.lq[hidden]{display:none !important}
+  .sidehead .t>.lz, .lhead .lt>.lz{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sidehead .t>.qkill, .lhead .lt>.qkill{margin-left:7px}
   .searchrow{display:flex; align-items:center; gap:6px; min-width:0}
   .searchrow[hidden]{display:none !important}
   .sinput{position:relative; flex:1 1 auto; display:flex; align-items:center; min-width:0}
@@ -715,7 +745,7 @@
   .lhead{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
     height:52px; padding:0 14px}
   .lhead .lt{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.02em;
-    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    min-width:0; overflow:hidden; white-space:nowrap}
   .lhead .lt b{color:var(--ink); font-size:14.5px; font-variant-numeric:tabular-nums}
   .lhead .lacts{flex:0 0 auto; display:flex; align-items:center; gap:6px}
   .lhead .nearbtn{height:34px; padding:0 11px; font-size:11.5px}
@@ -1404,6 +1434,7 @@
       <button class="sqbtn" id="searchMini" type="button" aria-label="상호명·메뉴·지역 검색 열기" title="상호명·메뉴·지역 검색" aria-expanded="false" aria-controls="searchRow">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       </button>
+      <button class="sqkill" id="qKill" type="button" hidden aria-label="검색어 지우기" title="검색어 지우기">✕</button>
     </div>
     <div class="filterline">
       <span class="flabel">종류</span>
@@ -1424,7 +1455,7 @@
   <main class="layout">
     <aside class="side" aria-label="가게 목록">
       <div class="sidehead">
-        <div class="t"><b id="sideCount">···</b>곳 <span class="s" id="sideLabel">전체</span></div>
+        <div class="t"><span class="tx"><b id="sideCount">···</b>곳 · </span><span class="lq" id="sideQ" hidden></span><span class="lz s" id="sideLabel">전체</span><button class="qkill" id="sideClear" type="button" hidden aria-label="검색어 지우기" title="검색어 지우기">✕ 지우기</button></div>
         <button class="nearbtn" id="nearBtnS" type="button" aria-pressed="false" title="내 위치에서 가까운 순으로 보기">📍 내 주변</button>
       </div>
       <div class="list" id="sideList"></div>
@@ -1515,7 +1546,7 @@
   <div class="sheetbar" id="sheetBar">
     <div class="grabzone" id="listGrab" aria-hidden="true"><i></i></div>
     <div class="lhead">
-      <div class="lt"><b id="sheetCount">···</b>곳 · <span id="sheetLabel">전체</span></div>
+      <div class="lt"><span class="ltx"><b id="sheetCount">···</b>곳 · </span><span class="lq" id="sheetQ" hidden></span><span class="lz" id="sheetLabel">전체</span><button class="qkill" id="sheetClear" type="button" hidden aria-label="검색어 지우기" title="검색어 지우기">✕ 지우기</button></div>
       <div class="lacts">
         <button class="nearbtn" id="nearBtnM" type="button" aria-pressed="false" title="내 위치에서 가까운 순으로 보기">📍 내 주변</button>
         <button class="lbtn" id="sheetToggle" type="button" aria-expanded="false" aria-controls="mobileList">목록 보기 ▲</button>
@@ -1999,7 +2030,7 @@
   }
 
   /* ---------- state ---------- */
-  var state = { view:'map', hcat:'all', zone:'all', kind:'all', q:'', sel:null, theme:'light', list:[], hlist:[], near:false, pos:null };
+  var state = { view:'map', hcat:'all', zone:'all', kind:'all', q:'', sel:null, theme:'light', list:[], hlist:[], near:false, pos:null, qZoneBack:null };
   /* 예전 주소·저장값의 'domestic'/'world'처럼 지금 칩에 없는 권역은 '전체'로 안전하게 되돌린다 */
   if(!zoneOk(state.zone)) state.zone = 'all';
   if(!kindOk(state.kind)) state.kind = 'all';   /* 옛 값이 남아 있어도 칩에 있는 값만 */
@@ -2122,17 +2153,28 @@
   function filtered(){
     var q = qNow();
     return pooled().filter(function(p){
-      var rep = isReport(p);
-      /* 🔍 검색어가 있으면 종류·권역 칩과 상관없이 이름·메뉴·지역·주소에서 찾는다
-         — 칩이 걸려 있어도 방금 올라온 제보나 다른 종류의 가게가 빠지지 않게 */
-      if(q) return placeHit(p, q);
-      if(state.zone!=='all' && zoneOf(p)!==state.zone) return false;
-      /* 🔥 오늘의해장 = 숙취남 해장집 + 해장 제보 / 🍺 오늘의음주 = 숙취남 음주집 + 음주 제보
-         (지도 핀은 분류 색 그대로 — 🔥 빨강 / 🍺 보라, 목록에서는 스탬프·🙋 배지로 구분) */
-      if(state.kind==='hang') return rep ? reportKind(p) !== 'drink' : !isDrink(p);
-      if(state.kind==='drink') return rep ? reportKind(p) === 'drink' : isDrink(p);
-      return true;
+      /* 🔍 검색어가 있으면 상호명·메뉴·지역·주소에서 찾고, 거기에 지금 고른 권역·종류를
+         함께 건다 — 목록 머리말에 보이는 권역/종류와 실제 결과가 엇갈리지 않게.
+         (권역 안에 없는데 전체에는 있으면 목록에서 '전체에서 보기'로 한 번에 넓힌다) */
+      if(q) return placeHit(p, q) && zoneHit(p) && kindHit(p);
+      if(!zoneHit(p)) return false;
+      return kindHit(p);
     });
+  }
+  /* 🔥/🍺 종류 판정 — 칩 필터와 검색 필터가 같은 기준을 쓰도록 한 곳에 둔다 */
+  function kindHit(p){
+    var rep = isReport(p);
+    if(state.kind==='hang') return rep ? reportKind(p) !== 'drink' : !isDrink(p);
+    /* 🔥 오늘의해장 = 숙취남 해장집 + 해장 제보 / 🍺 오늘의음주 = 숙취남 음주집 + 음주 제보
+       (지도 핀은 분류 색 그대로 — 🔥 빨강 / 🍺 보라, 목록에서는 스탬프·🙋 배지로 구분) */
+    if(state.kind==='drink') return rep ? reportKind(p) === 'drink' : isDrink(p);
+    return true;
+  }
+  function zoneHit(p){ return state.zone==='all' || zoneOf(p)===state.zone; }
+  /* 검색어만 걸고 권역·종류를 풀면 몇 곳인지 — 좁힌 칩 때문에 0곳일 때 '전체에서 보기' 안내용 */
+  function qOnlyCount(){
+    var q = qNow(); if(!q) return 0;
+    return pooled().filter(function(p){ return placeHit(p, q); }).length;
   }
 
   /* ---------- 🏠 방구석 해장 (지도 핀 없는 편) ---------- */
@@ -2348,13 +2390,13 @@
   function setZone(z){
     if(!zoneOk(z)) z = 'all';   /* 칩에 없는 값(예전 링크의 domestic·world)은 전체로 */
     if(state.zone===z) return;
-    state.zone = z; syncChips(); apply(true);
+    state.zone = z; state.qZoneBack = null; syncChips(); apply(true);
     listScrollTop();
   }
   function setKind(k){
     if(!kindOk(k)) k = 'all';   /* 칩에 없는 값(옛 링크의 'report' 등)은 전체로 */
     if(state.kind===k) return;
-    state.kind = k;
+    state.kind = k; state.qZoneBack = null;
     syncChips(); apply(true);
     listScrollTop();
   }
@@ -2387,6 +2429,15 @@
       b.classList.toggle('on', !!q);
       b.setAttribute('aria-expanded', String(open));
     });
+    /* 🔍 지우개는 검색어가 남아 있는 동안 늘 보이게:
+       · 권역 줄의 검색 버튼 옆 ✕ — 검색 바를 닫으면 여기서 바로 지운다
+       · 목록 머리말(모바일 시트·데스크톱 사이드바)의 ✕ 지우기 — 목록을 보다가 바로 지운다 */
+    var kill = document.getElementById('qKill');
+    if(kill) kill.hidden = !(q && !open);
+    ['sideClear','sheetClear'].forEach(function(id){
+      var b = document.getElementById(id);
+      if(b) b.hidden = !q;
+    });
     var c = document.getElementById('qCount');
     if(c){
       if(q){ c.textContent = searchCount() + searchUnit(); c.hidden = false; }
@@ -2414,9 +2465,25 @@
   function clearSearch(focus){
     state.q = '';
     if(qEl) qEl.value = '';
+    /* '전체에서 보기'로 넓혔던 검색을 지우면, 보던 권역으로 다시 돌아온다 */
+    if(state.qZoneBack){
+      if(zoneOk(state.qZoneBack)) state.zone = state.qZoneBack;
+      state.qZoneBack = null;
+      syncChips();
+    }
     refresh(true);
     updateSearchUI();
     if(focus && qEl){ try{ qEl.focus(); }catch(e){} }
+  }
+  /* 🔍 지금 고른 권역·종류 안에 검색 결과가 없고 전체에는 있을 때 — 검색어는 그대로 두고
+     칩을 풀어 전체에서 보여 준다. 지우기를 누르면 보던 권역으로 돌아오게 기억해 둔다. */
+  function widenSearch(){
+    if(state.zone!=='all' && zoneOk(state.zone)) state.qZoneBack = state.zone;
+    state.zone = 'all';
+    state.kind = 'all';
+    syncChips();
+    apply(true);
+    listScrollTop();
   }
 
   /* ---------- list ---------- */
@@ -2506,11 +2573,24 @@
     var html = s.map(rowHtml).join('');
     var qt = qText();
     var foot = '<div class="listfoot">해장력 별점은 1시간에 <b>0.01%</b> 떨어지면 별 하나(숙취남 기준, 5점 만점)입니다. 목록은 ❤️ 인정이 많은 순서로 놓았고, 인정이 같으면 🙋 술쟁이 제보 → 🔥 오늘의해장 → 🍺 오늘의음주 차례, 그 안에서 해장력 별표·조회수가 많은 순서예요. 🔥 <b>오늘의해장</b>은 숙취남이 음주측정기로 해장력을 잰 편, 🍺 <b>오늘의음주</b>는 수치 없이 술·안주가 좋은 집으로 소개한 편이에요. 술쟁이 제보는 지도에서 분류 색 핀(🔥 해장 빨강 · 🍺 음주 보라)으로 뜨고, 목록에서는 🙋 배지로 구분해요. 수치는 영상 엔딩 카드에 남은 값 그대로입니다. ‘권역’은 영상 속 지역까지만 확인된 곳, ‘영상만’은 상호·위치가 아직 확인되지 않은 곳입니다.</div>';
-    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : '🍲')+'</b>'+(qt
-      ? '“'+esc(qt)+'” 검색 결과가 없어요.<br>상호명·메뉴·지역을 다른 말로 찾아보거나 ×로 지워 보세요.<br><span class="emuted">이 지역은 아직 모으는 중이에요 — 알고 있는 집이 있으면 첫 제보를 남겨 주세요.</span><br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>'
-      : (state.zone!=='all' && !zonePlaceCount(state.zone)
-        ? '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요.<br>다른 권역을 골라 보거나, 알고 있는 집이 있으면 첫 제보를 남겨 주세요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>'
-        : '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요. 이 지역은 아직 모으는 중이에요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>'))+'</div>';
+    /* 검색이 지금 권역·종류 안에서 0곳인데 전체에는 있을 때 — 한 번에 넓힐 수 있게 안내 */
+    var wide = (qt && !s.length) ? qOnlyCount() : 0;
+    var narrowed = (state.zone!=='all' || state.kind!=='all');
+    var emptyTail;
+    if(qt){
+      emptyTail = '“'+esc(qt)+'” 검색 결과가 없어요.<br>' +
+        (wide>0 && narrowed
+          ? '<b>'+esc(zoneLabel(state.zone))+(state.kind!=='all' ? ' · '+esc(kindLabel(state.kind)) : '')+'</b>에는 없고, 전체에서는 <b>'+wide+'곳</b> 있어요.<br>'
+          : '상호명·메뉴·지역을 다른 말로 찾아보거나 목록 머리말의 <b>✕ 지우기</b>로 검색을 풀어 보세요.<br>') +
+        '<span class="emuted">이 지역은 아직 모으는 중이에요 — 알고 있는 집이 있으면 첫 제보를 남겨 주세요.</span><br>' +
+        ((wide>0 && narrowed) ? '<button class="ebtn" type="button" data-act="widen">전체에서 '+wide+'곳 보기</button>' : '') +
+        '<button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>';
+    } else if(state.zone!=='all' && !zonePlaceCount(state.zone)){
+      emptyTail = '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요.<br>다른 권역을 골라 보거나, 알고 있는 집이 있으면 첫 제보를 남겨 주세요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>';
+    } else {
+      emptyTail = '조건에 맞는 가게가 없어요.<br>필터를 풀어 보세요. 이 지역은 아직 모으는 중이에요.<br><button class="ebtn" type="button" data-act="report">🙋 술쟁이 제보</button>';
+    }
+    var empty = '<div class="empty'+(s.length?'':' on')+'"><b>'+(qt ? '🔍' : '🍲')+'</b>'+emptyTail+'</div>';
     ['sideList','mobileList'].forEach(function(id){
       var el = document.getElementById(id);
       var top = qt ? '' :
@@ -2523,6 +2603,9 @@
       });
       Array.prototype.forEach.call(el.querySelectorAll('[data-act="report"]'), function(b){
         b.addEventListener('click', function(){ openReport(); });
+      });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-act="widen"]'), function(b){
+        b.addEventListener('click', function(){ widenSearch(); });
       });
     });
     updateFab();
@@ -3005,13 +3088,14 @@
     var f = fitBoundsOf(list);
     if(!f){
       /* 핀이 하나도 없는 권역(지금은 제주 0곳)을 골랐을 때 — 지도는 그 권역 중심으로 옮기고
-         안내 문구는 apply가 띄운다(목록에도 빈 안내가 깔린다). */
+         안내 문구는 apply가 띄운다(목록에도 빈 안내가 깔린다).
+         검색 중 0곳일 때는 지도를 움직이지 않는다 — 보던 자리를 지키고 안내만 띄운다. */
       var zc = ZONE_CENTER[state.zone];
-      if(zc && kmReady()){
+      if(!qNow() && zc && kmReady()){
         map.setLevel(ZONE_EMPTY_LV, {animate:false});
         map.setCenter(new kakao.maps.LatLng(zc[0], zc[1]));
       }
-      showMapNote('이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.');
+      showMapNote(qNow() ? searchNoPinNote(0) : '이 필터에는 지도에 찍을 위치가 없어요. 목록에서 영상을 확인해 보세요.');
       return;
     }
     var pts = f.pts, wide = f.wide, fitB = f.fitB;
@@ -3292,37 +3376,32 @@
   }
 
   /* ---------- apply filters ---------- */
-  /* 목록 머리말 — 검색 중에는 칩 대신 검색어만 (검색은 칩과 상관없이 전체에서 찾는다) */
+  /* 목록 머리말 — 지금 걸린 검색어·권역·종류를 함께 보여 준다
+     (검색어는 권역·종류 칩과 함께 걸리므로 라벨도 칩과 같은 값을 쓴다).
+     검색어(#sideQ·#sheetQ)와 권역(#sideLabel·#sheetLabel)을 따로 그려,
+     폰 폭에서 말줌임이 생겨도 권역이 잘리지 않게 한다. */
   function listLabel(){
-    var parts = [];
-    if(qText()) parts.push('🔍 “'+qText()+'”');
-    else {
-      parts.push(zoneLabel(state.zone));
-      if(state.kind!=='all') parts.push(kindLabel(state.kind));
-    }
+    var parts = [zoneLabel(state.zone)];
+    if(state.kind!=='all') parts.push(kindLabel(state.kind));
     if(state.near && state.pos) parts.push('가까운 순');
     return parts.join(' · ');
   }
+  /* 🔍 검색 결과가 지도에 찍히지 않을 때의 한 줄 안내 — apply와 fitTo가 같은 문장을 쓰게
+     한 곳에 둔다(늦게 도는 relayout 이 예전 안내로 덮어쓰는 일도 없어진다) */
+  function searchNoPinNote(n){
+    var qt = qText();
+    if(!qt) return '';
+    if(n) return '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+n+'곳</b> — 지도에 찍힌 곳은 없어요. 목록에서 확인하세요.';
+    var wider = qOnlyCount();
+    if(wider) return '🔍 <b>“'+esc(qt)+'”</b> — <b>'+esc(zoneLabel(state.zone))+(state.kind!=='all' ? ' · '+esc(kindLabel(state.kind)) : '')+'</b>에는 없어요. 전체에서는 <b>'+wider+'곳</b> — 목록의 <b>전체에서 보기</b>를 눌러 보세요.';
+    return '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.';
+  }
+  function qLabel(){
+    var q = qText();
+    return q ? '🔍 “'+q+'” · ' : '';
+  }
   function apply(animateFit, initial, skipView){
     if(!zoneOk(state.zone)) state.zone = 'all';   /* 모르는 권역 값은 전체로 폴백 */
-    /* 🔍 검색 결과가 권역 칩과 어긋나지 않게 맞춘다 — 검색은 칩과 상관없이 전체에서 찾으므로
-       결과가 지금 권역(해외 포함) 밖이면 칩도 함께 되돌려 목록과 칩이 엇갈리지 않게 한다. */
-    if(qNow()){
-      var qList = filtered();
-      if(qList.length){
-        if(SHOW_WORLD){
-          var wcount = qList.filter(isOverseas).length;
-          if(wcount === 0 && state.zone === 'world') state.zone = 'all';
-          else if(wcount === qList.length && state.zone !== 'world') state.zone = 'world';
-        }
-        if(state.zone !== 'all' && state.zone !== 'world'){
-          var inZone = false;
-          for(var qi=0;qi<qList.length;qi++){ if(zoneOf(qList[qi]) === state.zone){ inZone = true; break; } }
-          if(!inZone) state.zone = 'all';
-        }
-        syncChips();
-      }
-    }
     var list = filtered();
     activeIds = {};
     list.forEach(function(p){ if(markers[p.id] || areaMarkers[p.id]) activeIds[p.id] = true; });
@@ -3367,9 +3446,7 @@
         var qt = qText();
         var zN = zonePlaceCount(state.zone);
         showMapNote(qt
-          ? (list.length
-            ? '🔍 <b>“'+esc(qt)+'”</b>에 맞는 <b>'+list.length+'곳</b> — 지도에 찍힌 곳은 없어요. 목록에서 확인하세요.'
-            : '🔍 <b>“'+esc(qt)+'”</b> 검색 결과가 없어요. 다른 말로 찾아보세요.')
+          ? searchNoPinNote(list.length)
           : (state.zone!=='all' && !zN
             ? '<b>'+esc(zoneLabel(state.zone))+'</b>에는 아직 등록된 가게가 없어요 — 알고 있는 집이 있으면 <b>🙋 술쟁이 제보</b>로 알려 주세요'
             : '이 조건에는 지도에 찍을 위치가 없어요. 필터를 풀거나 목록을 확인하세요.'));
@@ -3382,6 +3459,13 @@
     document.getElementById('sideLabel').textContent = listLabel();
     document.getElementById('sheetCount').textContent = cnt(list.length);
     document.getElementById('sheetLabel').textContent = listLabel();
+    var ql = qLabel();
+    ['sideQ','sheetQ'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      el.textContent = ql;
+      el.hidden = !ql;
+    });
     updateSearchUI();
   }
 
@@ -6392,6 +6476,7 @@
     /* 탭을 바꾸면 검색은 접고 검색어도 비운다 — 다른 탭에서 빈 목록이 뜨는 걸 막는다 */
     if(state.q || searchOpen()){
       state.q = '';
+      state.qZoneBack = null;
       if(qEl) qEl.value = '';
       closeSearch();
     }
@@ -6453,6 +6538,11 @@
   });
   document.getElementById('qClose').addEventListener('click', closeSearch);
   document.getElementById('qClr').addEventListener('click', function(){ clearSearch(true); });
+  /* 검색어가 남아 있는 동안 늘 노출되는 지우개 — 권역 줄 ✕와 목록 머리말의 ✕ 지우기 */
+  ['qKill','sideClear','sheetClear'].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.addEventListener('click', function(){ clearSearch(false); });
+  });
   qEl.addEventListener('input', function(){
     var wrap = document.getElementById('sinputWrap');
     if(wrap) wrap.classList.toggle('has', !!qEl.value);
