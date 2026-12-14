@@ -155,6 +155,22 @@
     -webkit-tap-highlight-color:transparent;
   }
   .cmtdel:active{transform:scale(.94)}
+  /* ✏️ 한줄평 수정 — 관리자 모드에서만 그려진다 */
+  .cmtedit{
+    flex:0 0 auto; margin-left:6px; padding:1px 8px; border-radius:999px; cursor:pointer;
+    border:1px solid color-mix(in srgb, var(--ink-2) 26%, var(--line)); background:var(--card);
+    color:var(--ink-2); font-size:10px; font-weight:800; letter-spacing:0; line-height:1.6;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cmtedit:active{transform:scale(.94)}
+  /* ✏️ 한줄평 수정 창 */
+  .rpwbox textarea{
+    width:100%; box-sizing:border-box; font-family:inherit; font-size:16px; letter-spacing:0; text-align:left;
+    color:var(--ink); background:var(--card-2); border:1px solid var(--line); border-radius:11px;
+    padding:10px 12px; outline:none; resize:vertical; min-height:76px; max-height:180px; line-height:1.5;
+    -webkit-appearance:none; appearance:none;
+  }
+  .rpwbox textarea:focus{border-color:#059669; box-shadow:0 0 0 3px rgba(5,150,105,.15)}
   /* 🗑️ 수다 댓글 삭제 (관리자 모드) */
   .tkcmtdel{
     float:right; margin-left:6px; padding:0 2px; border:0; background:none; cursor:pointer;
@@ -1653,6 +1669,20 @@
     <div class="rpwbtns">
       <button class="btn ghost" id="admPwCancel" type="button">취소</button>
       <button class="btn danger" id="admPwOk" type="button">들어가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✏️ 관리자 모드 한줄평 수정 — 이미 등록된 한줄평 내용을 고친다 -->
+<div class="rpw" id="cmtEdit" role="dialog" aria-modal="true" aria-label="한줄평 수정">
+  <div class="rpwbox">
+    <h3>✏️ 한줄평 수정</h3>
+    <div class="rpwmeta" id="cmtEditMeta"></div>
+    <textarea id="cmtEditText" maxlength="300" rows="4" aria-label="한줄평 내용"></textarea>
+    <div class="rpwmsg" id="cmtEditMsg"></div>
+    <div class="rpwbtns">
+      <button class="btn ghost" id="cmtEditCancel" type="button">취소</button>
+      <button class="btn danger" id="cmtEditOk" type="button">저장</button>
     </div>
   </div>
 </div>
@@ -4244,6 +4274,71 @@
       if(pid) cmtLoad(pid, false);
     }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
   }
+  /* ✏️ 관리자 모드: 이미 등록된 한줄평 내용 고치기 (v16) */
+  var CMT_EDIT = null;   /* {id, nickname, before} — 수정 창이 열려 있는 동안만 */
+  function cmtEditEl(id){ return document.getElementById(id); }
+  function cmtEditOpen(c){
+    if(!c || !c.id) return;
+    if(!((typeof ADM !== 'undefined') && ADM.isOn())){ toast('관리자 모드에서만 고칠 수 있어요', 2600); return; }
+    var d = cmtEditEl('cmtEdit'); if(!d) return;
+    CMT_EDIT = {id: String(c.id), nickname: String(c.nickname || '익명'), before: String(c.comment || '')};
+    var m = cmtEditEl('cmtEditMeta');
+    if(m) m.textContent = CMT_EDIT.nickname + '님의 한줄평을 고쳐요. 저장하면 바로 모든 방문자 화면에 반영됩니다.';
+    var t = cmtEditEl('cmtEditText');
+    if(t) t.value = CMT_EDIT.before;
+    var msg = cmtEditEl('cmtEditMsg');
+    if(msg){ msg.textContent = ''; msg.className = 'rpwmsg'; }
+    var b = cmtEditEl('cmtEditOk');
+    if(b){ b.disabled = false; b.textContent = '저장'; }
+    d.classList.add('on');
+    HMNav.open('cmtedit');
+    setTimeout(function(){ if(t && isWide()) t.focus(); }, 200);
+  }
+  function cmtEditClose(){
+    var d = cmtEditEl('cmtEdit');
+    if(d) d.classList.remove('on');
+    HMNav.close('cmtedit');
+    CMT_EDIT = null;
+  }
+  function cmtEditSubmit(){
+    if(!CMT_EDIT) return;
+    if(!((typeof ADM !== 'undefined') && ADM.isOn())){ cmtEditClose(); toast('관리자 모드가 꺼졌어요. 다시 켜 주세요', 2800); return; }
+    var t = cmtEditEl('cmtEditText');
+    var msg = cmtEditEl('cmtEditMsg');
+    var b = cmtEditEl('cmtEditOk');
+    var v = String((t && t.value) || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if(!v){
+      if(msg){ msg.textContent = '내용을 입력해 주세요.'; msg.className = 'rpwmsg warn'; }
+      if(t) t.focus();
+      return;
+    }
+    if(v === CMT_EDIT.before){ cmtEditClose(); return; }   /* 바뀐 게 없으면 그냥 닫는다 */
+    var id = CMT_EDIT.id, pid = CMT_LAST ? CMT_LAST.pid : '';
+    if(b){ b.disabled = true; b.textContent = '저장 중…'; }
+    if(msg){ msg.textContent = '서버에 저장하고 있어요…'; msg.className = 'rpwmsg'; }
+    rpAct('cmtedit', {id: id, comment: v, pin: ADM.pin()}).then(function(res){
+      if(!res || !res.ok){
+        if(b){ b.disabled = false; b.textContent = '저장'; }
+        if(msg){ msg.textContent = (res && res.error) || '고치지 못했어요'; msg.className = 'rpwmsg warn'; }
+        return;
+      }
+      cmtEditClose();
+      toast('한줄평을 고쳤어요 ✏️', 2600);
+      if(pid) cmtLoad(pid, false);
+    }).catch(function(){
+      if(b){ b.disabled = false; b.textContent = '저장'; }
+      if(msg){ msg.textContent = '저장하지 못했어요. 네트워크를 확인해 주세요.'; msg.className = 'rpwmsg warn'; }
+    });
+  }
+  function cmtEditBind(){
+    var ok = cmtEditEl('cmtEditOk'), cc = cmtEditEl('cmtEditCancel'), box = cmtEditEl('cmtEdit');
+    if(ok) ok.addEventListener('click', cmtEditSubmit);
+    if(cc) cc.addEventListener('click', cmtEditClose);
+    if(box) box.addEventListener('click', function(ev){ if(ev.target === box) cmtEditClose(); });
+    var t = cmtEditEl('cmtEditText');
+    if(t) t.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)){ ev.preventDefault(); cmtEditSubmit(); } });
+    HMNav.register({ cmtedit: function(){ cmtEditClose(); } });
+  }
   function cmtFmt(s){
     if(!s) return '';
     var raw = String(s);
@@ -4304,7 +4399,19 @@
       /* 🗑️ 삭제 버튼 — 내가 쓴 댓글(토큰 보유) 옆이나, 관리자 모드에서 모든 댓글 옆에만 그린다
          (var 은 함수 스코프라 클로저가 마지막 줄을 가리키지 않도록 IIFE 로 묶는다) */
       var tok = myCmtToken(c.id);
-      if(((typeof ADM !== 'undefined') && ADM.isOn()) || tok){
+      var admNow = ((typeof ADM !== 'undefined') && ADM.isOn());
+      /* ✏️ 수정 — 관리자 모드에서만. 클로저가 마지막 줄을 가리키지 않도록 IIFE 로 고정한다 */
+      if(admNow){
+        var edB = document.createElement('button');
+        edB.type = 'button'; edB.className = 'cmtedit';
+        edB.textContent = '수정';
+        edB.setAttribute('aria-label', String(c.nickname || '익명') + '님의 한줄평 수정');
+        (function(cm){
+          edB.addEventListener('click', function(){ cmtEditOpen(cm); });
+        })(c);
+        meta.appendChild(edB);
+      }
+      if(admNow || tok){
         var delB = document.createElement('button');
         delB.type = 'button'; delB.className = 'cmtdel';
         delB.textContent = '삭제';
@@ -7193,11 +7300,13 @@
      · 켜지면 localStorage hm.admin.v1 = {active:true, pin, expiresAt:지금+30분}.
        페이지 로드 때·주기 타이머·관리자 동작 직전마다 만료를 확인해 스스로 잠근다.
      · 켜져 있는 동안 로고에 🔐 배지·초록 테두리가 붙고, 로고를 한 번 탭하면 바로 잠근다.
+       (v16, 2026-12-14: pointerup 이 오지 않는 iOS 를 위해 touchend·click·pointercancel 까지 받고,
+        켜진 상태에서는 짧은 탭·길게 누르기·제스처 취소 모두 잠금으로 처리한다.)
      ============================================================ */
   var ADM = (function(){
     var KEY = 'hm.admin.v1', HOLD = 5000, TTL = 30 * 60 * 1000;
     var S = { active:false, pin:'', expiresAt:0 };
-    var tickT = null, holdT = null, pressAt = 0, pressing = false;
+    var tickT = null, holdT = null, pressAt = 0, pressing = false, holdFired = false;
 
     function logoSel(){ return document.getElementById('logoBtn'); }
     function read(){
@@ -7250,7 +7359,7 @@
     function start(pin){
       S.active = true; S.pin = String(pin || ''); S.expiresAt = Date.now() + TTL;
       write(); arm(); repaint();
-      toast('관리자 모드 켜짐 🔐 30분 뒤 자동 잠금', 3400);
+      toast('관리자 모드 켜짐 🔐 로고를 한 번 누르면 꺼져요', 3400);
     }
     /* --- 비밀번호 창 --- */
     function dlg(on){
@@ -7297,48 +7406,57 @@
         if(m){ m.textContent = '확인하지 못했어요. 네트워크를 확인해 주세요.'; m.className = 'rpwmsg warn'; }
       });
     }
-    /* --- 로고 5초 꾹 누르기 --- */
+    /* --- 로고 누르기: 켜져 있으면 한 번 눌러 끄기, 꺼져 있으면 5초 꾹 눌러 켜기 --- */
     function pressStart(){
+      /* 앞선 누름이 끝 이벤트 없이 남아 있으면(스크롤 취소 등) 새 누름을 막지 않게 정리한다 */
+      if(pressing && Date.now() - pressAt > HOLD + 2000) pressing = false;
       if(pressing) return;
-      pressing = true; pressAt = Date.now();
+      pressing = true; pressAt = Date.now(); holdFired = false;
       var l = logoSel(); if(l) l.classList.add('hold');
       holdT = setTimeout(function(){
-        holdT = null;
+        holdT = null; holdFired = true;
         var l2 = logoSel(); if(l2) l2.classList.remove('hold');
-        if(S.active){ toast('관리자 모드가 이미 켜져 있어요 🔐', 2200); return; }
+        /* 🔐 켜져 있을 때: 5초를 채워도 그 자리에서 잠근다(다시 눌러 끄기) */
+        if(isOn()){ lock(false); return; }
         try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
         dlg(true);
       }, HOLD);
     }
+    /* 누름이 끝났을 때 — 🔐 켜져 있으면 길이와 상관없이 바로 잠근다.
+       pointerup·touchend·click 이 모두 들어올 수 있어 두 번째부터는 조용히 지나간다. */
     function pressEnd(){
       var l = logoSel();
       if(holdT){ clearTimeout(holdT); holdT = null; }
       if(l) l.classList.remove('hold');
-      if(!pressing) return;
-      pressing = false;
-      var held = Date.now() - pressAt;
-      if(held >= HOLD) return;                                  /* 5초를 채워 비밀번호 창이 열렸다 */
-      if(S.active && held < 1200){ lock(false); return; }        /* 켜져 있을 때 한 번 탭 = 즉시 잠금 */
+      var was = pressing; pressing = false;
+      if(holdFired){ holdFired = false; return; }   /* 5초 꾹 — 위 타이머가 이미 처리했다 */
+      if(!was) return;
+      if(Date.now() - pressAt >= HOLD) return;
+      if(isOn()) lock(false);                       /* 켜져 있을 때 한 번 탭 = 즉시 잠금 */
+    }
+    /* 스크롤·제스처로 누름이 취소돼도, 켜져 있었다면 끄는 쪽으로 처리한다 */
+    function pressCancel(){
+      if(holdT){ clearTimeout(holdT); holdT = null; }
+      var l = logoSel(); if(l) l.classList.remove('hold');
+      var was = pressing; pressing = false; holdFired = false;
+      if(was && isOn()) lock(false);
     }
     function bind(){
       var l = logoSel();
       if(l){
         l.addEventListener('pointerdown', function(ev){ if(ev && ev.button != null && ev.button > 0) return; pressStart(); });
         l.addEventListener('pointerup', pressEnd);
-        l.addEventListener('pointercancel', function(){
-          if(holdT){ clearTimeout(holdT); holdT = null; }
-          pressing = false;
-          if(l) l.classList.remove('hold');
-        });
-        l.addEventListener('pointerleave', function(){
-          if(holdT){ clearTimeout(holdT); holdT = null; }
-          pressing = false;
-          if(l) l.classList.remove('hold');
-        });
+        /* iOS 는 touchstart 기본 동작을 막으면 pointerup 을 건너뛸 때가 있어 touchend·click 도 같이 받는다 */
+        l.addEventListener('touchend', pressEnd);
+        l.addEventListener('click', pressEnd);
+        l.addEventListener('pointercancel', pressCancel);
+        l.addEventListener('touchcancel', pressCancel);
+        /* 마우스가 로고 밖으로 나가면 누름 표시만 걷고, 상태는 pointerup·click 이 마무리한다 */
+        l.addEventListener('pointerleave', function(ev){ if(ev && ev.pointerType !== 'touch' && holdT){ clearTimeout(holdT); holdT = null; pressing = false; var l3 = logoSel(); if(l3) l3.classList.remove('hold'); } });
         l.addEventListener('contextmenu', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); });
         l.addEventListener('dragstart', function(ev){ if(ev && ev.preventDefault) ev.preventDefault(); });
         /* iOS 길게 누르기: 글자 선택·이미지 저장 메뉴·확대 방지 */
-        l.addEventListener('touchstart', function(ev){ if(ev && ev.cancelable) ev.preventDefault(); }, {passive:false});
+        l.addEventListener('touchstart', function(ev){ if(ev && ev.cancelable) ev.preventDefault(); pressStart(); }, {passive:false});
       }
       var ok = document.getElementById('admPwOk');
       var cc = document.getElementById('admPwCancel');
@@ -7375,6 +7493,7 @@
     }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
   }
   ADM.init();
+  cmtEditBind();
 
   // 목록은 먼저 그리고, Kakao Maps SDK 가 준비되면 지도를 켠다
   apply(false, true);
