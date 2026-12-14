@@ -982,9 +982,21 @@
     color:var(--ink-2); font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums;
   }
   .t5row:first-of-type .t5r{background:var(--gochu); color:#fff}
-  .t5n{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:700; letter-spacing:-.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .t5n{flex:0 1 auto; min-width:0; font-size:12.5px; font-weight:700; letter-spacing:-.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .t5c{flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--gochu); font-variant-numeric:tabular-nums; white-space:nowrap}
   .t5d{flex:0 0 auto; font-size:10.5px; font-weight:800; color:var(--teal); font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:-.2px}
+  /* 🔥 해장 / 🍺 음주 — 인기 TOP 각 줄이 어느 쪽 집인지 이름 옆 알약 배지로 (목록 카드의 .tag.hang/.tag.beer와 같은 톤) */
+  .t5k{
+    flex:0 0 auto; display:inline-block; margin-right:auto; padding:1px 5px 1.5px; border-radius:999px; border:0;
+    font-size:9.5px; font-weight:800; letter-spacing:-.2px; line-height:1.45; white-space:nowrap;
+  }
+  .t5k.hang{background:var(--gochu-soft); color:var(--gochu)}
+  .t5k.beer{background:var(--beer-soft); color:var(--beer)}
+  /* 320px대 좁은 폰: 이름 칸(말줄임)이 0px로 찌그러지지 않게 줄 간격·배지 여백을 조금 줄인다 */
+  @media (max-width:360px){
+    .t5row{gap:6px}
+    .t5k{padding:1px 4px 1.5px; font-size:9px}
+  }
   .top5.near{border-color:color-mix(in srgb, var(--teal) 34%, var(--line)); background:color-mix(in srgb, var(--teal) 4%, var(--card))}
   .top5.near .t5h b{color:var(--teal)}
   .top5.near .t5row:first-of-type .t5r{background:var(--teal)}
@@ -4369,9 +4381,15 @@
         return '<button class="t5row" type="button" data-id="'+esc(p.id)+'">'+
           '<span class="t5r">'+(i+1)+'</span>'+
           '<span class="t5n">'+esc(p.name)+'</span>'+
+          t5kHtml(p)+
           '<span class="t5c">❤️ '+likeCount(p.id)+'</span></button>';
       }).join('')+
     '</div>';
+  }
+  /* 인기 TOP 줄의 해장/음주 배지 — 목록 카드와 같은 기준(제보는 rkind, 나머지는 kind) */
+  function t5kHtml(p){
+    var beer = isBeerP(p);
+    return '<span class="t5k '+(beer?'beer':'hang')+'">'+(beer?'🍺 음주':'🔥 해장')+'</span>';
   }
   /* 📍 내 주변이 켜지면 인기 TOP 5 대신 내 주변 인정 TOP 5 (반경 5km → 없으면 10km) */
   var NEAR_R1 = 5000, NEAR_R2 = 10000;
@@ -4397,6 +4415,7 @@
         return '<button class="t5row" type="button" data-id="'+esc(o.p.id)+'" data-near="1">'+
           '<span class="t5r">'+(i+1)+'</span>'+
           '<span class="t5n">'+esc(o.p.name)+'</span>'+
+          t5kHtml(o.p)+
           '<span class="t5d">📍 '+distText(o.m)+'</span>'+
           '<span class="t5c">❤️ '+likeCount(o.p.id)+'</span></button>';
       }).join('')+
