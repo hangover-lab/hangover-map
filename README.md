@@ -44,7 +44,7 @@
 가게·방구석 해장 상세 시트 맨 아래에서 **로그인 없이** 닉네임(최대 20자)·한줄평(최대 300자)을 남길 수 있습니다.
 
 - 저장 위치: 구글 시트 **「숙취남 해장지도 댓글」** (탭 `댓글`) — https://docs.google.com/spreadsheets/d/1dCiRkap94dU6JIamO0fYO4mZyJmrzE2tG5u2hr78EoM/edit
-- 열: `id` · `place_id` · `place_name` · `nickname` · `comment` · `created_at` · `status`
+- 열: `id` · `place_id` · `place_name` · `nickname` · `comment` · `created_at` · `status` · `del_token`(H, 2026-12-14 추가 — 한줄평을 쓴 사람이 자기 글을 지울 때 쓰는 토큰. 화면 조회 응답에는 내려가지 않습니다)
 - **관리 방법**: `status`가 `visible`(또는 빈칸)인 행만 지도에 보입니다. `hidden`으로 바꾸거나 행을 지우면 즉시 사라집니다.
 - 서버: Apps Script 웹 앱 **「숙취남 해장지도 댓글 API」** (실행: 나 · 액세스: 모든 사용자). 조회는 JSONP(`/exec?place_id=p75&callback=cb`), 등록은 `text/plain` POST.
 - 📱 **모바일 키보드(2026-12-14)**: 아이폰 Safari·홈 화면 앱(PWA)과 갤럭시 크롬은 키보드가 열려도 화면(layout viewport) 높이가 그대로라, 상세 시트 맨 아래 한줄평 입력칸이 키보드 뒤로 숨었습니다. 이제 키보드가 덮은 높이(`innerHeight − (visualViewport.height + offsetTop)`)만큼 시트 `bottom`을 올리고 `max-height`를 지금 보이는 높이에 맞추며, 포커스된 입력칸과 **등록** 버튼이 키보드 위로 오도록 시트를 스크롤합니다. 키보드가 화면을 밀어 올려 layout viewport까지 줄어드는 브라우저(resizes-content·구형 안드로이드)에서는 `bottom`은 두고 스크롤만 맞춥니다. 키보드가 닫히면 인라인 값을 지워 원래 크기(`88dvh`·홈바 여백)로 돌아가고, 한줄평 목록이 늦게 불러와져 폼이 아래로 밀리면 다시 맞춥니다. `술쟁이 제보` 시트도 같은 방식이고, `술쟁이 수다`는 시트가 아니라 앱 안에서 스크롤되므로 손대지 않았습니다(데스크톱 960px 이상에서는 동작하지 않음).
@@ -60,6 +60,15 @@
 - 서버: 같은 Apps Script 웹 앱의 `?mode=reports`(JSONP) 조회, `{"action":"report", ...}` `text/plain` POST 등록. 길이 제한: 가게명 50 · 지역 40 · 메뉴 60 · 추천이유 200 · 주소 100 · 닉네임 20자.
 - **📦 기본 제보 내장(`SEED_REPORTS`) — script.google.com 이 막힌 환경용**: 사내망(포스코 PC 등)에서 `script.google.com` 접속이 막히거나 느리면 제보 목록을 받지 못해 지도가 기본 68곳으로만 보였습니다. 그래서 2026-12-14 기준 `visible` 제보 20건을 템플릿의 `SEED_REPORTS` 배열에 서버 응답(`?mode=reports`) 형태 그대로 담았습니다 — `localStorage` 캐시(`hm.reports.v1`)가 없으면 이 목록으로 바로 그려 첫 화면부터 **88곳**(기본 68 + 제보 20)이 뜨고, 이어 도착하는 `reportSync()` 응답이 `applyReports()`에서 `REPORTS`를 비우고 다시 채우므로 겹치지 않으며, 서버가 차단·오프라인·시간 초과로 답하지 못하면 이 목록이 그대로 남습니다. 제보가 늘거나 줄면 `?mode=reports` 응답을 받아 이 배열도 같은 형식(`id`·`place`·`region`·`menu`·`comment`·`address`·`lat`·`lng`·`nickname`·`has_pin`·`kind`·`image_id`·`image_url`·`created_at`·`status`)으로 갱신한 뒤 `python3 work/build_web.py`로 다시 빌드하세요.
 - **🔍 제보 창 검색**: 입력창(`#rpSearch`)에서 공백을 뺀 2글자 이상을 치고 350ms 멈추면 자동으로 검색합니다(한글 조합 중에는 `compositionend` 뒤로 미룸, Enter·검색 버튼은 대기 없이 즉시, 방금 같은 말이면 중복 호출 생략, 입력창을 비우면 결과 박스 닫힘). 카카오 키워드 검색은 `size: 15`(API 최대치)와 결과 상한 15곳으로 넓혔습니다.
+
+## 🔐 관리자 모드 · 한줄평 삭제 (2026-12-14)
+
+- **들어가기**: 왼쪽 위 주황색 **[해장] 로고를 5초(5,000ms) 동안 꾹** 누르면 비밀번호 창이 뜝니다. 짧은 탭(<5초)은 예전처럼 아무 동작도 하지 않고, 길게 눌러도 글자 선택·이미지 저장 메뉴·우클릭(`contextmenu`) 창이 뜨지 않게 했습니다(`-webkit-touch-callout:none`·`user-select:none`·`touch-action:none`).
+- **비밀번호는 화면 코드에 없습니다**: 입력한 비밀번호는 Apps Script `?mode=adminAuth&pin=…`(JSONP)로 보내 서버의 `RP_ADMIN_PIN` 과 대조하고 `{ok:true}` 를 받을 때만 켜집니다.
+- **30분 자동 잠금 + 수동 잠금**: 켜지면 `localStorage hm.admin.v1 = {active:true, pin, expiresAt:지금+30분}` 을 저장하고, 페이지를 열 때·주기 타이머·관리자 동작 직전마다 만료를 확인해 스스로 잠깁니다. 켜져 있는 동안 로고에 초록 테두리와 🔐 배지가 붙고, **로고를 한 번 탭하면 바로 잠금**됩니다.
+- **한줄평 삭제**: 일반 방문자 화면에서는 남의 한줄평에 삭제 버튼이 전혀 없습니다. 한줄평을 등록하면 서버가 `del_token` 을 발급해 주고(등록은 `?mode=cmtadd`), 그 값을 이 브라우저 `hm.myComments = {[commentId]: token}` 에만 두어 **내가 쓴 글 옆에만 [삭제]** 버튼이 생깁니다. 삭제는 `?mode=cmtdel&id=…&token=…`. (JSONP 가 막힌 환경에서는 예전 POST 로 보내고 목록에서 확인하며, 이때는 토큰을 받지 못해 본인 삭제 버튼이 붙지 않습니다.)
+- **관리자 모드에서**: 모든 한줄평, `술쟁이 수다` 글·댓글(댓글 삭제는 이번에 추가), `유저 제보`(상세 시트와 목록 행 🗑️)를 비밀번호를 다시 묻지 않고 바로 지울 수 있습니다. 한줄평은 `pin`, 수다 댓글은 `?mode=tkcmtdel&pin=…`, 제보·수다 글은 기존 `rpdel`·`talkdel` 에 관리자 비밀번호를 넣어 처리합니다.
+- **일반 제보 수정·삭제**는 그대로입니다: 등록할 때 정한 4자리 비밀번호로만 고치고 지웁니다.
 
 ## 📍 내 주변 — 거리순 · 내 주변 인정 TOP 5
 
