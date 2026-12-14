@@ -47,6 +47,7 @@
 - 열: `id` · `place_id` · `place_name` · `nickname` · `comment` · `created_at` · `status`
 - **관리 방법**: `status`가 `visible`(또는 빈칸)인 행만 지도에 보입니다. `hidden`으로 바꾸거나 행을 지우면 즉시 사라집니다.
 - 서버: Apps Script 웹 앱 **「숙취남 해장지도 댓글 API」** (실행: 나 · 액세스: 모든 사용자). 조회는 JSONP(`/exec?place_id=p75&callback=cb`), 등록은 `text/plain` POST.
+- 📱 **모바일 키보드(2026-12-14)**: 아이폰 Safari·홈 화면 앱(PWA)과 갤럭시 크롬은 키보드가 열려도 화면(layout viewport) 높이가 그대로라, 상세 시트 맨 아래 한줄평 입력칸이 키보드 뒤로 숨었습니다. 이제 키보드가 덮은 높이(`innerHeight − (visualViewport.height + offsetTop)`)만큼 시트 `bottom`을 올리고 `max-height`를 지금 보이는 높이에 맞추며, 포커스된 입력칸과 **등록** 버튼이 키보드 위로 오도록 시트를 스크롤합니다. 키보드가 화면을 밀어 올려 layout viewport까지 줄어드는 브라우저(resizes-content·구형 안드로이드)에서는 `bottom`은 두고 스크롤만 맞춥니다. 키보드가 닫히면 인라인 값을 지워 원래 크기(`88dvh`·홈바 여백)로 돌아가고, 한줄평 목록이 늦게 불러와져 폼이 아래로 밀리면 다시 맞춥니다. `술쟁이 제보` 시트도 같은 방식이고, `술쟁이 수다`는 시트가 아니라 앱 안에서 스크롤되므로 손대지 않았습니다(데스크톱 960px 이상에서는 동작하지 않음).
 
 ## 🙋 유저 제보 — 방문자가 로그인 없이 핀 찍기
 
