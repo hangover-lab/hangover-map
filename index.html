@@ -332,11 +332,14 @@
   }
   .qkill[hidden]{display:none !important}
   .qkill:active{transform:scale(.96)}
+  /* 검색 중에는 목록 머리말에 검색어·권역·✕ 지우기가 한 줄로 들어가도록 📍 내 주변을 잠시 접는다
+     (내 주변은 지도 위 버튼과 데스크톱 사이드바에 그대로 있고, 라벨에 '가까운 순'도 남는다) */
+  .lhead .nearbtn[hidden]{display:none !important}
   /* 머리말은 [숫자 · 검색어(말줌임) · 권역] + ✕ 지우기 한 줄 —
      검색어가 아무리 길어도 권역은 잘리지 않고, 검색어만 말줌임으로 깎인다 */
   .sidehead .t, .lhead .lt{display:flex; align-items:center; min-width:0}
   .sidehead .t>.tx, .lhead .lt>.ltx{flex:0 0 auto; white-space:nowrap}
-  .sidehead .t>.lq, .lhead .lt>.lq{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sidehead .t>.lq, .lhead .lt>.lq{flex:1 1 0; min-width:40px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .sidehead .t>.lq[hidden], .lhead .lt>.lq[hidden]{display:none !important}
   .sidehead .t>.lz, .lhead .lt>.lz{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .sidehead .t>.qkill, .lhead .lt>.qkill{margin-left:7px}
@@ -2438,6 +2441,10 @@
       var b = document.getElementById(id);
       if(b) b.hidden = !q;
     });
+    /* 검색 중 모바일 목록 머리말은 [숫자 · 🔍 검색어 · 권역 ✕ 지우기]로 한 줄을 다 쓰기 때문에
+       📍 내 주변은 잠시 접는다(상태는 그대로 — 지도 위 버튼·데스크톱 사이드바에서 켜고 끌 수 있다) */
+    var nb = document.getElementById('nearBtnM');
+    if(nb) nb.hidden = !!q;
     var c = document.getElementById('qCount');
     if(c){
       if(q){ c.textContent = searchCount() + searchUnit(); c.hidden = false; }
