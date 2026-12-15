@@ -184,6 +184,14 @@
     color:var(--gochu); font-size:12px; line-height:1;
   }
   .rowdel:active{transform:scale(.94)}
+  /* ✏️ 제보 목록 행 수정 (관리자 모드) */
+  .rowedit{
+    position:relative; z-index:2; flex:0 0 auto; align-self:center; margin-left:4px;
+    padding:7px 8px; border-radius:10px; cursor:pointer;
+    border:1px solid color-mix(in srgb, var(--ink-2) 26%, var(--line)); background:var(--card);
+    color:var(--ink-2); font-size:12px; line-height:1;
+  }
+  .rowedit:active{transform:scale(.94)}
   .brandtxt{min-width:0; flex:1}
   h1{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; letter-spacing:-.5px; line-height:1.12; white-space:nowrap}
   .sub{margin-top:5px; display:flex; align-items:center; gap:6px; min-width:0;
@@ -961,6 +969,64 @@
     touch-action:manipulation; -webkit-user-select:none; user-select:none;
   }
   .sect > h4 .memedit:active{transform:scale(.94)}
+  /* 🔐 관리자 모드 — 상세 시트 맨 위 한 줄: ✏️ 가게 정보 수정 */
+  .admbar{
+    display:flex; align-items:center; gap:7px; margin:8px 0 0; padding:6px 7px 6px 9px;
+    border:1px solid rgba(22,163,74,.34); border-radius:10px; background:rgba(22,163,74,.07);
+  }
+  .admbar .abk{flex:0 0 auto; font-size:9.5px; font-weight:800; color:#15803d; letter-spacing:.02em; line-height:1.2}
+  .admbar .abtn{
+    flex:1; min-height:31px; padding:0 10px; border-radius:8px; cursor:pointer;
+    border:1px solid rgba(22,163,74,.40); background:var(--card);
+    color:#15803d; font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:0;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .admbar .abtn:active{transform:scale(.97)}
+  html[data-theme="dark"] .admbar{border-color:rgba(52,211,153,.40); background:rgba(52,211,153,.12)}
+  html[data-theme="dark"] .admbar .abk,
+  html[data-theme="dark"] .admbar .abtn{color:#34d399}
+  html[data-theme="dark"] .admbar .abtn{border-color:rgba(52,211,153,.45); background:rgba(52,211,153,.10)}
+  /* ✏️ 관리자 모드 가게 정보 수정 · 수다 글 수정 — 폰에서도 안쪽이 스크롤되는 창 */
+  .pf{position:fixed; inset:0; z-index:975; display:none; align-items:center; justify-content:center; background:rgba(15,23,42,.5); padding:16px}
+  .pf.on{display:flex}
+  .pfbox{
+    width:100%; max-width:380px; max-height:100%; display:flex; flex-direction:column;
+    background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow-lg);
+  }
+  .pfhead{display:flex; align-items:center; gap:8px; padding:12px 13px 9px; border-bottom:1px solid var(--line); flex:0 0 auto}
+  .pfhead h3{flex:1; margin:0; font-size:14.5px; font-weight:800; color:var(--ink); letter-spacing:-.2px}
+  .pfx{border:0; background:none; font-size:20px; line-height:1; color:var(--muted); cursor:pointer; padding:2px 4px}
+  .pfscroll{overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:11px 13px; display:flex; flex-direction:column; gap:8px; min-height:0}
+  .pfl{display:flex; flex-direction:column; gap:3px; font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.02em}
+  .pfl :is(input,select,textarea){
+    width:100%; box-sizing:border-box; font-family:inherit; font-size:16px; font-weight:600; letter-spacing:0;
+    color:var(--ink); background:var(--card-2); border:1px solid var(--line); border-radius:10px;
+    padding:8px 10px; outline:none; -webkit-appearance:none; appearance:none;
+  }
+  .pfl textarea{min-height:68px; resize:vertical; line-height:1.45; font-weight:500}
+  .pfl :is(input,select,textarea):focus{border-color:#059669; box-shadow:0 0 0 3px rgba(5,150,105,.15)}
+  .pfrow{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+  .pfrow .pfl input{padding:8px 6px; text-align:center; font-size:15px}
+  .pfkind{display:flex; gap:6px}
+  .pfkind button{
+    flex:1; min-height:34px; border-radius:9px; cursor:pointer; font-family:inherit; font-size:12px; font-weight:800;
+    border:1px solid var(--line); background:var(--card-2); color:var(--ink-2); letter-spacing:0;
+  }
+  .pfkind button[aria-pressed="true"]{border-color:var(--gochu); color:var(--gochu); background:var(--gochu-soft)}
+  .pfchk{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:var(--ink-2); letter-spacing:0}
+  .pfchk input{width:19px; height:19px; margin:0}
+  .pfzone{font-size:10.5px; color:var(--muted); line-height:1.4; margin-top:-2px}
+  .pfmsg{font-size:10.5px; color:var(--muted); line-height:1.4; min-height:14px}
+  .pfmsg.warn{color:var(--gochu); font-weight:700}
+  .pffoot{display:flex; gap:7px; justify-content:flex-end; padding:9px 13px 12px; border-top:1px solid var(--line); background:var(--card); flex:0 0 auto}
+  .pffoot .btn{padding:9px 15px; font-size:12.5px}
+  .pffoot .btn.primary{background:#059669; border-color:#047857; color:#fff; font-weight:800}
+  .pffoot .btn[disabled]{opacity:.55}
+  @media (max-width:959px){
+    .pf{align-items:flex-end; padding:0}
+    .pfbox{max-width:none; border-radius:16px 16px 0 0; max-height:92vh; max-height:92dvh}
+    .pfhead{padding-top:11px}
+  }
   .warnbox{
     font-size:12px; line-height:1.55; color:var(--ink-2); background:var(--gold-soft); border-radius:10px;
     padding:9px 11px; display:flex; gap:7px; align-items:flex-start;
@@ -1353,6 +1419,10 @@
   .tkact[aria-pressed="true"] b{color:var(--gochu)}
   .tkact.del{margin-left:auto; border-color:transparent; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:5px 7px}
   .tkact.del:hover{background:var(--card-2); color:var(--gochu)}
+  /* ✏️ 수다 글 수정 (관리자 모드) — 삭제 바로 옆에 붙는다 */
+  .tkact.edit{margin-left:auto; border-color:transparent; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:5px 7px}
+  .tkact.edit:hover{background:var(--card-2); color:var(--ink)}
+  .tkact.edit + .tkact.del{margin-left:0}
   .tkcmts{display:none; margin-top:9px; border-top:1px solid var(--line-2); padding-top:9px; flex-direction:column; gap:6px}
   .tkcmts.on{display:flex}
   .tkcmt{position:relative; background:var(--card-2); border-radius:9px; padding:6px 9px; font-size:12px; color:var(--ink); line-height:1.5; word-break:break-word}
@@ -1713,6 +1783,87 @@
     <div class="rpwbtns">
       <button class="btn ghost" id="memoEditCancel" type="button">취소</button>
       <button class="btn danger" id="memoEditOk" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✏️ 관리자 모드 가게 정보 수정 — 상호·분류·별점·수치·메뉴·메모·지역·주소·전화·영업시간·폐업을 한 번에 고친다 -->
+<div class="pf" id="placeEdit" role="dialog" aria-modal="true" aria-label="가게 정보 수정">
+  <div class="pfbox">
+    <div class="pfhead"><h3 id="pfTitle">✏️ 가게 정보 수정</h3><button class="pfx" id="pfClose" type="button" aria-label="닫기">×</button></div>
+    <div class="pfscroll" id="pfScroll">
+      <div class="pfmsg" id="pfMeta"></div>
+      <label class="pfl">상호명<input id="pfName" type="text" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="가게 이름"></label>
+      <div class="pfl" id="pfKindWrap">분류
+        <div class="pfkind">
+          <button type="button" data-pfkind="오늘의해장" aria-pressed="false">🔥 오늘의해장</button>
+          <button type="button" data-pfkind="오늘의음주" aria-pressed="false">🍺 오늘의음주</button>
+        </div>
+      </div>
+      <label class="pfl" id="pfHomeCatWrap">갈래
+        <select id="pfHomeCat">
+          <option value="집밥·라면">🏠 집밥·라면</option>
+          <option value="편의점·라면">🏪 편의점·라면</option>
+          <option value="밀키트·레토르트">📦 밀키트·레토르트</option>
+          <option value="실험·기타">🧪 실험·기타</option>
+        </select>
+      </label>
+      <label class="pfl">해장력 별점
+        <select id="pfStars">
+          <option value="">별점 없음</option>
+          <option value="1">★ 1 / 5</option>
+          <option value="2">★★ 2 / 5</option>
+          <option value="3">★★★ 3 / 5</option>
+          <option value="4">★★★★ 4 / 5</option>
+          <option value="5">★★★★★ 5 / 5</option>
+        </select>
+      </label>
+      <div class="pfrow">
+        <label class="pfl">해장 전<input id="pfBacB" type="text" maxlength="12" autocomplete="off" placeholder="0.10%"></label>
+        <label class="pfl">직후<input id="pfBacA" type="text" maxlength="12" autocomplete="off" placeholder="0.07%"></label>
+        <label class="pfl">1시간 뒤<input id="pfBacH" type="text" maxlength="12" autocomplete="off" placeholder="0.04%"></label>
+      </div>
+      <label class="pfl" id="pfMenuWrap">대표 메뉴<input id="pfMenu" type="text" maxlength="80" autocomplete="off" placeholder="예) 국밥(얼큰)"></label>
+      <label class="pfl">한 줄 메모<textarea id="pfMemo" maxlength="300" rows="3" placeholder="방문자에게 보여 줄 한 줄"></textarea></label>
+      <div id="pfPlaceOnly" style="display:flex; flex-direction:column; gap:8px">
+        <label class="pfl">지역<input id="pfRegion" type="text" maxlength="60" autocomplete="off" placeholder="예) 포항 북구 장성동"></label>
+        <label class="pfl">주소<input id="pfAddr" type="text" maxlength="120" autocomplete="off" placeholder="도로명 주소"></label>
+        <div class="pfrow" style="grid-template-columns:1fr 1fr">
+          <label class="pfl">전화<input id="pfPhone" type="tel" maxlength="30" autocomplete="off" inputmode="tel" placeholder="054-000-0000"></label>
+          <label class="pfl">영업시간<input id="pfHours" type="text" maxlength="60" autocomplete="off" placeholder="매일 10:00~21:00"></label>
+        </div>
+        <label class="pfchk"><input type="checkbox" id="pfClosed"> 🚪 폐업한 곳으로 표시</label>
+      </div>
+      <div class="pfzone" id="pfZone"></div>
+      <div class="pfmsg" id="pfMsg"></div>
+    </div>
+    <div class="pffoot">
+      <button class="btn ghost" id="pfCancel" type="button">취소</button>
+      <button class="btn primary" id="pfSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✏️ 관리자 모드 술쟁이 수다 글 수정 — 말머리·본문 -->
+<div class="pf" id="talkEdit" role="dialog" aria-modal="true" aria-label="수다 글 수정">
+  <div class="pfbox">
+    <div class="pfhead"><h3>✏️ 수다 글 수정</h3><button class="pfx" id="teClose" type="button" aria-label="닫기">×</button></div>
+    <div class="pfscroll">
+      <div class="pfmsg" id="teMeta"></div>
+      <label class="pfl">말머리
+        <select id="teCat">
+          <option value="talk">💬 잡담</option>
+          <option value="question">❓ 질문</option>
+          <option value="humor">🤣 유머</option>
+          <option value="drink">🍻 한잔·해장</option>
+        </select>
+      </label>
+      <label class="pfl">본문<textarea id="teBody" maxlength="500" rows="5" placeholder="수다 본문"></textarea></label>
+      <div class="pfmsg" id="teMsg"></div>
+    </div>
+    <div class="pffoot">
+      <button class="btn ghost" id="teCancel" type="button">취소</button>
+      <button class="btn primary" id="teSave" type="button">저장</button>
     </div>
   </div>
 </div>
@@ -2699,7 +2850,7 @@
           '<span class="rmicro">'+rmicro+'</span>'+
         '</span>'+
         (rdis?'<span class="rdis">'+rdis+'</span>':'')+
-        ((typeof ADM !== 'undefined' && ADM.isOn()) ? '<span class="rowdel" role="button" tabindex="0" data-rpdel="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 제보 삭제">🗑️</span>' : '')+
+        ((typeof ADM !== 'undefined' && ADM.isOn()) ? '<span class="rowedit" role="button" tabindex="0" data-rowedit="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 제보 수정">✏️</span><span class="rowdel" role="button" tabindex="0" data-rpdel="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 제보 삭제">🗑️</span>' : '')+
       '</button>';
     }
     var drink = isDrink(p);
@@ -2765,6 +2916,18 @@
       el.innerHTML = top + empty + html + (s.length?foot:'');
       Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
         b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
+      });
+      /* 🔐 관리자 모드: 목록에서 바로 제보 수정 */
+      Array.prototype.forEach.call(el.querySelectorAll('[data-rowedit]'), function(b){
+        b.addEventListener('click', function(ev){
+          if(ev && ev.stopPropagation) ev.stopPropagation();
+          if(ev && ev.preventDefault) ev.preventDefault();
+          var rec = findItem(b.getAttribute('data-rowedit'));
+          if(rec) openEditReport(rec.p);
+        });
+        b.addEventListener('keydown', function(ev){
+          if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); var rec = findItem(b.getAttribute('data-rowedit')); if(rec) openEditReport(rec.p); }
+        });
       });
       /* 🔐 관리자 모드: 목록에서 바로 제보 삭제 */
       Array.prototype.forEach.call(el.querySelectorAll('[data-rpdel]'), function(b){
@@ -3796,6 +3959,7 @@
         '<h2 class="dname">'+esc(p.name)+'</h2>'+
         '<div class="dmeta">'+esc([p.region||'지역 미확인', p.mapName&&p.mapName!==p.name?'지도 상호 '+p.mapName:''].filter(Boolean).join(' · '))+' '+tags+dtag+'</div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
+      admBar(p, false)+
       (p.closed?'<div class="closedbanner"><span>🚪</span><span><b>폐업한 곳</b> — 현재 폐업한 곳으로 확인되어 방문 전 참고해 주세요.'+(p.closedNote?' '+esc(p.closedNote):'')+'</span></div>':'')+
       '<div class="dstars">'+starHtml+'</div>'+
       '<div class="likerow">'+likeBtnHtml(p)+'<span class="likehint on">로그인 없이 바로</span></div>'+
@@ -3831,6 +3995,7 @@
         '<h2 class="dname">'+esc(p.name)+'</h2>'+
         '<div class="dmeta">'+c.emoji+' 방구석 해장 '+tags+'</div>'+
       '</div><div class="dhacts">'+SHARE_BTN+'<button class="xbtn" id="detailClose" type="button" aria-label="닫기">×</button></div></div>'+
+      admBar(p, true)+
       '<div class="dstars">'+starHtml+'<span class="kindline home">🏠 지도 핀 없이 영상으로 보는 편</span></div>'+
       '<div class="likerow">'+likeBtnHtml(p)+'<span class="likehint on">로그인 없이 바로</span></div>'+
       (viewline.length?'<div class="dviewsline">'+viewline.join(' <span style="opacity:.4">·</span> ')+'</div>':'')+
@@ -4501,6 +4666,268 @@
     });
     HMNav.register({ memoedit: function(){ memoEditClose(); } });
   }
+  /* ---------- ✏️ 관리자 모드: 가게 정보 수정 · 수다 글 수정 (2026-12-15) ----------
+     관리자 모드일 때만 상세 시트 맨 위에 `🔐 관리자 · ✏️ 가게 정보 수정` 줄이 붙는다.
+     고칠 수 있는 것: 상호명·분류(해장/음주)·해장력 별점·혈중알코올 3개·대표 메뉴·한 줄 메모·
+     지역·주소·전화·영업시간·폐업 여부 (방구석 편은 상호명·갈래·별점·수치·메모).
+     저장은 Apps Script `mode=placeedit` 로 가고, 서버가 가게정보 시트의 그 행만 고친다.
+     화면은 서버가 돌려준 바뀐 값만 그 자리에서 반영하고 지도 핀·목록·상세를 다시 그린다. */
+  var PFE = null;   /* 수정 중인 가게 {id, home, orig, name} */
+  var TKE = null;   /* 수정 중인 수다 글 {id} */
+  function pfQ(id){ return document.getElementById(id); }
+  function pfVal(id){ var el = pfQ(id); return el ? String(el.value == null ? '' : el.value) : ''; }
+  function pfSet(id, v){ var el = pfQ(id); if(el) el.value = (v == null ? '' : String(v)); }
+  function pfBacText(b, k){ return (b && b[k] != null) ? String(b[k]) : ''; }
+  /* 지역·주소 글자로 권역이 어떻게 잡히는지 바로 보여 준다(권역은 따로 저장하지 않는다) */
+  function pfZonePaint(){
+    var z = pfQ('pfZone'); if(!z) return;
+    var reg = pfVal('pfRegion').replace(/\s+/g,' ').trim(), ad = pfVal('pfAddr').replace(/\s+/g,' ').trim();
+    if(!reg && !ad){ z.textContent = ''; return; }
+    z.textContent = '권역: ' + zoneLabel(zoneOf({region: reg, addr: ad, lat: null, lng: null})) + ' — 지역·주소 글자로 자동 분류돼요.';
+  }
+  function admBar(p, home){
+    if(!((typeof ADM !== 'undefined') && ADM.isOn())) return '';
+    return '<div class="admbar"><span class="abk">🔐 관리자</span>'+
+      '<button class="abtn" type="button" data-pfedit="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 정보 수정">✏️ '+(home?'편 정보 수정':'가게 정보 수정')+'</button></div>';
+  }
+  function placeEditOpen(rec){
+    if(!rec || !rec.p) return;
+    if(!((typeof ADM !== 'undefined') && ADM.isOn())){ toast('관리자 모드에서만 고칠 수 있어요', 2600); return; }
+    var d = pfQ('placeEdit'); if(!d) return;
+    var p = rec.p, home = !!rec.home;
+    var memo = home ? String(p.note || '') : ((typeof p.notePub === 'string') ? p.notePub : String(p.note || ''));
+    var cat = home ? String(p.catLabel || '집밥·라면') : (isDrink(p) ? '오늘의음주' : '오늘의해장');
+    PFE = {
+      id: String(p.id), home: home, name: String(p.name || ''),
+      orig: {
+        place: String(p.name || ''), category: cat,
+        stars: (p.stars == null ? '' : String(p.stars)),
+        bac_before: pfBacText(p.bac, 'before'), bac_after: pfBacText(p.bac, 'after'), bac_1h: pfBacText(p.bac, 'hour'),
+        menu: String(p.menu || ''), comment: memo,
+        region: String(p.region || ''), address: String(p.addr || ''),
+        phone: String(p.phone || ''), hours: String(p.hours || ''),
+        closed: p.closed ? 'y' : ''
+      }
+    };
+    pfSet('pfName', PFE.orig.place);
+    pfSet('pfStars', PFE.orig.stars);
+    pfSet('pfBacB', PFE.orig.bac_before);
+    pfSet('pfBacA', PFE.orig.bac_after);
+    pfSet('pfBacH', PFE.orig.bac_1h);
+    pfSet('pfMenu', PFE.orig.menu);
+    pfSet('pfMemo', memo);
+    pfSet('pfRegion', PFE.orig.region);
+    pfSet('pfAddr', PFE.orig.address);
+    pfSet('pfPhone', PFE.orig.phone);
+    pfSet('pfHours', PFE.orig.hours);
+    pfSet('pfHomeCat', cat);
+    var cb = pfQ('pfClosed'); if(cb) cb.checked = !!p.closed;
+    Array.prototype.forEach.call(document.querySelectorAll('#pfKindWrap .pfkind button'), function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-pfkind') === cat));
+    });
+    var hc = pfQ('pfHomeCatWrap'); if(hc) hc.style.display = home ? '' : 'none';
+    var kw = pfQ('pfKindWrap'); if(kw) kw.style.display = home ? 'none' : '';
+    var po = pfQ('pfPlaceOnly'); if(po) po.style.display = home ? 'none' : 'flex';
+    var mw = pfQ('pfMenuWrap'); if(mw) mw.style.display = home ? 'none' : '';
+    var t = pfQ('pfTitle'); if(t) t.textContent = '✏️ ' + (home ? '방구석 편 정보 수정' : '가게 정보 수정');
+    var meta = pfQ('pfMeta');
+    if(meta) meta.textContent = '‘' + (PFE.orig.place || PFE.id) + '’ · ' + PFE.id + ' — 저장하면 사이트와 구글 시트에 함께 반영됩니다.';
+    var msg = pfQ('pfMsg'); if(msg){ msg.textContent = ''; msg.className = 'pfmsg'; }
+    var save = pfQ('pfSave'); if(save){ save.disabled = false; save.textContent = '저장'; }
+    pfZonePaint();
+    d.classList.add('on');
+    HMNav.open('placeedit');
+    var sc = pfQ('pfScroll'); if(sc) sc.scrollTop = 0;
+    setTimeout(function(){ if(isWide()){ var n = pfQ('pfName'); if(n) n.focus(); } }, 200);
+  }
+  function placeEditClose(){
+    var d = pfQ('placeEdit'); if(d) d.classList.remove('on');
+    HMNav.close('placeedit');
+    PFE = null;
+  }
+  /* 서버가 돌려준 바뀐 값만 화면 데이터에 반영한다(새로고침 없이 바로 보이게) */
+  function pfApply(p, home, v){
+    if(!p || !v) return;
+    if(v.place != null) p.name = String(v.place);
+    if(v.category != null){
+      if(home){
+        p.catLabel = String(v.category);
+        var cid = 'x' + p.catLabel;
+        for(var i=0;i<HCATS.length;i++){ if(HCATS[i].label === p.catLabel) cid = HCATS[i].id; }
+        p.cat = cid;
+      } else {
+        p.kind = (String(v.category).indexOf('음주') >= 0) ? 'drink' : 'hangover';
+      }
+    }
+    if(v.stars != null) p.stars = (String(v.stars) === '' ? null : Number(v.stars));
+    if(v.bac_before != null || v.bac_after != null || v.bac_1h != null){
+      var b = p.bac || {};
+      var nb = {before: (b.before == null ? null : b.before), after: (b.after == null ? null : b.after),
+                hour: (b.hour == null ? null : b.hour), note: b.note || null};
+      if(v.bac_before != null) nb.before = String(v.bac_before) || null;
+      if(v.bac_after != null) nb.after = String(v.bac_after) || null;
+      if(v.bac_1h != null) nb.hour = String(v.bac_1h) || null;
+      p.bac = (nb.before || nb.after || nb.hour) ? nb : null;
+    }
+    if(v.menu != null) p.menu = String(v.menu);
+    if(v.comment != null){
+      p.note = String(v.comment);
+      if(!home){ p.noteSrc = String(v.comment); p.notePub = publicText(String(v.comment)); }
+    }
+    if(v.region != null) p.region = String(v.region) || (home ? p.region : null);
+    if(v.address != null) p.addr = String(v.address) || null;
+    if(v.phone != null) p.phone = String(v.phone) || null;
+    if(v.hours != null) p.hours = String(v.hours) || null;
+    if(v.closed != null) p.closed = (String(v.closed) === 'y');
+  }
+  function placeEditSave(){
+    if(!PFE) return;
+    if(!((typeof ADM !== 'undefined') && ADM.isOn())){ placeEditClose(); toast('관리자 모드가 꺼졌어요. 다시 켜 주세요', 2800); return; }
+    var o = PFE.orig, q = {id: PFE.id, pin: ADM.pin()};
+    var msg = pfQ('pfMsg'), save = pfQ('pfSave');
+    function bad(t){ if(msg){ msg.textContent = t; msg.className = 'pfmsg warn'; } }
+    function diff(k, v){ if(String(v) !== String(o[k])) q[k] = v; }
+    var name = pfVal('pfName').replace(/\s+/g,' ').trim();
+    var memo = pfVal('pfMemo').replace(/\r/g,'').replace(/\s+/g,' ').trim();
+    if(name.length < 2){ bad('상호명은 2자 이상 적어 주세요.'); var n = pfQ('pfName'); if(n) n.focus(); return; }
+    if(!memo){ bad('한 줄 메모는 비울 수 없어요. 문장을 남겨 주세요.'); var m = pfQ('pfMemo'); if(m) m.focus(); return; }
+    diff('place', name);
+    diff('comment', memo);
+    if(PFE.home){
+      diff('category', pfVal('pfHomeCat') || o.category);
+    } else {
+      var cat = o.category;
+      Array.prototype.forEach.call(document.querySelectorAll('#pfKindWrap .pfkind button'), function(b){
+        if(b.getAttribute('aria-pressed') === 'true') cat = b.getAttribute('data-pfkind');
+      });
+      diff('category', cat);
+      diff('menu', pfVal('pfMenu').replace(/\s+/g,' ').trim());
+      diff('region', pfVal('pfRegion').replace(/\s+/g,' ').trim());
+      diff('address', pfVal('pfAddr').replace(/\s+/g,' ').trim());
+      diff('phone', pfVal('pfPhone').replace(/\s+/g,' ').trim());
+      diff('hours', pfVal('pfHours').replace(/\s+/g,' ').trim());
+      var cbx = pfQ('pfClosed');
+      diff('closed', (cbx && cbx.checked) ? 'y' : '');
+    }
+    diff('stars', pfVal('pfStars'));
+    diff('bac_before', pfVal('pfBacB').replace(/\s+/g,'').trim());
+    diff('bac_after', pfVal('pfBacA').replace(/\s+/g,'').trim());
+    diff('bac_1h', pfVal('pfBacH').replace(/\s+/g,'').trim());
+    var keys = Object.keys(q).filter(function(k){ return k !== 'id' && k !== 'pin'; });
+    if(!keys.length){ placeEditClose(); toast('바뀐 내용이 없어요', 2200); return; }
+    var sent = {}; keys.forEach(function(k){ sent[k] = q[k]; });
+    if(save){ save.disabled = true; save.textContent = '저장 중…'; }
+    if(msg){ msg.textContent = '서버에 저장하고 있어요…'; msg.className = 'pfmsg'; }
+    rpAct('placeedit', q).then(function(res){
+      if(!res || !res.ok){
+        if(save){ save.disabled = false; save.textContent = '저장'; }
+        bad((res && res.error) || '고치지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return;
+      }
+      var applied = (res.changed && Object.keys(res.changed).length) ? res.changed : sent;
+      var id = PFE.id, home = PFE.home;
+      var rec = findItem(id);
+      if(rec) pfApply(rec.p, home, applied);
+      placeEditClose();
+      META.hangover = PLACES.filter(function(x){ return !isDrink(x); }).length;
+      META.drink = PLACES.length - META.hangover;
+      if(home) renderHome();
+      sheetRedraw();
+      if(state.sel) openDetail(id, false);
+      var txt = (applied.comment != null && publicText(applied.comment) !== applied.comment)
+        ? '저장했어요 ✏️ 내부 기록으로 보이는 말(유튜브·조회수·좌표 등)은 화면에서 빠져요.'
+        : '가게 정보를 고쳤어요 ✏️';
+      toast(txt, 3200);
+    }).catch(function(){
+      if(save){ save.disabled = false; save.textContent = '저장'; }
+      bad('저장하지 못했어요. 네트워크를 확인해 주세요.');
+    });
+  }
+  function placeEditBind(){
+    var ok = pfQ('pfSave'), cc = pfQ('pfCancel'), box = pfQ('placeEdit'), x = pfQ('pfClose');
+    if(ok) ok.addEventListener('click', placeEditSave);
+    if(cc) cc.addEventListener('click', placeEditClose);
+    if(x) x.addEventListener('click', placeEditClose);
+    if(box) box.addEventListener('click', function(ev){ if(ev.target === box) placeEditClose(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#pfKindWrap .pfkind button'), function(b){
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#pfKindWrap .pfkind button'), function(o2){
+          o2.setAttribute('aria-pressed', String(o2 === b));
+        });
+      });
+    });
+    ['pfRegion','pfAddr'].forEach(function(id){
+      var el = pfQ(id); if(el) el.addEventListener('input', pfZonePaint);
+    });
+    /* 폰에서 키보드가 올라와도 지금 치는 칸이 가리지 않게 안쪽을 한 번 올려 준다 */
+    var sc = pfQ('pfScroll');
+    if(sc) sc.addEventListener('focusin', function(ev){
+      var el = ev.target;
+      if(!el || !el.tagName || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+      setTimeout(function(){ try{ el.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){ try{ el.scrollIntoView(); }catch(e2){} } }, 260);
+    });
+    /* 수정 버튼은 상세 시트를 그릴 때마다 새로 생기므로 문서에 한 번만 위임으로 건다 */
+    document.addEventListener('click', function(ev){
+      var el = ev.target, btn = null;
+      if(el && el.closest) btn = el.closest('[data-pfedit]');
+      if(!btn) return;
+      ev.preventDefault();
+      var rec = findItem(btn.getAttribute('data-pfedit'));
+      if(rec) placeEditOpen(rec);
+    });
+    HMNav.register({ placeedit: function(){ placeEditClose(); } });
+  }
+  /* ✏️ 수다 글 수정 — 관리자 모드에서만 말머리·본문을 고친다 */
+  function talkEditOpen(p){
+    if(!p) return;
+    if(!ADM.isOn()){ toast('관리자 모드에서만 고칠 수 있어요', 2400); return; }
+    var d = pfQ('talkEdit'); if(!d) return;
+    TKE = {id: String(p.id)};
+    var cat = pfQ('teCat'); if(cat) cat.value = p.category || 'talk';
+    var body = pfQ('teBody'); if(body) body.value = String(p.body || '');
+    var meta = pfQ('teMeta');
+    if(meta) meta.textContent = (p.nickname ? String(p.nickname) + ' · ' : '') + tkTime(p.created_at) + ' 글 — 말머리와 본문을 고쳐요.';
+    var msg = pfQ('teMsg'); if(msg){ msg.textContent = ''; msg.className = 'pfmsg'; }
+    var save = pfQ('teSave'); if(save){ save.disabled = false; save.textContent = '저장'; }
+    d.classList.add('on');
+    HMNav.open('talkedit');
+  }
+  function talkEditClose(){
+    var d = pfQ('talkEdit'); if(d) d.classList.remove('on');
+    HMNav.close('talkedit');
+    TKE = null;
+  }
+  function talkEditSave(){
+    if(!TKE) return;
+    if(!ADM.isOn()){ talkEditClose(); toast('관리자 모드가 꺼졌어요. 다시 켜 주세요', 2800); return; }
+    var body = pfVal('teBody').replace(/\r/g,'').trim();
+    var msg = pfQ('teMsg'), save = pfQ('teSave');
+    if(!body){ if(msg){ msg.textContent = '본문을 적어 주세요.'; msg.className = 'pfmsg warn'; } return; }
+    var cat = pfVal('teCat') || 'talk';
+    if(save){ save.disabled = true; save.textContent = '저장 중…'; }
+    if(msg){ msg.textContent = '서버에 저장하고 있어요…'; msg.className = 'pfmsg'; }
+    rpAct('talkedit', {id: TKE.id, pin: ADM.pin(), category: cat, body: body}).then(function(res){
+      if(!res || !res.ok){
+        if(save){ save.disabled = false; save.textContent = '저장'; }
+        if(msg){ msg.textContent = (res && res.error) || '고치지 못했어요'; msg.className = 'pfmsg warn'; }
+        return;
+      }
+      talkEditClose();
+      toast('수다 글을 고쳤어요 ✏️', 2600);
+      tkLoad();
+    }).catch(function(){
+      if(save){ save.disabled = false; save.textContent = '저장'; }
+      if(msg){ msg.textContent = '저장하지 못했어요. 네트워크를 확인해 주세요.'; msg.className = 'pfmsg warn'; }
+    });
+  }
+  function talkEditBind(){
+    var ok = pfQ('teSave'), cc = pfQ('teCancel'), box = pfQ('talkEdit'), x = pfQ('teClose');
+    if(ok) ok.addEventListener('click', talkEditSave);
+    if(cc) cc.addEventListener('click', talkEditClose);
+    if(x) x.addEventListener('click', talkEditClose);
+    if(box) box.addEventListener('click', function(ev){ if(ev.target === box) talkEditClose(); });
+    HMNav.register({ talkedit: function(){ talkEditClose(); } });
+  }
   function cmtFmt(s){
     if(!s) return '';
     var raw = String(s);
@@ -5025,15 +5452,18 @@
       // 다른 글이면(나중에 시트에서 고쳤을 때) 그 새 글만 기본 규칙으로 다시 걸러 낸다
       notePub: (c === (p.note||'') || c === (p.noteSrc||'')) ? (p.notePub||'') : publicText(c),
       coordPub: p.coordPub,
-      phone: p.phone,
-      hours: p.hours,
+      phone: (String(r.phone == null ? '' : r.phone).trim() || p.phone || null),
+      hours: (String(r.hours == null ? '' : r.hours).trim() || p.hours || null),
       mapsUrl: p.mapsUrl,
       mapName: p.mapName,
       franchise: p.franchise,
       sponsor: p.sponsor,
       kind: drink ? 'drink' : 'hangover',
       kindNote: p.kindNote,
-      closed: !!p.closed,
+      /* 🚪 폐업 — 시트 closed 열(Y 등)에 값이 있으면 그 값을, 없으면 빌드 원본을 따른다 */
+      closed: String(r.closed == null ? '' : r.closed).trim() !== ''
+        ? /^(y|yes|true|1|폐업|폐점)$/i.test(String(r.closed).trim())
+        : !!p.closed,
       closedNote: p.closedNote || null
     };
   }
@@ -5048,7 +5478,7 @@
     var before = sheetBac(r.bac_before), after = sheetBac(r.bac_after), hour = sheetBac(r.bac_1h);
     var homeBac = (before||after||hour) ? {before:before, after:after, hour:hour, note:(h&&h.bac&&h.bac.note)||null} : (h?h.bac:null);
     var homeStars = sheetStars(r);
-    if(homeStars==null && h && h.stars!=null) homeStars = h.stars;
+    /* 별점은 시트가 정본 — 관리자 모드에서 '별점 없음'으로 비우면 그대로 비어 있게 둔다 */
     return {
       id: h ? h.id : sheetId(r),
       name: String(r.place||'').trim() || (h?h.name:''),
@@ -5437,15 +5867,18 @@
   }
   function rpMode(edit){
     var t = rpSheet.querySelector('.dname'); if(t) t.textContent = edit ? '✏️ 제보 수정' : '🙋 술쟁이 제보';
+    var adm = ((typeof ADM !== 'undefined') && ADM.isOn());
     var m = rpSheet.querySelector('.dmeta');
     if(m) m.innerHTML = edit
-      ? '등록할 때 정한 <b>4자리 비밀번호</b>를 넣으면 고칠 수 있어요.'
+      ? (adm ? '🔐 관리자 모드 — <b>비밀번호 없이</b> 바로 고칠 수 있어요.'
+             : '등록할 때 정한 <b>4자리 비밀번호</b>를 넣으면 고칠 수 있어요.')
       : '로그인 없이 바로 — 등록하면 지도에 <b>🔥 해장 빨강 · 🍺 음주 보라</b> 핀으로 떠요.';
     var b = rpEl('rpSubmit'); if(b){ b.disabled = false; b.classList.remove('dupd'); b.textContent = edit ? '수정 저장' : '추천 등록'; }
     var lab = rpEl('rpPinLabTxt');
-    if(lab) lab.innerHTML = edit ? '비밀번호 (등록할 때 정한 4자리 · 관리자)' : '수정·삭제용 비밀번호 (선택 · 숫자 4자리)';
+    if(lab) lab.innerHTML = edit ? (adm ? '비밀번호 (관리자 모드면 비워도 돼요)' : '비밀번호 (등록할 때 정한 4자리 · 관리자)')
+                                 : '수정·삭제용 비밀번호 (선택 · 숫자 4자리)';
     var pin = rpEl('rpPin');
-    if(pin) pin.placeholder = edit ? '등록할 때 정한 4자리 비밀번호' : '예) 1234 — 비우면 관리자만 수정·삭제 가능';
+    if(pin) pin.placeholder = edit ? (adm ? '비워 두면 관리자 모드로 저장' : '등록할 때 정한 4자리 비밀번호') : '예) 1234 — 비우면 관리자만 수정·삭제 가능';
   }
   function openEditReport(p){
     if(!rpSheet || !p) return;
@@ -5465,7 +5898,9 @@
     PICK = (p.lat!=null && p.lng!=null) ? {lat:Number(p.lat), lng:Number(p.lng)} : null;
     if(pickOverlay){ pickOverlay.setMap(null); pickOverlay = null; }
     setRpLoc();
-    setRpHint(p.hasPin ? '수정하려면 등록할 때 정한 4자리 비밀번호를 입력해 주세요.' : '이 제보는 비밀번호가 없어요. 관리자 비밀번호로만 고칠 수 있어요.', !p.hasPin);
+    setRpHint(((typeof ADM !== 'undefined') && ADM.isOn())
+      ? '🔐 관리자 모드 — 비밀번호를 넣지 않아도 저장할 수 있어요.'
+      : (p.hasPin ? '수정하려면 등록할 때 정한 4자리 비밀번호를 입력해 주세요.' : '이 제보는 비밀번호가 없어요. 관리자 비밀번호로만 고칠 수 있어요.'), !p.hasPin && !((typeof ADM !== 'undefined') && ADM.isOn()));
     rpSheet.classList.add('on');
     HMNav.open('report');
     setTimeout(function(){ rpMiniReady(); }, 280);
@@ -6180,9 +6615,13 @@
     if(!RP_EDIT) return;
     var btn = rpEl('rpSubmit');
     if(!/^\d{4,8}$/.test(pin)){
-      var ib = rpEl('rpPin'); if(ib) ib.focus();
-      setRpHint('수정하려면 비밀번호(숫자 4자리)를 입력해 주세요.', true);
-      return;
+      /* 🔐 관리자 모드: 비밀번호를 비워 두면 관리자 마스터 비번으로 저장한다 */
+      if((typeof ADM !== 'undefined') && ADM.isOn()){ pin = ADM.pin(); }
+      else {
+        var ib = rpEl('rpPin'); if(ib) ib.focus();
+        setRpHint('수정하려면 비밀번호(숫자 4자리)를 입력해 주세요.', true);
+        return;
+      }
     }
     var id = rpSheetId(RP_EDIT);
     var fid = RP_EDIT.id;
@@ -6250,7 +6689,9 @@
       '<div class="sect"><h4>이 제보 수정·삭제</h4><div class="btns">'+
         '<button class="btn ghost" type="button" data-act="rpedit">✏️ 수정</button>'+
         '<button class="btn ghost" type="button" data-act="rpdel">🗑️ 삭제</button>'+
-      '</div><div class="dnote">'+(p.hasPin?'등록할 때 정한 <b>4자리 비밀번호</b>로 직접 수정·삭제할 수 있어요.':'비밀번호 없이 등록된 제보예요. 관리자 비밀번호로만 고칠 수 있어요.')+'</div></div>'+
+      '</div><div class="dnote">'+(((typeof ADM !== 'undefined') && ADM.isOn())
+        ? '🔐 관리자 모드예요 — <b>비밀번호를 다시 묻지 않고</b> 바로 고치고 지울 수 있어요.'
+        : (p.hasPin?'등록할 때 정한 <b>4자리 비밀번호</b>로 직접 수정·삭제할 수 있어요.':'비밀번호 없이 등록된 제보예요. 관리자 비밀번호로만 고칠 수 있어요.'))+'</div></div>'+
       '<div class="sect cmtsect"><h4>💬 한줄평 <span class="likehint">로그인 없이</span> <span class="cmtcount" id="cmtCount"></span></h4>'+cmtBlock(p)+'</div>'+
       '<div class="dfoot">🙋 이 핀은 숙취남이 직접 다녀온 편이 아니라 <b>술쟁이 제보</b>로 올라온 정보예요. 별점·음주측정 수치는 없습니다. 숙취남이 확인하면 정식 가게 정보로 다듬어 집니다.</div>';
   }
@@ -6792,6 +7233,15 @@
     var cmCount = (TALK.comments[p.id] || []).length;
     cmtB.innerHTML = '<span>💬</span><span>댓글</span><b>' + cmCount + '</b>';
     acts.appendChild(likeB); acts.appendChild(cmtB);
+    /* ✏️ 수정 — 관리자 모드에서만 말머리·본문을 고칠 수 있다 */
+    if((typeof ADM !== 'undefined') && ADM.isOn()){
+      var editB = document.createElement('button');
+      editB.type = 'button'; editB.className = 'tkact edit';
+      editB.innerHTML = '<span>✏️</span><span>수정</span>';
+      editB.setAttribute('aria-label', '이 글 수정');
+      editB.addEventListener('click', function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); talkEditOpen(p); });
+      acts.appendChild(editB);
+    }
     /* 🗑️ 삭제 — 등록할 때 정한 4자리 비번(또는 관리자 비번)로 지운다 */
     var delB = document.createElement('button');
     delB.type = 'button'; delB.className = 'tkact del';
@@ -7733,6 +8183,8 @@
   ADM.init();
   cmtEditBind();
   memoEditBind();
+  placeEditBind();
+  talkEditBind();
 
   // 목록은 먼저 그리고, Kakao Maps SDK 가 준비되면 지도를 켠다
   apply(false, true);
