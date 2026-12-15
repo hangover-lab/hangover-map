@@ -47,7 +47,16 @@
 - 열: `id` · `place_id` · `place_name` · `nickname` · `comment` · `created_at` · `status` · `del_token`(H, 2026-12-14 추가 — 한줄평을 쓴 사람이 자기 글을 지울 때 쓰는 토큰. 화면 조회 응답에는 내려가지 않습니다)
 - **관리 방법**: `status`가 `visible`(또는 빈칸)인 행만 지도에 보입니다. `hidden`으로 바꾸거나 행을 지우면 즉시 사라집니다.
 - 서버: Apps Script 웹 앱 **「숙취남 해장지도 댓글 API」** (실행: 나 · 액세스: 모든 사용자). 조회는 JSONP(`/exec?place_id=p75&callback=cb`), 등록은 `text/plain` POST.
+- **📦 기본 한줄평 내장(`SEED_COMMENTS`) — script.google.com 이 막힌 환경용**: 사내망(포스코 PC 등)에서 `script.google.com` 이 막히면 상세 시트의 한줄평 자리가 「한줄평을 불러오지 못했어요」로 비었습니다. 그래서 2026-12-15 11:16 기준 `댓글` 탭의 `visible` 10건(9곳)을 템플릿의 `SEED_COMMENTS` 객체에 서버 응답과 같은 형식(`place_id`: `[{id, nickname, comment, created_at}]`)으로 담았습니다 — `cmtLoad()` 가 서버 응답을 받으면 서버 목록으로 그리고(서버 우선), 서버가 차단·오프라인·시간 초과로 답하지 못할 때만 이 값을 씁니다. 한줄평이 없는 가게는 넣지 않습니다. 한줄평이 늘거나 지워지면 `?place_id=` 응답을 받아 이 객체도 같은 형식으로 갱신한 뒤 `python3 work/build_web.py` 로 다시 빌드하세요.
 - 📱 **모바일 키보드(2026-12-15, 시트는 제자리 · 입력칸만 올림)**: 아이폰 Safari·홈 화면 앱(PWA)·갤럭시 크롬은 키보드가 열려도 layout viewport가 그대로라 시트 아래쪽이 키보드 뒤로 들어갑니다. 2026-12-14에는 시트를 보이는 영역에 크기로 맞추는(`bottom` = `innerHeight − visualViewport.height − offsetTop`, `max-height` = 보이는 높이 − 8px) 방식을 썼는데, iOS 26이 키보드가 열린 뒤 `visualViewport.offsetTop`만 크게 올리고 `height`는 그만큼 줄이지 않는 값을 보고하면 `lift`가 0이 되어 인라인 `bottom`이 지워지고 `max-height`만 줄어 **시트 위쪽이 화면 아래로 내려앉아 위에 지도가 드러나고**(2026-12-15 아이폰 녹화 제보) 아래 입력칸이 키보드 액세서리 바에 가렸습니다. 그래서 키보드 높이를 브라우저가 알려 주는 값에 기대지 않습니다 — ① 시트 상자(`bottom`·`max-height`)는 절대 건드리지 않아 시트 위가 내려앉을 수 없고, ② 키보드가 올라오면 시트 안에서 **포커스된 입력칸만** 화면 높이의 46%(최대 460px) 위치로 스크롤해 올립니다(아이폰 키보드는 액세서리 바 포함 300~360px이라 어느 기종에서도 키보드 위에 남습니다). ③ 아래쪽 칸(닉네임·비밀번호·등록 버튼)도 올려 볼 수 있게 스크롤 내용 아래에 여백(`.kbup`, `56vh`)을 주고, 내용이 적어 시트 위가 너무 낮으면 `min-height`로 조금만 위로 늘립니다. ④ `scrollTop`은 포커스 직후와 키보드 애니메이션이 끝난 뒤 두 번만 맞추고(프레임 루프 없음) 사용자가 스크롤·입력하는 중에는 덮어쓰지 않습니다. ⑤ 키보드가 닫히면(포커스가 빠지면) 여백·`min-height`를 지워 원래대로 돌립니다. 데스크톱(960px 이상)에서는 동작하지 않습니다.
+
+## 💬 술쟁이 수다 — 시트 연동 · 기본 글 내장(`SEED_TALK`)
+
+`💬 술쟁이 수다` 탭은 글 목록을 Apps Script `?mode=chat`(JSONP)으로 받아 그립니다. 글쓰기·공감·한줄 댓글·삭제는 같은 웹 앱의 POST가 맡습니다.
+
+- 저장 위치: 구글 시트 **「숙취남 해장지도 댓글」** 의 `술쟁이수다`(글)·`수다댓글`(글마다 댓글) 탭 — https://docs.google.com/spreadsheets/d/1dCiRkap94dU6JIamO0fYO4mZyJmrzE2tG5u2hr78EoM/edit
+- 열: `술쟁이수다` = `id` · `category`(question/humor/drink/talk) · `nickname` · `body` · `image_id` · `image_url` · `likes` · `created_at` · `hidden` · `pin` / `수다댓글` = `id` · `post_id` · `nickname` · `comment` · `created_at` · `hidden`
+- **📦 기본 글 내장(`SEED_TALK`) — script.google.com 이 막힌 환경용**: 2026-12-14 차단망에서 `💬 술쟁이 수다` 탭이 「술쟁이 수다를 불러오지 못했어요」로 비어 보였습니다. 그래서 2026-12-15 11:16 기준 `?mode=chat` 응답(글 1개·댓글 0개)을 템플릿의 `SEED_TALK`(`{posts:[…], comments:{post_id:[…]}}`)에 서버 응답 그대로 담았습니다 — 서버가 정상으로 답하면 `tkApply()` 가 서버 목록으로 덮어쓰고(서버 우선), 차단·오프라인·시간 초과이거나 목록이 비어 올 때만 이 값으로 그립니다. 이 상태에서는 보기만 되고 새 글·공감·댓글은 일반 인터넷에서 해야 서버에 반영됩니다. 글이 늘거나 줄면 `?mode=chat` 응답을 받아 `SEED_TALK` 도 같은 형식으로 갱신한 뒤 `python3 work/build_web.py` 로 다시 빌드하세요.
 
 ## 🙋 유저 제보 — 방문자가 로그인 없이 핀 찍기
 
