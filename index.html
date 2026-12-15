@@ -3816,6 +3816,9 @@
       return '<div class="nonum beer">'+esc(p.kindNote || '해장 측정·별점 없이 술·안주 맛집으로 소개한 편이에요.')+'</div>';
     }
     if(!hasBac(p)) {
+      /* 별점만 있는 가게(관리자 모드에서 별점을 새로 넣은 경우 포함)는 옛 편 소개 문구(kindNote)가
+         '별점·수치 카드 없음' 처럼 별점과 모순될 수 있다 — 별점이 있으면 그 사실을 먼저 말한다 */
+      if(hasStars(p)) return '<div class="nonum">🔥 음주측정 수치는 남아 있지 않고, 위 해장력 별점만 기록돼 있어요.</div>';
       var why = p.ratingStatus==='not_checked' ? '이 편은 술 먹방 포맷이라 해장 측정·별점 카드가 없어요.'
               : (p.ratingStatus==='no_rating'||p.ratingStatus==='no_rating_instagram' ? '해장 편이지만 엔딩 카드에 별점·측정 수치가 없어요.' : '영상에 음주측정 수치가 남아 있지 않아요.');
       if(p.kindNote) why = p.kindNote;
