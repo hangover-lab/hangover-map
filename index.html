@@ -1363,7 +1363,11 @@
   .shmstep .n{flex:0 0 auto; width:17px; height:17px; border-radius:50%; background:var(--teal); color:#fff;
     font-size:10.5px; font-weight:800; display:grid; place-items:center; margin-top:1px}
   html[data-theme="dark"] .shmstep .n{color:#0d1f1b}
+  .shmstep > span:last-child{flex:1 1 auto; min-width:0; word-break:keep-all; overflow-wrap:break-word}
   .shmstep b{color:var(--ink); font-weight:800}
+  /* ‘(안 보이면 ••• → 공유)’ 같은 보조 설명 — 줄바꿈은 본문 사이에서만, 괄호 안은 통째로 */
+  .shmstep .alt{font-size:11px; font-weight:600; letter-spacing:-.2px; color:var(--muted); white-space:nowrap}
+  .shmstep .alt b{color:var(--ink-2); font-weight:800}
   .shmguide .tip{margin-top:9px; padding-top:8px; border-top:1px solid var(--line-2); font-size:10.5px; color:var(--muted); line-height:1.45}
   .shmdone{display:flex; align-items:center; gap:7px; margin-top:8px; font-size:11.5px; font-weight:800;
     color:var(--teal); background:var(--teal-soft); border-radius:12px; padding:10px 12px; line-height:1.35}
@@ -7030,21 +7034,30 @@
     var ua = navigator.userAgent || '';
     var touchMac = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var iOS = /iPad|iPhone|iPod/.test(ua) || touchMac;
-    var and = /Android/i.test(ua);
-    /* 아이폰 Safari는 UA에 Version/x.x 가 있다 — 인앱(카톡·인스타)·크롬은 없다 */
+    var and = !iOS && /Android/i.test(ua);
+    /* 아이폰 Safari는 UA에 Version/x.x 가 있다 — 인앱(카톡·인스타)·크롬(CriOS)·파폭(FxiOS)은 없다 */
     var iOSSafari = iOS && /Safari/.test(ua) && /Version\//.test(ua);
-    return {iOS:iOS, and:and, iOSSafari:iOSSafari};
+    /* 갤럭시 기본 브라우저(삼성 인터넷)는 메뉴가 ‘오른쪽 아래 ≡’ — 크롬(오른쪽 위 ⋮)과 반대라 따로 안내한다 */
+    var samsung = and && /SamsungBrowser/i.test(ua);
+    return {iOS:iOS, and:and, iOSSafari:iOSSafari, samsung:samsung};
   }
+  /* 안내 속 ‘(안 보이면 …)’ 같은 보조 설명 — 본문과 같은 줄에 두되 작고 흐리게 */
+  function shmAlt(t){ return '<span class="alt">'+t+'</span>'; }
   function shmGuideHtml(){
     var env = shmEnv(), steps;
     if(env.iOS && env.iOSSafari){
-      steps = ['Safari <b>하단의 □↑ 공유 버튼</b>을 누르세요',
-               '뜬 목록을 내려 <b>‘홈 화면에 추가’</b>를 누르면 끝!'];
+      /* 최신 iOS Safari는 탭바 모양에 따라 공유가 □↑ 로 바로 보이거나 •••(더보기) 안에 있고,
+         공유 시트에서도 ‘홈 화면에 추가’가 ‘더 보기’ 아래에 있을 수 있어 둘 다 짚어 준다. */
+      steps = ['Safari에서 <b>공유(□↑)</b> 버튼을 누르세요 ' + shmAlt('(안 보이면 <b>••• → 공유</b>)'),
+               '목록에서 <b>‘홈 화면에 추가’</b>를 누르면 끝! ' + shmAlt('(안 보이면 <b>더 보기</b>)')];
     } else if(env.iOS){
       steps = ['지금은 Safari가 아니에요 — <b>Safari로 열기</b>를 먼저 눌러 주세요',
-               'Safari <b>하단 □↑</b> → <b>‘홈 화면에 추가’</b>'];
+               'Safari <b>공유(□↑)</b> 또는 <b>••• → 공유</b> → <b>‘홈 화면에 추가’</b>'];
+    } else if(env.samsung){
+      steps = ['오른쪽 아래 <b>≡ 메뉴</b> → <b>‘현재 페이지 추가’</b>를 누르세요',
+               '<b>‘홈 화면’</b>을 고르면 바탕화면에 아이콘이 생겨요!'];
     } else if(env.and){
-      steps = ['<b>오른쪽 위 ⋮ 메뉴</b>를 누르세요',
+      steps = ['오른쪽 위 <b>⋮ 메뉴</b>를 누르세요',
                '<b>‘홈 화면에 추가’</b>(또는 <b>‘앱 설치’</b>)를 누르면 끝!'];
     } else {
       steps = ['주소창 오른쪽의 <b>설치 아이콘</b>을 누르세요',
