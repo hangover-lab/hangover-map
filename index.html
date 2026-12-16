@@ -2284,6 +2284,15 @@
     var t = s.replace(/[@._\-]/g,'');
     return t.indexOf('숙취남') >= 0 || t.indexOf('hangoverlab') >= 0;
   }
+  /* 관리자 모드일 때만 서버가 '숙취남' 닉네임을 허용하도록 관리자 비번을 함께 보낸다 */
+  function adminPinNow(){
+    try{ if((typeof ADM !== 'undefined') && ADM && ADM.isOn()){ var ap = ADM.pin(); if(ap) return ap; } }catch(e){}
+    try{
+      var o = JSON.parse(localStorage.getItem('hm.admin.v1') || 'null');
+      if(o && o.active && Number(o.expiresAt) > Date.now()) return String(o.pin || '');
+    }catch(e){}
+    return '';
+  }
   function adminOnNow(){
     if((typeof ADM !== 'undefined') && ADM && ADM.isOn()) return true;
     /* 페이지 첫 로드 때 tkBindForm 이 ADM 초기화보다 먼저 도는 경우가 있어 저장값으로 한 번 더 본다 */
@@ -4617,7 +4626,7 @@
   function myCmtDrop(id){ var m = myCmtMap(); delete m[String(id)]; try{ localStorage.setItem('hm.myComments', JSON.stringify(m)); }catch(e){} }
   function cmtAdd(p, nickname, comment){
     /* mode=cmtadd (GET·JSONP) — 등록과 함께 삭제 토큰을 돌려받는다 */
-    return rpAct('cmtadd', {place_id: p.id, place_name: p.name || '', nickname: nickname, comment: comment});
+    return rpAct('cmtadd', {place_id: p.id, place_name: p.name || '', nickname: nickname, comment: comment, adm: adminPinNow()});
   }
   function cmtAskDelete(c, tok){
     if(!c || !c.id) return;
@@ -5151,7 +5160,7 @@
     });
   }
   function cmtPost(p, nickname, comment){
-    var body = JSON.stringify({ place_id: p.id, place_name: p.name, nickname: nickname, comment: comment });
+    var body = JSON.stringify({ place_id: p.id, place_name: p.name, nickname: nickname, comment: comment, adm: adminPinNow() });
     return fetch(CMT_API, {
       method: 'POST', mode: 'no-cors', cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -6705,7 +6714,7 @@
       setRpHint('비밀번호를 적으셨다면 숫자 4자리로 맞춰 주세요 (예: 1234). 비우면 관리자만 수정·삭제할 수 있어요.', true);
       return;
     }
-    var payload = {action:'report', place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick, pin:pin, kind:RP_KIND};
+    var payload = {action:'report', place:place, region:region, menu:menu, comment:comment, address:address, nickname:nick, pin:pin, kind:RP_KIND, adm:adminPinNow()};
     if(PICK){ payload.lat = PICK.lat; payload.lng = PICK.lng; }
     if(RP_PHOTO && RP_PHOTO.data) payload.image = { data: RP_PHOTO.data, mime: 'image/jpeg' };
     if(btn){ btn.disabled = true; btn.textContent = '등록 중…'; }
@@ -7512,7 +7521,7 @@
         return;
       }
       btn.disabled = true; btn.textContent = '등록 중…';
-      tkSend({action:'talk_comment', post_id:pid, nickname:nick, comment:text}).then(function(){
+      tkSend({action:'talk_comment', post_id:pid, nickname:nick, comment:text, adm:adminPinNow()}).then(function(){
         inp.value = '';
         var tries = 0;
         (function check(){
@@ -7673,7 +7682,7 @@
         hint.textContent = '삭제용 비밀번호는 숫자 4자리로 정해 주세요 (비워도 등록돼요)';
         return;
       }
-      var payload = {action:'talk', category:cat, nickname:nick, body:body};
+      var payload = {action:'talk', category:cat, nickname:nick, body:body, adm:adminPinNow()};
       if(pin) payload.pin = pin;
       if(TALK.photo && TALK.photo.data) payload.image = {data: TALK.photo.data, mime: 'image/jpeg'};
       try{ localStorage.setItem('hm.nick', nick || tkNickDefault()); }catch(e){}
