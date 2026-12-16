@@ -150,7 +150,7 @@
   .tag.closed{background:var(--gray-soft); color:var(--ink-2); border:1px solid var(--line)}
   html[data-theme="dark"] .tag.report{color:#34d399; border-color:rgba(52,211,153,.55)}
   .meta{display:block; font-size:11.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .micro{display:flex; flex-wrap:wrap; gap:8px; margin-top:3px; font-size:10.5px; color:var(--ink-2)}
+  .micro{display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:3px; font-size:10.5px; color:var(--ink-2)}
   .micro .hs{font-weight:800; letter-spacing:-.4px; color:var(--pin-2)}
   .micro .hs.s4{color:var(--pin-4)} .micro .hs.s3{color:var(--pin-3)} .micro .hs.s1{color:var(--pin-1)}
   .note{
@@ -162,11 +162,13 @@
     text-align:center; padding:26px 18px; border:1px dashed var(--line); border-radius:16px;
     color:var(--ink-2); font-size:13px; line-height:1.65; background:var(--card); margin-bottom:10px;
   }
-  .empty b{display:block; font-size:26px; margin-bottom:6px}
+  .empty .eb{display:block; font-size:26px; margin-bottom:6px}
+  .empty b{color:var(--gochu)}
   /* 하단 */
   .foot{margin-top:26px; padding-top:16px; border-top:1px solid var(--line-2); font-size:11px; color:var(--muted); line-height:1.7}
   .foot a{color:var(--gochu); font-weight:700}
-  .foot .zlinks{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px}
+  .foot .zlinks{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px}
+  .foot .zlabel{width:100%; font-size:11px; font-weight:800; color:var(--muted)}
   .foot .zlinks a{
     font-size:11.5px; font-weight:700; color:var(--ink-2); border:1px solid var(--line);
     border-radius:999px; padding:5px 10px; background:var(--card);
@@ -187,15 +189,15 @@
 </header>
 <div class="wrap">
   <div class="hero">
-    <h1>제주 해장 맛집 <span class="n">0곳</span></h1>
+    <h1>제주 해장 맛집</h1>
     <p>제주에서 술 다음 날 속을 풀 집을 찾고 있다면, 아직 등록된 곳이 없어요. 제주 해장 맛집을 아시면 첫 제보를 남겨 주세요.</p>
   </div>
   <a class="cta" href="https://hangover-lab.github.io/hangover-map/">🗺️ 전체 지도에서 보기 <small>내 주변 해장 맛집</small></a>
   <nav class="zones" aria-label="지역별 해장 맛집"><span class="lbl">지역 골라 보기</span><a class="zchip" href="../pohang/">포항 54</a><a class="zchip" href="../capital/">수도권 7</a><a class="zchip" href="../gangwon/">강원 2</a><a class="zchip" href="../chungcheong/">충청 4</a><a class="zchip" href="../jeolla/">전라 4</a><a class="zchip" href="../gyeongsang/">경상 85</a><a class="zchip" href="../jeju/" aria-current="page">제주</a></nav>
-  <div class="empty"><b>🍲</b>아직 <b>제주</b>에 등록된 해장 맛집이 없어요.<br>가 보신 곳이 있다면 지도에서 <b>제보하기</b>로 첫 자리를 채워 주세요.</div>
+  <div class="empty"><span class="eb">🍲</span>아직 <b>제주</b>에 등록된 해장 맛집이 없어요.<br>가 보신 곳이 있다면 지도에서 <b>제보하기</b>로 첫 자리를 채워 주세요.</div>
   <a class="cta ghost" href="https://hangover-lab.github.io/hangover-map/">📍 해장집 제보하러 가기</a>
   <div class="foot">
-    <div class="zlinks"><a href="../pohang/">포항 54</a><a href="../capital/">수도권 7</a><a href="../gangwon/">강원 2</a><a href="../chungcheong/">충청 4</a><a href="../jeolla/">전라 4</a><a href="../gyeongsang/">경상 85</a></div>
+    <div class="zlinks"><div class="zlabel">다른 지역 해장 맛집</div><a href="../pohang/">포항 54</a><a href="../capital/">수도권 7</a><a href="../gangwon/">강원 2</a><a href="../chungcheong/">충청 4</a><a href="../jeolla/">전라 4</a><a href="../gyeongsang/">경상 85</a></div>
     
     <p>해장지도는 술쟁이들이 직접 다녀온 해장·안주 맛집을 모아 <b>해장력 별점</b>과 <b>혈중알코올 수치</b>를 남기는 지도예요.
     가게를 누르면 전체 지도에서 그 집 핀이 열립니다. 정보가 달라졌거나 새 해장집을 아신다면 지도에서 <b>제보하기</b>로 알려 주세요.</p>
