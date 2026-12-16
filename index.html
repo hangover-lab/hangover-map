@@ -1042,6 +1042,43 @@
     .pfbox{max-width:none; border-radius:16px 16px 0 0; max-height:92vh; max-height:92dvh}
     .pfhead{padding-top:11px}
   }
+  /* 📊 관리자 모드 유입 경로 — #visitChip(관리자일 때만 눌림) + 유입 경로 창 (v19, 2026-12-16) */
+  .vchip{position:relative}
+  .vchip .vchart{display:none; font-size:11px; line-height:1}
+  .vchip.admon{cursor:pointer; border-color:var(--gochu); color:var(--gochu); box-shadow:0 0 0 2px var(--gochu-soft), var(--shadow)}
+  .vchip.admon .eye{display:none}
+  .vchip.admon .vchart{display:inline}
+  .vchip.admon:active{transform:scale(.96)}
+  .trscroll{gap:9px}
+  .trtabs{display:flex; gap:4px; background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:3px}
+  .trtab{flex:1 1 0; border:0; background:none; font-family:inherit; font-size:12px; font-weight:800; color:var(--muted); padding:8px 4px; border-radius:9px; cursor:pointer; letter-spacing:-.1px}
+  .trtab[aria-selected="true"]{background:var(--card); color:var(--ink); box-shadow:var(--shadow)}
+  .trtab:focus-visible{outline:2px solid var(--gochu); outline-offset:1px}
+  .trsum{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 7px; font-size:12px; color:var(--ink-2); line-height:1.4}
+  .trsum b{font-size:19px; font-weight:800; color:var(--gochu); font-variant-numeric:tabular-nums; letter-spacing:-.3px}
+  .trsum .trsub{font-size:10.5px; color:var(--muted)}
+  .trmsg{font-size:10.5px; color:var(--muted); line-height:1.45}
+  .trmsg:empty{display:none}
+  .trmsg.warn{color:var(--gochu); font-weight:700}
+  .trsec{font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.02em; margin-top:4px}
+  .trlist{display:flex; flex-direction:column; gap:6px}
+  .trrow{padding:7px 9px 8px; border:1px solid var(--line); border-radius:11px; background:var(--card-2)}
+  .trtop{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .trnm{font-size:12px; font-weight:800; color:var(--ink); letter-spacing:-.1px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .trcnt{flex:0 0 auto; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .trcnt b{font-size:13px; font-weight:800; color:var(--ink)}
+  .trcnt em{font-style:normal; font-weight:800; color:var(--ink-2); margin-left:4px}
+  .trbar{height:6px; border-radius:999px; background:var(--line-2); overflow:hidden; margin-top:6px}
+  .trbar i{display:block; height:100%; border-radius:999px; min-width:3px; background:var(--gochu)}
+  .trdom{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--ink-2); padding:5px 9px; border:1px dashed var(--line); border-radius:9px}
+  .trdom span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .trdom b{flex:0 0 auto; color:var(--ink); font-variant-numeric:tabular-nums}
+  .trempty{padding:21px 8px; text-align:center; font-size:12px; color:var(--muted); line-height:1.55; border:1px dashed var(--line); border-radius:12px}
+  .trnote{font-size:10px; color:var(--muted); line-height:1.5; margin-top:2px}
+  .trfref{font-size:17px; font-weight:800}
+  .trfref.spin{animation:trspin .7s linear infinite}
+  @keyframes trspin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .trfref.spin{animation:none} }
   .warnbox{
     font-size:12px; line-height:1.55; color:var(--ink-2); background:var(--gold-soft); border-radius:10px;
     padding:9px 11px; display:flex; gap:7px; align-items:flex-start;
@@ -1592,7 +1629,7 @@
       <button class="logo" id="logoBtn" type="button" aria-label="해장지도 — 5초 동안 누르면 관리자 모드" title="해장지도">해장<span class="admbadge" aria-hidden="true">🔐</span></button>
       <div class="brandtxt">
         <h1>해장지도</h1>
-        <div class="sub" id="subline"><a class="igbadge" id="igTop" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a><span class="vchip isloading" id="visitChip" title="사이트 누적 방문 수" aria-label="누적 방문 수"><span class="eye" aria-hidden="true">👀</span><span class="vtxt"><b id="visitN">···</b><span class="vu">명</span><span class="vt">방문</span></span></span></div>
+        <div class="sub" id="subline"><a class="igbadge" id="igTop" href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @hangover_lab 열기" title="인스타그램 @hangover_lab"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>@hangover_lab</span></a><span class="vchip isloading" id="visitChip" title="사이트 누적 방문 수" aria-label="누적 방문 수"><span class="eye" aria-hidden="true">👀</span><span class="vchart" aria-hidden="true">📊</span><span class="vtxt"><b id="visitN">···</b><span class="vu">명</span><span class="vt">방문</span></span></span></div>
       </div>
       <p class="tagline" id="tagline">🍻 즐겁게 마시고 맛있게 해장하려고 술쟁이들이 직접 모으는 지도</p>
       <button class="iconbtn sharebtn" id="shareTopBtn" type="button" aria-label="공유하기 — 지도 링크 공유·홈 화면에 추가" aria-haspopup="dialog" aria-expanded="false" title="공유하기">
@@ -1882,6 +1919,28 @@
     <div class="pffoot">
       <button class="btn ghost" id="teCancel" type="button">취소</button>
       <button class="btn primary" id="teSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📊 관리자 모드 유입 경로 — 관리자 모드에서 👀 방문 칸을 누르면 열린다 (일반 방문자에게는 열리지 않는다) -->
+<div class="pf trf" id="traffic" role="dialog" aria-modal="true" aria-label="유입 경로">
+  <div class="pfbox">
+    <div class="pfhead">
+      <h3>📊 유입 경로</h3>
+      <button class="pfx trfref" id="trRefresh" type="button" aria-label="새로고침" title="새로고침">↻</button>
+      <button class="pfx" id="trClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="pfscroll trscroll">
+      <div class="trtabs" role="tablist" aria-label="기간">
+        <button type="button" class="trtab" role="tab" data-trp="today" aria-selected="true">오늘</button>
+        <button type="button" class="trtab" role="tab" data-trp="d7" aria-selected="false">최근 7일</button>
+        <button type="button" class="trtab" role="tab" data-trp="total" aria-selected="false">전체</button>
+      </div>
+      <div class="trsum" id="trSum"></div>
+      <div class="trmsg" id="trMsg"></div>
+      <div id="trBody"></div>
+      <div class="trnote">집계 시작: 2026-12-16~ · 페이지가 열릴 때 세션당 1회, 브라우저가 알려주는 유입 경로(referrer·utm)와 들어온 페이지를 기준으로 세요.</div>
     </div>
   </div>
 </div>
@@ -2624,11 +2683,30 @@
       var txt = Number(visitN).toLocaleString('ko-KR');
       if(n) n.textContent = txt;
       chip.classList.remove('isloading');
-      chip.title = '사이트 누적 방문 수 ' + txt + '명';
-      chip.setAttribute('aria-label', '누적 방문 수 ' + txt + '명');
+      var admV = (typeof ADM !== 'undefined') && ADM.isOn();
+      chip.title = '사이트 누적 방문 수 ' + txt + '명' + (admV ? ' — 누르면 유입 경로' : '');
+      chip.setAttribute('aria-label', '누적 방문 수 ' + txt + '명' + (admV ? ' — 유입 경로 보기' : ''));
     }
     chip.hidden = false;
     fitVisitChip();
+  }
+  /* ---------- 📊 방문 유입 경로 기록 (v19, 2026-12-16) — 세션당 1회, 실패해도 조용히 무시 ---------- */
+  var REF_SESSION = 'hm.ref.v1';
+  function trackVisitOnce(){
+    try{
+      if(VISIT_LOCAL) return;                       /* 로컬 미리보기·파일은 집계하지 않는다 */
+      if(sessionStorage.getItem(REF_SESSION) === '1') return;
+      sessionStorage.setItem(REF_SESSION, '1');
+    }catch(e){ return; }
+    try{
+      var q = '?mode=trackVisit&_=' + Date.now();
+      q += '&ref=' + encodeURIComponent(String(document.referrer || '').slice(0, 300));
+      var us = '';
+      try{ us = new URLSearchParams(location.search).get('utm_source') || ''; }catch(e){}
+      if(us) q += '&utm=' + encodeURIComponent(us.slice(0, 40));
+      q += '&path=' + encodeURIComponent(String(location.pathname || '').slice(0, 120));
+      fetch(CMT_API + q, {mode:'no-cors', cache:'no-store', keepalive:true}).catch(function(){});
+    }catch(e){}
   }
   /* 방문 칸은 어떤 화면 폭에서도 숨기지 않는다. 좁으면 '방문' → '명' 순서로 접고,
      그래도 자리가 모자라면 .sub 가 줄을 바꿔(flex-wrap) 다음 줄에 온전히 내려앉는다. */
@@ -8000,6 +8078,7 @@
   visitN = readVisitCache();  /* 지난번 숫자로 먼저 그리고, 카운터 응답이 오면 새 값으로 바꾼다 */
   paintVisit();
   loadVisitCount();
+  setTimeout(trackVisitOnce, 500);   /* 📊 세션당 1회 유입 경로 기록(조용히) */
   renderHomeChips();
   renderHome();
 
@@ -8062,6 +8141,14 @@
       if(!l) return;
       l.classList.toggle('adm', !!S.active);
       l.setAttribute('aria-label', S.active ? '해장지도 — 관리자 모드 켜짐, 한 번 누르면 잠금' : '해장지도 — 5초 동안 누르면 관리자 모드');
+      /* 📊 방문 칸도 관리자 모드일 때만 눌러서 유입 경로를 연다 (일반 방문자는 클릭 동작 없음) */
+      var chip = document.getElementById('visitChip');
+      if(chip){
+        chip.classList.toggle('admon', !!S.active);
+        if(S.active){ chip.setAttribute('role', 'button'); chip.setAttribute('tabindex', '0'); }
+        else { chip.removeAttribute('role'); chip.removeAttribute('tabindex'); }
+      }
+      try{ if(typeof paintVisit === 'function') paintVisit(); }catch(e){}
     }
     /* 화면에 이미 떠 있는 삭제 버튼을 관리자 상태에 맞춰 다시 그린다 */
     function repaint(){
@@ -8217,6 +8304,140 @@
       repaint: repaint
     };
   })();
+  /* ============================================================
+     📊 관리자 모드 유입 경로 (v19, 2026-12-16)
+     · #visitChip 은 관리자 모드일 때만 눌린다(일반 방문자는 클릭 동작 없음).
+     · 누르면 오늘 / 최근 7일 / 전체 유입 채널·비율·들어온 페이지를 보여 준다
+       (mode=adminTraffic, 서버가 관리자 비번을 대조한 뒤 집계만 돌려준다).
+     ============================================================ */
+  var Traffic = (function(){
+    var PER_LABEL = { today:'오늘', d7:'최근 7일', total:'전체' };
+    var CH = {
+      '인스타그램': { ico:'📸', col:'#d62976' },
+      '유튜브': { ico:'▶️', col:'#e62e2e' },
+      '네이버': { ico:'🟢', col:'#03c75a' },
+      '구글': { ico:'🔎', col:'#4285f4' },
+      '빙': { ico:'🧭', col:'#008373' },
+      '카카오톡·직접 접속': { ico:'💬', col:'#7c6f5a' },
+      '기타': { ico:'🌐', col:'#b0731c' }
+    };
+    var DATA = null, PER = 'today', SEQ = 0, BUSY = false;
+    function el(id){ return document.getElementById(id); }
+    function pctTxt(p){ return (Math.round(Number(p) * 10) / 10).toLocaleString('ko-KR') + '%'; }
+    function barRow(name, count, pct, col, ico){
+      var w = Math.max(0, Math.min(100, Number(pct) || 0));
+      return '<div class="trrow">' +
+        '<div class="trtop"><span class="trnm">' + (ico ? ico + ' ' : '') + esc(name) + '</span>' +
+        '<span class="trcnt"><b>' + Number(count).toLocaleString('ko-KR') + '</b>명 <em>' + pctTxt(pct) + '</em></span></div>' +
+        '<div class="trbar"><i style="width:' + w + '%;background:' + col + '"></i></div></div>';
+    }
+    function render(){
+      var sum = el('trSum'), body = el('trBody');
+      if(!sum || !body) return;
+      if(!DATA || !DATA.ok){ sum.innerHTML = ''; body.innerHTML = ''; return; }
+      var d = DATA[PER] || { total:0, channels:[], pages:[], others:[] };
+      var sub = PER === 'today' ? ' (' + esc(DATA.date || '') + ')' : '';
+      sum.innerHTML = '<b>' + Number(d.total).toLocaleString('ko-KR') + '</b>명 방문' +
+        '<span class="trsub">' + PER_LABEL[PER] + sub + ' · 집계 시작 ' + esc(DATA.since) + '~</span>';
+      if(!d.total){
+        body.innerHTML = '<div class="trempty">' + (PER === 'total'
+          ? '아직 기록된 방문이 없어요.<br>첫 방문이 들어오면 여기에 채널별로 쌓여요.'
+          : '이 기간에는 아직 기록된 방문이 없어요.') + '</div>';
+        return;
+      }
+      var h = '<div class="trsec">어디서 들어왔나요</div><div class="trlist">';
+      (d.channels || []).forEach(function(c){
+        var m = CH[c.name] || { ico:'•', col:'var(--gochu)' };
+        h += barRow(c.name, c.count, c.pct, m.col, m.ico);
+      });
+      h += '</div>';
+      if(d.pages && d.pages.length){
+        h += '<div class="trsec">어느 페이지로 들어왔나요</div><div class="trlist">';
+        d.pages.forEach(function(p){ h += barRow(p.name, p.count, p.pct, 'var(--teal)', '📄'); });
+        h += '</div>';
+      }
+      if(d.others && d.others.length){
+        h += '<div class="trsec">기타 유입 도메인</div><div class="trlist">';
+        d.others.forEach(function(o){
+          h += '<div class="trdom"><span>🌐 ' + esc(o.name) + '</span><b>' + Number(o.count).toLocaleString('ko-KR') + '명</b></div>';
+        });
+        h += '</div>';
+      }
+      body.innerHTML = h;
+    }
+    function paintTabs(){
+      Array.prototype.forEach.call(document.querySelectorAll('#traffic .trtab'), function(b){
+        b.setAttribute('aria-selected', String(b.getAttribute('data-trp') === PER));
+      });
+    }
+    function load(force){
+      if(BUSY && !force) return;
+      var pin = ADM.pin();
+      if(!pin){ close(); return; }
+      var my = ++SEQ; BUSY = true;
+      var msg = el('trMsg'), rf = el('trRefresh');
+      if(rf) rf.classList.add('spin');
+      if(msg){ msg.className = 'trmsg'; msg.textContent = DATA ? '' : '불러오는 중…'; }
+      rpAct('adminTraffic', {pin: pin}).then(function(res){
+        if(my !== SEQ) return;
+        BUSY = false;
+        if(rf) rf.classList.remove('spin');
+        if(!res || !res.ok){
+          var er = res && res.error;
+          if(msg){
+            msg.className = 'trmsg warn';
+            msg.textContent = (er === 'timeout') ? '응답이 늦어요. ↻를 눌러 다시 시도해 주세요.'
+              : ((er && er !== 'network' && er !== 'empty') ? er : '불러오지 못했어요. 잠시 후 ↻를 눌러 다시 시도해 주세요.');
+          }
+          if(!DATA){ var b = el('trBody'); if(b) b.innerHTML = ''; var s = el('trSum'); if(s) s.innerHTML = ''; }
+          return;
+        }
+        DATA = res;
+        if(msg) msg.textContent = '';
+        render();
+      });
+    }
+    function open(){
+      if(!ADM.isOn()) return;
+      var d = el('traffic'); if(!d) return;
+      d.classList.add('on');
+      PER = 'today';
+      paintTabs();
+      HMNav.open('traffic');
+      load(false);
+    }
+    function close(){
+      var d = el('traffic'); if(d) d.classList.remove('on');
+      HMNav.close('traffic');
+    }
+    function bind(){
+      var d = el('traffic'); if(!d) return;
+      var x = el('trClose'); if(x) x.addEventListener('click', close);
+      d.addEventListener('click', function(ev){ if(ev.target === d) close(); });
+      var rf = el('trRefresh'); if(rf) rf.addEventListener('click', function(){ load(true); });
+      Array.prototype.forEach.call(d.querySelectorAll('.trtab'), function(b){
+        b.addEventListener('click', function(){
+          var p = b.getAttribute('data-trp');
+          if(!p || p === PER) return;
+          PER = p; paintTabs(); render();
+        });
+      });
+      HMNav.register({ traffic: function(){ var dd = el('traffic'); if(dd) dd.classList.remove('on'); } });
+    }
+    function init(){
+      bind();
+      var chip = el('visitChip');
+      if(chip){
+        chip.addEventListener('click', function(){ if(!ADM.isOn()) return; open(); });
+        chip.addEventListener('keydown', function(ev){
+          if(ev.key !== 'Enter' && ev.key !== ' ') return;
+          if(!ADM.isOn()) return;
+          ev.preventDefault(); open();
+        });
+      }
+    }
+    return { init: init, open: open, close: close, load: load };
+  })();
   /* 🔐 관리자 모드: 제보 삭제(목록·상세 공통)
      목록 행의 data-rpdel 은 화면용 id(r…)이므로 서버에 보낼 때는 rpSheetId 로 앞의 r 을 뗀다 */
   function admDelReport(id){
@@ -8232,6 +8453,7 @@
     }).catch(function(){ toast('삭제하지 못했어요. 네트워크를 확인해 주세요', 3000); });
   }
   ADM.init();
+  Traffic.init();
   cmtEditBind();
   memoEditBind();
   placeEditBind();

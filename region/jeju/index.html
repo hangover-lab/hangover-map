@@ -204,5 +204,22 @@
     <p><a href="https://hangover-lab.github.io/hangover-map/">해장지도 전체 지도</a> · <a href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer">인스타그램 @hangover_lab</a></p>
   </div>
 </div>
+<script>
+(function(){
+  try{
+    if(location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    if(sessionStorage.getItem('hm.ref.v1')==='1') return;
+    sessionStorage.setItem('hm.ref.v1','1');
+  }catch(e){ return; }
+  try{
+    var u = 'https://script.google.com/macros/s/AKfycbxcxjtPZk5ovvxMMFsMAZXVvX051q-NQPdBKxY7OR6DidWeNORhCfn7CxNAZnJgHU0MUA/exec?mode=trackVisit&_=' + Date.now();
+    u += '&ref=' + encodeURIComponent(String(document.referrer||'').slice(0,300));
+    var us=''; try{ us = new URLSearchParams(location.search).get('utm_source')||''; }catch(e){}
+    if(us) u += '&utm=' + encodeURIComponent(us.slice(0,40));
+    u += '&path=' + encodeURIComponent(String(location.pathname||'').slice(0,120));
+    fetch(u, {mode:'no-cors', cache:'no-store', keepalive:true}).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
