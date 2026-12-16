@@ -8121,7 +8121,8 @@
        script.google.com 이 막힌 환경에서도 첫 화면부터 88곳이 뜬다. */
     if(!rows || !rows.length) rows = SEED_REPORTS;
     if(!rows || !rows.length) return;
-    try{ applyReports(rows, true); COUNTS_READY = true; }catch(e){}
+    /* 시드 숫자를 첫 페인트부터 그대로 — 서버 응답을 기다리며 '···'가 먼저 보이지 않게 먼저 켠다 */
+    try{ COUNTS_READY = true; applyReports(rows, true); }catch(e){ COUNTS_READY = false; }
   })();
   /* 응답이 늦거나 막혀도 숫자가 '···'에 머물지 않게 2.6초 뒤에는 지금 값으로 채운다 */
   if(!COUNTS_READY) countsTimer = setTimeout(finishCounts, 2600);
