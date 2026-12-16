@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+(function(){
+  var t='';
+  try{ t = localStorage.getItem('hm.theme') || ''; }catch(e){}
+  if(t!=='dark' && t!=='light'){
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<!-- Google Analytics 4 (해장지도와 같은 속성) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1MKBQ6HLGS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1MKBQ6HLGS');
+</script>
+<title>충청 해장 맛집 지도 (대전·천안·청주) | 해장지도</title>
+<meta name="description" content="충청 해장 맛집 4곳 — 대전·천안·청주 등 충청에서 술 다음 날 찾는 해장 맛집. 두부두루치기·국밥·해장국처럼 속을 데우는 한 그릇을 모았어요.">
+<meta name="keywords" content="충청 해장 맛집, 대전 해장, 천안 해장국, 청주 해장, 충남 국밥">
+<meta property="og:type" content="website">
+<meta property="og:title" content="충청 해장 맛집 지도 (대전·천안·청주) | 해장지도">
+<meta property="og:description" content="충청 해장 맛집 4곳 — 대전·천안·청주 등 충청에서 술 다음 날 찾는 해장 맛집. 두부두루치기·국밥·해장국처럼 속을 데우는 한 그릇을 모았어요.">
+<meta property="og:url" content="https://hangover-lab.github.io/hangover-map/region/chungcheong/">
+<meta property="og:image" content="https://hangover-lab.github.io/hangover-map/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="해장지도 — 전국 숙취해소·해장 맛집 지도">
+<meta property="og:site_name" content="해장지도">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="충청 해장 맛집 지도 (대전·천안·청주) | 해장지도">
+<meta name="twitter:description" content="충청 해장 맛집 4곳 — 대전·천안·청주 등 충청에서 술 다음 날 찾는 해장 맛집. 두부두루치기·국밥·해장국처럼 속을 데우는 한 그릇을 모았어요.">
+<meta name="twitter:image" content="https://hangover-lab.github.io/hangover-map/og-image.png">
+<link rel="canonical" href="https://hangover-lab.github.io/hangover-map/region/chungcheong/">
+<meta name="theme-color" content="#c63d1f">
+<meta name="theme-color" content="#f2ecdd" media="(display-mode: browser)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c63d1f'/%3E%3Cpath d='M32 13c-9.4 0-17 7.6-17 17 0 12.8 17 25 17 25s17-12.2 17-25c0-9.4-7.6-17-17-17z' fill='%23fff'/%3E%3Ccircle cx='32' cy='30' r='6.5' fill='%23c63d1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<style>
+  :root{
+    --bg:#f2ecdd; --bg-2:#e9e2d0; --card:#fffdf7; --card-2:#f7f2e5;
+    --ink:#1b1915; --ink-2:#57514a; --muted:#6f6a5f;
+    --line:rgba(27,25,21,.13); --line-2:rgba(27,25,21,.07);
+    --gochu:#c63d1f; --gochu-2:#e0651c; --gochu-soft:rgba(198,61,31,.11);
+    --teal:#0f6b5b; --gold:#b0731c; --gold-soft:rgba(176,115,28,.12);
+    --gray:#8a8780; --gray-soft:rgba(138,135,128,.14);
+    --beer:#6d28d9; --beer-soft:rgba(109,40,217,.12);
+    --pin-4:#c63d1f; --pin-3:#e0651c; --pin-2:#b8761f; --pin-1:#8a8780; --pin-none:#6f7a8a;
+    --shadow:0 1px 2px rgba(70,55,25,.06), 0 4px 14px rgba(70,55,25,.07);
+    --radius:18px;
+  }
+  html[data-theme="dark"]{
+    --bg:#12110e; --bg-2:#1a1814; --card:#201d18; --card-2:#2a261f;
+    --ink:#f4efe2; --ink-2:#c7bfaf; --muted:#958d7e;
+    --line:rgba(244,239,226,.15); --line-2:rgba(244,239,226,.08);
+    --gochu:#ff6a3d; --gochu-2:#ff8a3d; --gochu-soft:rgba(255,106,61,.16);
+    --teal:#3ec9ab; --gold:#e0ab4a; --gold-soft:rgba(224,171,74,.16);
+    --gray:#9a9489; --gray-soft:rgba(154,148,137,.16);
+    --beer:#a78bfa; --beer-soft:rgba(167,139,250,.20);
+    --pin-4:#ff6a3d; --pin-3:#ff9142; --pin-2:#e0ab4a; --pin-1:#9a9489; --pin-none:#93a0b4;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none}
+  .wrap{max-width:720px; margin:0 auto; padding:0 14px 40px}
+  /* 상단 */
+  .top{display:flex; align-items:center; gap:9px; padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
+  .logo{
+    flex:0 0 auto; width:42px; height:42px; border-radius:13px; background:var(--gochu); color:#fff;
+    display:grid; place-items:center; font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:-.5px;
+    box-shadow:0 3px 0 rgba(0,0,0,.13), var(--shadow); line-height:1;
+  }
+  .brand{min-width:0}
+  .brand b{display:block; font-size:16px; font-weight:800; letter-spacing:-.3px}
+  .brand span{display:block; font-size:11px; color:var(--muted); margin-top:1px}
+  .top .mapmini{
+    margin-left:auto; flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--gochu);
+    border:1px solid var(--gochu); border-radius:999px; padding:6px 10px; background:var(--card);
+    white-space:nowrap;
+  }
+  /* 지역 히어로 */
+  .hero{padding:6px 0 14px}
+  .hero h1{margin:0 0 8px; font-family:'Do Hyeon',sans-serif; font-size:26px; line-height:1.25; letter-spacing:-.5px}
+  .hero p{margin:0; color:var(--ink-2); font-size:13.5px; line-height:1.6}
+  .hero .n{color:var(--gochu); font-weight:800}
+  .summary{margin:10px 0 0; font-size:12.5px; color:var(--muted)}
+  .cta{
+    display:flex; align-items:center; justify-content:center; gap:7px; width:100%;
+    background:var(--gochu); color:#fff; font-weight:800; font-size:14.5px;
+    border-radius:15px; padding:13px 16px; box-shadow:0 3px 0 rgba(0,0,0,.12), var(--shadow);
+    margin:4px 0 2px;
+  }
+  .cta.ghost{background:var(--card); color:var(--gochu); border:1.5px solid var(--gochu); box-shadow:none}
+  .cta small{font-weight:600; opacity:.85; font-size:11.5px}
+  /* 다른 지역 칩 */
+  .zones{display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 6px}
+  .zones .lbl{width:100%; font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.02em}
+  .zchip{
+    font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink-2);
+  }
+  .zchip[aria-current="page"]{background:var(--gochu); border-color:var(--gochu); color:#fff; font-weight:800}
+  /* 목록 */
+  .ghead{display:flex; align-items:baseline; gap:6px; margin:20px 0 8px}
+  .ghead h2{margin:0; font-size:15px; font-weight:800; letter-spacing:-.2px}
+  .ghead span{font-size:11.5px; color:var(--muted); font-weight:700}
+  .place{
+    display:flex; gap:10px; align-items:flex-start; padding:11px; margin-bottom:7px;
+    background:var(--card); border:1px solid var(--line-2); border-radius:14px; box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  .place:active{transform:scale(.997); border-color:var(--gochu)}
+  .stamp{
+    flex:0 0 auto; width:42px; height:42px; border-radius:12px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; line-height:1;
+    background:var(--gray-soft); color:var(--gray);
+  }
+  .stamp b{font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.5px}
+  .stamp small{font-size:8px; margin-top:3px; opacity:.85}
+  .stamp.s4{background:var(--gochu-soft); color:var(--pin-4)}
+  .stamp.s3{background:var(--gochu-soft); color:var(--pin-3)}
+  .stamp.s2{background:var(--gold-soft); color:var(--pin-2)}
+  .stamp.s1,.stamp.none{background:var(--gray-soft); color:var(--pin-1)}
+  .stamp.beer{background:var(--beer-soft); color:var(--beer)}
+  .stamp.beer b{font-size:17px}
+  .pbody{min-width:0; flex:1 1 auto}
+  .pname{display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-size:14.5px; font-weight:700; letter-spacing:-.2px}
+  .tag{
+    font-style:normal; font-size:9px; font-weight:800; padding:2px 5px; border-radius:5px;
+    background:var(--gray-soft); color:var(--muted); white-space:nowrap;
+  }
+  .tag.hang{background:var(--gochu-soft); color:var(--gochu)}
+  .tag.beer{background:var(--beer-soft); color:var(--beer)}
+  .tag.report{background:transparent; border:1px solid rgba(5,150,105,.5); color:#047857}
+  .tag.closed{background:var(--gray-soft); color:var(--ink-2); border:1px solid var(--line)}
+  html[data-theme="dark"] .tag.report{color:#34d399; border-color:rgba(52,211,153,.55)}
+  .meta{display:block; font-size:11.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .micro{display:flex; flex-wrap:wrap; gap:8px; margin-top:3px; font-size:10.5px; color:var(--ink-2)}
+  .micro .hs{font-weight:800; letter-spacing:-.4px; color:var(--pin-2)}
+  .micro .hs.s4{color:var(--pin-4)} .micro .hs.s3{color:var(--pin-3)} .micro .hs.s1{color:var(--pin-1)}
+  .note{
+    display:block; margin-top:4px; font-size:11.5px; color:var(--ink-2); line-height:1.5;
+    overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+  .go{flex:0 0 auto; align-self:center; color:var(--muted); font-size:17px; font-weight:800}
+  .empty{
+    text-align:center; padding:26px 18px; border:1px dashed var(--line); border-radius:16px;
+    color:var(--ink-2); font-size:13px; line-height:1.65; background:var(--card); margin-bottom:10px;
+  }
+  .empty b{display:block; font-size:26px; margin-bottom:6px}
+  /* 하단 */
+  .foot{margin-top:26px; padding-top:16px; border-top:1px solid var(--line-2); font-size:11px; color:var(--muted); line-height:1.7}
+  .foot a{color:var(--gochu); font-weight:700}
+  .foot .zlinks{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px}
+  .foot .zlinks a{
+    font-size:11.5px; font-weight:700; color:var(--ink-2); border:1px solid var(--line);
+    border-radius:999px; padding:5px 10px; background:var(--card);
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://hangover-lab.github.io/hangover-map/region/chungcheong/#page","url":"https://hangover-lab.github.io/hangover-map/region/chungcheong/","name":"충청 해장 맛집 지도 (대전·천안·청주) | 해장지도","description":"대전·천안·청주 등 충청에서 술 다음 날 찾는 해장 맛집. 두부두루치기·국밥·해장국처럼 속을 데우는 한 그릇을 모았어요.","inLanguage":"ko-KR","isPartOf":{"@id":"https://hangover-lab.github.io/hangover-map/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"해장지도","item":"https://hangover-lab.github.io/hangover-map/"},{"@type":"ListItem","position":2,"name":"충청 해장 맛집","item":"https://hangover-lab.github.io/hangover-map/region/chungcheong/"}]},{"@type":"ItemList","name":"충청 해장 맛집","numberOfItems":4,"itemListOrder":"https://schema.org/ItemListUnordered","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Restaurant","name":"이모네매운탕","url":"https://hangover-lab.github.io/hangover-map/#p44","servesCuisine":"민물새우탕","address":{"@type":"PostalAddress","streetAddress":"충남 천안시 서북구 입장면 성진로 1169","addressCountry":"KR"},"description":"충남 천안 입장면 · 민물새우탕 · 해장력 ★★★★ · 새우탕라면보다 10배 맛있고 10배 비쌈."}},{"@type":"ListItem","position":2,"item":{"@type":"Restaurant","name":"광천식당","url":"https://hangover-lab.github.io/hangover-map/#rd8ee0b1278","servesCuisine":"두부두루치기","address":{"@type":"PostalAddress","streetAddress":"대전 중구 대종로505번길 29","addressCountry":"KR"},"description":"대전 중구 선화동 · 두부두루치기 · 두루치기에 사리추가하고 밥비벼먹으면 숙취 꾹 눌려 수육에 낮술도 좋아"}},{"@type":"ListItem","position":3,"item":{"@type":"Restaurant","name":"괴정동공주칼국수","url":"https://hangover-lab.github.io/hangover-map/#r157fe082e5","servesCuisine":"얼큰이칼국수","address":{"@type":"PostalAddress","streetAddress":"대전 서구 용문로 32","addressCountry":"KR"},"description":"대전 서구 괴정동 · 얼큰이칼국수 · 먹어보면 알아유"}},{"@type":"ListItem","position":4,"item":{"@type":"Restaurant","name":"오케이포차","url":"https://hangover-lab.github.io/hangover-map/#p51","servesCuisine":"포차 안주","address":{"@type":"PostalAddress","streetAddress":"충남 천안시 동남구 문화로 7 1층","addressCountry":"KR"},"description":"충남 천안 동남구 문화동 · 포차 안주 · 포차치고 깔끔한 게 장점."}}]}]}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="https://hangover-lab.github.io/hangover-map/" aria-label="해장지도 전체 지도로">해장</a>
+  <div class="brand">
+    <b>충청 해장 맛집</b>
+    <span>@hangover_lab · 술쟁이들이 직접 모으는 해장 지도</span>
+  </div>
+  <a class="mapmini" href="https://hangover-lab.github.io/hangover-map/">🗺️ 지도</a>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <h1>충청 해장 맛집 <span class="n">4곳</span></h1>
+    <p>대전·천안·청주 등 충청에서 술 다음 날 찾는 해장 맛집. 두부두루치기·국밥·해장국처럼 속을 데우는 한 그릇을 모았어요.</p>
+  </div>
+  <a class="cta" href="https://hangover-lab.github.io/hangover-map/">🗺️ 전체 지도에서 보기 <small>내 주변 해장 맛집</small></a>
+  <nav class="zones" aria-label="지역별 해장 맛집"><span class="lbl">지역 골라 보기</span><a class="zchip" href="../pohang/">포항 54</a><a class="zchip" href="../capital/">수도권 7</a><a class="zchip" href="../gangwon/">강원 2</a><a class="zchip" href="../chungcheong/" aria-current="page">충청 4</a><a class="zchip" href="../jeolla/">전라 4</a><a class="zchip" href="../gyeongsang/">경상 85</a><a class="zchip" href="../jeju/">제주</a></nav>
+  <p class="summary">🔥 해장 3곳 · 🍺 음주 1곳 · 모두 술쟁이들이 직접 다녀온 곳이에요.</p>
+  <div class="ghead"><h2>대전</h2><span>2곳</span></div>
+  <a class="place" href="https://hangover-lab.github.io/hangover-map/#rd8ee0b1278"><span class="stamp none" aria-hidden="true"><b>🔥</b><small>해장</small></span><span class="pbody"><span class="pname">광천식당 <i class="tag report">🙋 술쟁이 제보</i></span><span class="meta">대전 중구 선화동 · 두부두루치기</span><span class="micro"><span>대전 중구 대종로505번길 29</span></span><span class="note">두루치기에 사리추가하고 밥비벼먹으면 숙취 꾹 눌려 수육에 낮술도 좋아</span></span><span class="go" aria-hidden="true">›</span></a><a class="place" href="https://hangover-lab.github.io/hangover-map/#r157fe082e5"><span class="stamp none" aria-hidden="true"><b>🔥</b><small>해장</small></span><span class="pbody"><span class="pname">괴정동공주칼국수 <i class="tag report">🙋 술쟁이 제보</i></span><span class="meta">대전 서구 괴정동 · 얼큰이칼국수</span><span class="micro"><span>대전 서구 용문로 32</span></span><span class="note">먹어보면 알아유</span></span><span class="go" aria-hidden="true">›</span></a>
+  <div class="ghead"><h2>천안</h2><span>2곳</span></div>
+  <a class="place" href="https://hangover-lab.github.io/hangover-map/#p44"><span class="stamp s4" aria-hidden="true"><b>4</b><small>해장력</small></span><span class="pbody"><span class="pname">이모네매운탕 <i class="tag hang">🔥 해장</i></span><span class="meta">충남 천안 입장면 · 민물새우탕</span><span class="micro"><span class="hs s4">해장력 ★★★★ 4/5</span> · <span>해장 전 0.038% → 직후 0.029% → 1시간 뒤 0.008%</span> · <span>충남 천안시 서북구 입장면 성진로 1169</span></span><span class="note">새우탕라면보다 10배 맛있고 10배 비쌈.</span></span><span class="go" aria-hidden="true">›</span></a><a class="place" href="https://hangover-lab.github.io/hangover-map/#p51"><span class="stamp beer" aria-hidden="true"><b>🍺</b><small>음주</small></span><span class="pbody"><span class="pname">오케이포차 <i class="tag beer">🍺 음주</i></span><span class="meta">충남 천안 동남구 문화동 · 포차 안주</span><span class="micro"><span>충남 천안시 동남구 문화로 7 1층</span></span><span class="note">포차치고 깔끔한 게 장점.</span></span><span class="go" aria-hidden="true">›</span></a>
+  <a class="cta" href="https://hangover-lab.github.io/hangover-map/">🗺️ 지도에서 충청 해장 맛집 보기</a>
+  <div class="foot">
+    <div class="zlinks"><a href="../pohang/">포항 54</a><a href="../capital/">수도권 7</a><a href="../gangwon/">강원 2</a><a href="../jeolla/">전라 4</a><a href="../gyeongsang/">경상 85</a><a href="../jeju/">제주</a></div>
+    <p>이 페이지에 담긴 메뉴: 민물새우탕 · 두부두루치기 · 얼큰이칼국수 · 포차 안주</p>
+    <p>해장지도는 술쟁이들이 직접 다녀온 해장·안주 맛집을 모아 <b>해장력 별점</b>과 <b>혈중알코올 수치</b>를 남기는 지도예요.
+    가게를 누르면 전체 지도에서 그 집 핀이 열립니다. 정보가 달라졌거나 새 해장집을 아신다면 지도에서 <b>제보하기</b>로 알려 주세요.</p>
+    <p><a href="https://hangover-lab.github.io/hangover-map/">해장지도 전체 지도</a> · <a href="https://www.instagram.com/hangover_lab/" target="_blank" rel="noopener noreferrer">인스타그램 @hangover_lab</a></p>
+  </div>
+</div>
+</body>
+</html>

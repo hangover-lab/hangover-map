@@ -6784,8 +6784,8 @@
     var base = rootUrl();
     return id ? base + '#' + id : base;
   }
-  function copyLink(url){
-    function ok(){ toast('링크를 복사했어요!', 2000); }
+  function copyLink(url, okMsg){
+    function ok(){ toast(okMsg || '링크를 복사했어요!', 2000); }
     function legacy(){
       var ta = null, done = false;
       try{
@@ -6815,15 +6815,15 @@
         navigator.share({title:data.title, text:data.text, url:url}).then(null, function(err){
           var name = (err && err.name) || '';
           if(name==='AbortError') return;   /* 사용자가 공유를 취소한 경우: 아무 것도 띄우지 않는다 */
-          copyLink(url);
+          copyLink(url, data.copyMsg);
         });
         return;
       }catch(e){
-        copyLink(url);
+        copyLink(url, data.copyMsg);
         return;
       }
     }
-    copyLink(url);
+    copyLink(url, data.copyMsg);
   }
   function shareMap(){
     var parts = [];
@@ -6839,17 +6839,28 @@
   }
   function shareItem(p, isHome){
     var url = pageUrl(p.id);
-    var text;
+    /* 카톡·문자로 붙여넣었을 때 한 줄로 읽히게: 분류 · 지역 · 대표 메뉴 · 해장력 */
+    var bits = [];
     if(isHome){
-      text = (p.catLabel ? '🏠 '+p.catLabel+' · ' : '🏠 방구석 해장 · ')+p.name+' — 해장지도';
+      bits.push('🏠 방구석 해장');
+      if(p.catLabel) bits.push(p.catLabel);
+      if(p.stars!=null) bits.push('해장력 '+starText(p.stars)+' '+p.stars);
     } else if(isReport(p)){
-      /* 술쟁이 제보는 해장 편이 아니므로 제보 문구로 공유한다 */
-      text = (reportKind(p)==='drink'?'🍺 음주 제보':'🔥 해장 제보')+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
+      bits.push(reportKind(p)==='drink'?'🍺 음주 제보':'🔥 해장 제보');
+      if(p.region) bits.push(p.region);
+      if(p.menu) bits.push(p.menu);
     } else {
-      var kind = isDrink(p) ? '🍺 오늘의음주' : '🔥 오늘의해장';
-      text = kind+' · '+p.name+(p.menu?' — '+p.menu:'')+' · 해장지도';
+      bits.push(isDrink(p)?'🍺 오늘의음주':'🔥 오늘의해장');
+      if(p.region) bits.push(p.region);
+      if(p.menu) bits.push(p.menu);
+      if(p.stars!=null) bits.push('해장력 '+starText(p.stars)+' '+p.stars);
     }
-    shareOut({title:'해장지도 · '+p.name, text:text, url:url});
+    shareOut({
+      title:p.name+' — 해장지도',
+      text:bits.join(' · '),
+      url:url,
+      copyMsg:'가게 링크가 복사됐어요'
+    });
   }
 
   /* ---------- 🔗 상단 공유 메뉴: 지도 링크 공유 · 홈 화면에 추가 ----------
@@ -8268,6 +8279,8 @@
 <section id="static-list" lang="ko">
 <h1>해장지도 — 전국 숙취해소·해장 맛집 지도</h1>
 <p>술쟁이들이 직접 모으는 전국 해장·안주 맛집 지도입니다. 아래는 지도 화면과 같은 가게·편 목록이고, 자바스크립트를 켜면 지도·검색·제보를 바로 쓸 수 있습니다.</p>
+<h2>지역별 해장 맛집</h2>
+<ul><li><a href="region/pohang/">포항</a></li> <li><a href="region/capital/">수도권</a></li> <li><a href="region/gangwon/">강원</a></li> <li><a href="region/chungcheong/">충청</a></li> <li><a href="region/jeolla/">전라</a></li> <li><a href="region/gyeongsang/">경상</a></li> <li><a href="region/jeju/">제주</a></li></ul>
 <h2>🏃 나가서 해장 (102곳)</h2>
 <ul>
   <li><b>설악국밥</b> · 포항 북구 장성동 · 대표 메뉴: 국밥(얼큰) · 분류: 🔥 오늘의해장 · 해장력 ★★★ · 일찍 문을 열어 해장하기 좋음.</li>
