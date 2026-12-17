@@ -1089,6 +1089,50 @@
   .trdom b{flex:0 0 auto; color:var(--ink); font-variant-numeric:tabular-nums}
   .trempty{padding:21px 8px; text-align:center; font-size:12px; color:var(--muted); line-height:1.55; border:1px dashed var(--line); border-radius:12px}
   .trnote{font-size:10px; color:var(--muted); line-height:1.5; margin-top:2px}
+  /* 🔔 방문 유입 | 최근 활동 전환 탭 */
+  .trmain{display:flex; gap:5px; padding:0 13px 9px; flex:0 0 auto; border-bottom:1px solid var(--line); background:var(--card)}
+  .trmtab{
+    flex:1 1 0; min-height:33px; border:1px solid var(--line); border-radius:10px; background:var(--card-2);
+    font-family:inherit; font-size:12.5px; font-weight:800; color:var(--ink-2); letter-spacing:-.2px; cursor:pointer;
+  }
+  .trmtab[aria-selected="true"]{background:var(--gochu-soft); border-color:var(--gochu); color:var(--gochu)}
+  .trmtab:focus-visible{outline:2px solid var(--gochu); outline-offset:1px}
+  .trpane{display:flex; flex-direction:column; gap:9px}
+  .trpane[hidden]{display:none}
+  .trchips{display:flex; gap:5px; flex-wrap:wrap}
+  .trchip{
+    border:1px solid var(--line); background:var(--card-2); color:var(--ink-2); border-radius:999px;
+    font-family:inherit; font-size:11.5px; font-weight:800; padding:6px 11px; letter-spacing:-.2px; cursor:pointer; white-space:nowrap;
+  }
+  .trchip[aria-pressed="true"]{background:var(--gochu-soft); border-color:var(--gochu); color:var(--gochu)}
+  .trchip .n{font-size:10.5px; font-weight:800; margin-left:3px; opacity:.75; font-variant-numeric:tabular-nums}
+  .trchip:focus-visible{outline:2px solid var(--gochu); outline-offset:1px}
+  .aclist{display:flex; flex-direction:column; gap:6px}
+  .acrow{
+    display:block; width:100%; text-align:left; font-family:inherit; border:1px solid var(--line); background:var(--card-2);
+    border-radius:11px; padding:8px 10px; cursor:pointer; color:var(--ink); letter-spacing:0;
+  }
+  .acrow:active{transform:scale(.995)}
+  .acrow:focus-visible{outline:2px solid var(--gochu); outline-offset:1px}
+  .actop{display:flex; align-items:center; gap:6px; min-width:0}
+  .acb{
+    flex:0 0 auto; font-size:10px; font-weight:800; padding:1px 6px 2px; border-radius:999px;
+    background:var(--card); border:1px solid var(--line-2); color:var(--ink-2); white-space:nowrap;
+  }
+  .acb.report{background:var(--teal-soft, var(--card)); border-color:color-mix(in srgb, var(--teal) 40%, var(--line)); color:var(--teal)}
+  .acb.comment{background:var(--gold-soft); border-color:color-mix(in srgb, var(--gold) 40%, var(--line)); color:var(--gold)}
+  .acb.talk{background:var(--gochu-soft); border-color:color-mix(in srgb, var(--gochu) 40%, var(--line)); color:var(--gochu)}
+  .acb.like{background:var(--gochu-soft); border-color:color-mix(in srgb, var(--gochu) 40%, var(--line)); color:var(--gochu)}
+  .actime{margin-left:auto; flex:0 0 auto; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .acname{font-size:12.5px; font-weight:800; color:var(--ink); margin-top:3px; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere}
+  .acname .k{font-weight:700; color:var(--muted); font-size:11px}
+  .actext{font-size:11.5px; color:var(--ink-2); line-height:1.45; margin-top:2px; word-break:break-word; overflow-wrap:anywhere;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .acnick{font-weight:800; color:var(--ink); font-size:11px; margin-right:4px}
+  .acego{font-size:10px; color:var(--muted); margin-top:3px}
+  .acflash{animation:acflash 1.5s ease}
+  @keyframes acflash{0%{box-shadow:0 0 0 0 var(--gochu-soft)}35%{box-shadow:0 0 0 3px var(--gochu-soft)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+  @media (prefers-reduced-motion:reduce){ .acflash{animation:none} }
   .trfref{font-size:17px; font-weight:800}
   .trfref.spin{animation:trspin .7s linear infinite}
   @keyframes trspin{to{transform:rotate(360deg)}}
@@ -1941,24 +1985,42 @@
   </div>
 </div>
 
-<!-- 📊 관리자 모드 유입 경로 — 관리자 모드에서 👀 방문 칸을 누르면 열린다 (일반 방문자에게는 열리지 않는다) -->
-<div class="pf trf" id="traffic" role="dialog" aria-modal="true" aria-label="유입 경로">
+<!-- 📊 관리자 모드 리포트(방문 유입 · 최근 활동) — 관리자 모드에서 👀 방문 칸을 누르면 열린다 (일반 방문자에게는 열리지 않는다) -->
+<div class="pf trf" id="traffic" role="dialog" aria-modal="true" aria-label="관리자 리포트">
   <div class="pfbox">
     <div class="pfhead">
-      <h3>📊 유입 경로</h3>
+      <h3>📊 관리자 리포트</h3>
       <button class="pfx trfref" id="trRefresh" type="button" aria-label="새로고침" title="새로고침">↻</button>
       <button class="pfx" id="trClose" type="button" aria-label="닫기">×</button>
     </div>
+    <div class="trmain" role="tablist" aria-label="관리자 리포트 종류">
+      <button type="button" class="trmtab" role="tab" data-trm="visit" aria-selected="true">방문 유입</button>
+      <button type="button" class="trmtab" role="tab" data-trm="act" aria-selected="false">최근 활동</button>
+    </div>
     <div class="pfscroll trscroll">
-      <div class="trtabs" role="tablist" aria-label="기간">
-        <button type="button" class="trtab" role="tab" data-trp="today" aria-selected="true">오늘</button>
-        <button type="button" class="trtab" role="tab" data-trp="d7" aria-selected="false">최근 7일</button>
-        <button type="button" class="trtab" role="tab" data-trp="total" aria-selected="false">전체</button>
+      <div class="trpane" id="trVisit">
+        <div class="trtabs" role="tablist" aria-label="기간">
+          <button type="button" class="trtab" role="tab" data-trp="today" aria-selected="true">오늘</button>
+          <button type="button" class="trtab" role="tab" data-trp="d7" aria-selected="false">최근 7일</button>
+          <button type="button" class="trtab" role="tab" data-trp="total" aria-selected="false">전체</button>
+        </div>
+        <div class="trsum" id="trSum"></div>
+        <div class="trmsg" id="trMsg"></div>
+        <div id="trBody"></div>
+        <div class="trnote">집계 시작: 2026-12-16~ · 페이지가 열릴 때 세션당 1회, 브라우저가 알려주는 유입 경로(referrer·utm)와 들어온 페이지를 기준으로 세요.</div>
       </div>
-      <div class="trsum" id="trSum"></div>
-      <div class="trmsg" id="trMsg"></div>
-      <div id="trBody"></div>
-      <div class="trnote">집계 시작: 2026-12-16~ · 페이지가 열릴 때 세션당 1회, 브라우저가 알려주는 유입 경로(referrer·utm)와 들어온 페이지를 기준으로 세요.</div>
+      <div class="trpane" id="trAct" hidden>
+        <div class="trchips" role="group" aria-label="최근 활동 종류">
+          <button type="button" class="trchip" data-acf="all" aria-pressed="true">전체</button>
+          <button type="button" class="trchip" data-acf="report" aria-pressed="false">🙋 제보</button>
+          <button type="button" class="trchip" data-acf="text" aria-pressed="false">💬 글·댓글</button>
+          <button type="button" class="trchip" data-acf="like" aria-pressed="false">❤️ 좋아요</button>
+        </div>
+        <div class="trsum" id="acSum"></div>
+        <div class="trmsg" id="acMsg"></div>
+        <div id="acBody"></div>
+        <div class="trnote" id="acNote">제보·한줄평·술쟁이 수다는 올라온 시각 그대로, ❤️ 좋아요는 이 기능을 켠 지금부터 시각이 기록돼요(그 전 인정은 합계만 남아 있어요). 항목을 누르면 그 가게·글로 바로 갑니다.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -8430,6 +8492,11 @@
       '기타': { ico:'🌐', col:'#b0731c' }
     };
     var DATA = null, PER = 'today', SEQ = 0, BUSY = false;
+    /* 🔔 v21: 방문 유입 | 최근 활동 */
+    var MTAB = 'visit';
+    var AC = null, ACF = 'all', ACSEQ = 0, ACBUSY = false;
+    var AF_LABEL = { all:'전체', report:'🙋 제보', text:'💬 글·댓글', like:'❤️ 좋아요' };
+    var AK = { report:'🙋 제보', comment:'💬 한줄평', talk:'💬 수다', talkc:'💬 수다 댓글', like:'❤️ 좋아요' };
     function el(id){ return document.getElementById(id); }
     function pctTxt(p){ return (Math.round(Number(p) * 10) / 10).toLocaleString('ko-KR') + '%'; }
     function barRow(name, count, pct, col, ico){
@@ -8439,6 +8506,7 @@
         '<span class="trcnt"><b>' + Number(count).toLocaleString('ko-KR') + '</b>명 <em>' + pctTxt(pct) + '</em></span></div>' +
         '<div class="trbar"><i style="width:' + w + '%;background:' + col + '"></i></div></div>';
     }
+    /* ---------- 방문 유입 ---------- */
     function render(){
       var sum = el('trSum'), body = el('trBody');
       if(!sum || !body) return;
@@ -8505,12 +8573,136 @@
         render();
       });
     }
+    /* ---------- 🔔 최근 활동 ---------- */
+    function pad2(n){ return ('0' + n).slice(-2); }
+    function kstTodayStr(){
+      var now = new Date();
+      var k = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+      return k.getFullYear() + '-' + pad2(k.getMonth() + 1) + '-' + pad2(k.getDate());
+    }
+    function acFmt(at){
+      var s = String(at || '');
+      if(!s) return '';
+      var today = kstTodayStr();
+      if(s.slice(0, 10) === today) return s.slice(11, 16) || '오늘';
+      if(s.slice(0, 4) === today.slice(0, 4)) return s.slice(5, 10).replace('-', '.') + ' ' + (s.slice(11, 16) || '');
+      return s.slice(0, 10).replace(/-/g, '.') + ' ' + (s.slice(11, 16) || '');
+    }
+    function acName(it){
+      if(it.kind === 'talk') return '술쟁이 수다 · ' + (typeof tkCatLabel === 'function' ? tkCatLabel(it.category) : '수다');
+      if(it.kind === 'talkc') return '수다 댓글' + (it.name ? ' · ' + String(it.name) : '');
+      var rec = it.place_id ? findItem(String(it.place_id)) : null;
+      var nm = (rec && rec.p) ? String(rec.p.name || '') : String(it.name || '');
+      if(it.kind === 'like') return nm || '알 수 없는 가게';
+      if(it.kind === 'comment') return nm || '한줄평';
+      return nm || '이름 없는 제보';
+    }
+    function acText(it){
+      if(it.kind === 'like') return '❤️ 인정 +' + (Number(it.delta) || 1);
+      return String(it.text || '');
+    }
+    function acRowHtml(it){
+      var k = String(it.kind || '');
+      var pid = String(it.place_id || ''), post = String(it.post_id || '');
+      var tx = acText(it);
+      return '<button type="button" class="acrow" data-kind="' + esc(k) + '"' +
+        (pid ? ' data-pid="' + esc(pid) + '"' : '') + (post ? ' data-post="' + esc(post) + '"' : '') + '>' +
+        '<div class="actop"><span class="acb ' + esc(k === 'talkc' ? 'talk' : k) + '">' + esc(AK[k] || '•') + '</span>' +
+        '<span class="actime" title="' + esc(it.at) + '">' + esc(acFmt(it.at)) + '</span></div>' +
+        '<div class="acname">' + esc(acName(it)) + '</div>' +
+        (tx ? '<div class="actext">' + (it.nickname ? '<span class="acnick">' + esc(it.nickname) + '</span>' : '') + esc(tx) + '</div>' : '') +
+        '<div class="acego">' + ((k === 'talk' || k === 'talkc') ? '술쟁이 수다에서 보기 →' : '가게 열어 보기 →') + '</div>' +
+        '</button>';
+    }
+    function acFiltered(){
+      var items = (AC && AC.items) || [];
+      if(ACF === 'all') return items;
+      if(ACF === 'text') return items.filter(function(it){ return it.kind === 'comment' || it.kind === 'talk' || it.kind === 'talkc'; });
+      return items.filter(function(it){ return it.kind === ACF; });
+    }
+    function paintChips(){
+      var c = (AC && AC.counts) || {};
+      var n = {
+        all: (AC && AC.total) || 0,
+        report: c.report || 0,
+        text: (c.comment || 0) + (c.talk || 0) + (c.talkc || 0),
+        like: c.like || 0
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('#trAct .trchip'), function(b){
+        var k = b.getAttribute('data-acf');
+        b.setAttribute('aria-pressed', String(k === ACF));
+        b.innerHTML = esc(AF_LABEL[k] || '') + '<span class="n">' + Number(n[k] || 0).toLocaleString('ko-KR') + '</span>';
+      });
+    }
+    function renderAct(){
+      var sum = el('acSum'), body = el('acBody'), note = el('acNote');
+      if(!sum || !body) return;
+      if(!AC || !AC.ok){ sum.innerHTML = ''; body.innerHTML = ''; return; }
+      var c = AC.counts || {};
+      var all = Number(AC.total) || 0;
+      paintChips();
+      sum.innerHTML = '<b>' + all.toLocaleString('ko-KR') + '</b>건' +
+        '<span class="trsub">최신순 · 최근 ' + Number((AC.items || []).length).toLocaleString('ko-KR') + '건까지 표시</span>';
+      var list = acFiltered();
+      if(!list.length){
+        var msg;
+        if(ACF === 'like') msg = '❤️ 인정은 이 기능을 켠 지금부터 시각이 기록돼요.<br>새로 눌리는 ❤️ 인정부터 시간순으로 여기에 기록돼요.';
+        else if(ACF === 'report') msg = '아직 새로 올라온 제보가 없어요.';
+        else if(ACF === 'text') msg = '아직 새 한줄평·술쟁이 수다 글이 없어요.';
+        else msg = '아직 기록된 활동이 없어요.<br>새 제보·한줄평·수다 글·❤️ 인정이 올라오면 여기에 쌓여요.';
+        body.innerHTML = '<div class="trempty">' + msg + '</div>';
+      } else {
+        var h = '<div class="aclist">';
+        list.forEach(function(it){ h += acRowHtml(it); });
+        h += '</div>';
+        body.innerHTML = h;
+      }
+      if(note) note.hidden = false;
+    }
+    function loadAct(force){
+      if(ACBUSY && !force) return;
+      var pin = ADM.pin();
+      if(!pin){ close(); return; }
+      var my = ++ACSEQ; ACBUSY = true;
+      var msg = el('acMsg'), rf = el('trRefresh');
+      if(rf) rf.classList.add('spin');
+      if(msg){ msg.className = 'trmsg'; msg.textContent = AC ? '' : '불러오는 중…'; }
+      rpAct('adminActivity', {pin: pin}).then(function(res){
+        if(my !== ACSEQ) return;
+        ACBUSY = false;
+        if(rf) rf.classList.remove('spin');
+        if(!res || !res.ok){
+          var er = res && res.error;
+          if(msg){
+            msg.className = 'trmsg warn';
+            msg.textContent = (er === 'timeout') ? '응답이 늦어요. ↻를 눌러 다시 시도해 주세요.'
+              : ((er && er !== 'network' && er !== 'empty') ? er : '불러오지 못했어요. 잠시 후 ↻를 눌러 다시 시도해 주세요.');
+          }
+          if(!AC){ var b = el('acBody'); if(b) b.innerHTML = ''; var s = el('acSum'); if(s) s.innerHTML = ''; }
+          return;
+        }
+        AC = res;
+        if(msg) msg.textContent = '';
+        renderAct();
+      });
+    }
+    /* ---------- 탭 · 열기/닫기 ---------- */
+    function paintMain(){
+      Array.prototype.forEach.call(document.querySelectorAll('#traffic .trmtab'), function(b){
+        b.setAttribute('aria-selected', String(b.getAttribute('data-trm') === MTAB));
+      });
+      var v = el('trVisit'), a = el('trAct');
+      if(v) v.hidden = MTAB !== 'visit';
+      if(a) a.hidden = MTAB !== 'act';
+      var rf = el('trRefresh'); if(rf) rf.classList.remove('spin');
+    }
     function open(){
       if(!ADM.isOn()) return;
       var d = el('traffic'); if(!d) return;
       d.classList.add('on');
       PER = 'today';
-      paintTabs();
+      MTAB = 'visit';
+      paintTabs(); paintMain();
       HMNav.open('traffic');
       load(false);
     }
@@ -8518,11 +8710,52 @@
       var d = el('traffic'); if(d) d.classList.remove('on');
       HMNav.close('traffic');
     }
+    /* 가게 상세로 바로 (나가서 해장 · 방구석 해장 · 제보 모두) */
+    function goPlace(id){
+      var rec = findItem(String(id || ''));
+      close();
+      if(!rec){ toast('그 가게를 지금은 찾지 못했어요 (삭제·숨김)', 3000); return; }
+      var want = rec.home ? 'home' : 'map';
+      if(state.view !== want) setView(want);
+      setTimeout(function(){ openDetail(rec.p.id, false); }, want === 'home' ? 90 : 180);
+    }
+    /* 술쟁이 수다 글/댓글로 바로 */
+    function goTalk(pid, openCmt){
+      close();
+      if(state.view !== 'talk') setView('talk');
+      try{ TALK.filter = 'all'; tkRenderChips(); tkRender(); }catch(e){}
+      var tries = 0;
+      (function seek(){
+        tries++;
+        var card = null;
+        try{ card = document.querySelector('.tkcard[data-post="' + String(pid).replace(/"/g, '') + '"]'); }catch(e){}
+        if(!card){
+          if(tries < 9){
+            setTimeout(function(){ try{ tkRenderChips(); tkRender(); }catch(e){} seek(); }, 320);
+          } else {
+            toast('그 글을 지금은 찾지 못했어요', 2800);
+          }
+          return;
+        }
+        try{ card.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){ try{ card.scrollIntoView(); }catch(e2){} }
+        card.classList.add('acflash');
+        setTimeout(function(){ card.classList.remove('acflash'); }, 1600);
+        if(openCmt){
+          var cb = card.querySelector('.tkact.cmt');
+          if(cb) cb.click();
+          var cm = card.querySelector('.tkcmts');
+          if(cm) setTimeout(function(){ try{ cm.scrollIntoView({ block:'center' }); }catch(e){} }, 320);
+        }
+      })();
+    }
     function bind(){
       var d = el('traffic'); if(!d) return;
       var x = el('trClose'); if(x) x.addEventListener('click', close);
       d.addEventListener('click', function(ev){ if(ev.target === d) close(); });
-      var rf = el('trRefresh'); if(rf) rf.addEventListener('click', function(){ load(true); });
+      var rf = el('trRefresh');
+      if(rf) rf.addEventListener('click', function(){
+        if(MTAB === 'act') loadAct(true); else load(true);
+      });
       Array.prototype.forEach.call(d.querySelectorAll('.trtab'), function(b){
         b.addEventListener('click', function(){
           var p = b.getAttribute('data-trp');
@@ -8530,10 +8763,37 @@
           PER = p; paintTabs(); render();
         });
       });
+      Array.prototype.forEach.call(d.querySelectorAll('.trmtab'), function(b){
+        b.addEventListener('click', function(){
+          var m = b.getAttribute('data-trm');
+          if(!m || m === MTAB) return;
+          MTAB = m; paintMain();
+          if(m === 'act'){ if(AC) paintChips(); renderAct(); loadAct(false); }
+          else render();
+        });
+      });
+      Array.prototype.forEach.call(d.querySelectorAll('.trchip'), function(b){
+        b.addEventListener('click', function(){
+          var f = b.getAttribute('data-acf');
+          if(!f || f === ACF) return;
+          ACF = f; renderAct();
+        });
+      });
+      /* 항목을 누르면 그 가게/글로 바로 이동 */
+      d.addEventListener('click', function(ev){
+        var row = (ev.target && ev.target.closest) ? ev.target.closest('.acrow') : null;
+        if(!row) return;
+        var kind = String(row.getAttribute('data-kind') || '');
+        var pid = row.getAttribute('data-pid') || '';
+        var post = row.getAttribute('data-post') || '';
+        if(kind === 'talk' || kind === 'talkc'){ if(post) goTalk(post, kind === 'talkc'); else toast('그 글을 지금은 찾지 못했어요', 2600); return; }
+        if(pid) goPlace(pid);
+      });
       HMNav.register({ traffic: function(){ var dd = el('traffic'); if(dd) dd.classList.remove('on'); } });
     }
     function init(){
       bind();
+      paintMain();
       var chip = el('visitChip');
       if(chip){
         chip.addEventListener('click', function(){ if(!ADM.isOn()) return; open(); });
@@ -8544,7 +8804,7 @@
         });
       }
     }
-    return { init: init, open: open, close: close, load: load };
+    return { init: init, open: open, close: close, load: load, loadAct: loadAct };
   })();
   /* 🔐 관리자 모드: 제보 삭제(목록·상세 공통)
      목록 행의 data-rpdel 은 화면용 id(r…)이므로 서버에 보낼 때는 rpSheetId 로 앞의 r 을 뗀다 */
