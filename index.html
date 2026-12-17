@@ -8641,9 +8641,12 @@
       var c = AC.counts || {};
       var all = Number(AC.total) || 0;
       paintChips();
-      sum.innerHTML = '<b>' + all.toLocaleString('ko-KR') + '</b>건' +
-        '<span class="trsub">최신순 · 최근 ' + Number((AC.items || []).length).toLocaleString('ko-KR') + '건까지 표시</span>';
       var list = acFiltered();
+      var shown = Number((AC.items || []).length) || 0;
+      sum.innerHTML = '<b>' + (ACF === 'all' ? all : list.length).toLocaleString('ko-KR') + '</b>건' +
+        '<span class="trsub">' + (ACF === 'all'
+          ? '최신순 · 최근 ' + shown.toLocaleString('ko-KR') + '건까지 표시'
+          : esc(AF_LABEL[ACF] || '') + ' · 전체 ' + all.toLocaleString('ko-KR') + '건 중') + '</span>';
       if(!list.length){
         var msg;
         if(ACF === 'like') msg = '❤️ 인정은 이 기능을 켠 지금부터 시각이 기록돼요.<br>새로 눌리는 ❤️ 인정부터 시간순으로 여기에 기록돼요.';
