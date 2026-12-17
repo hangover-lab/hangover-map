@@ -2754,6 +2754,9 @@
     Array.prototype.forEach.call(el.querySelectorAll('.row'), function(b){
       b.addEventListener('click', function(){ openDetail(b.getAttribute('data-id'), true); });
     });
+    /* ❤️ 배지는 paintLikes()가 칠한다 — 지도 목록(apply → renderList 뒤 paintLikes)과 같게,
+       방구석 목록도 다시 그린 직후에 칠해야 탭을 열거나 분류·검색을 바꿀 때 카드의 ❤️ N 이 비지 않는다. */
+    paintLikes();
     var cntEl = document.getElementById('homeCount');
     if(cntEl) cntEl.textContent = cnt(list.length);
     updateSearchUI();
