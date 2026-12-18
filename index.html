@@ -1705,7 +1705,7 @@
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
       <button class="vtab" id="tabMap" type="button" role="tab" data-view="map" aria-pressed="true">🏃 나가서 해장<span class="n" id="tabMapN">106</span></button>
       <button class="vtab home" id="tabHome" type="button" role="tab" data-view="home" aria-pressed="false">🏠 방구석 해장<span class="n" id="tabHomeN">41</span></button>
-      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>2</span></button>
+      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>3</span></button>
     </div>
     <div class="filterline">
       <span class="flabel">권역</span>
@@ -1782,7 +1782,7 @@
 
     <section class="talkpanel" id="talkPanel" aria-label="술쟁이 수다">
       <div class="tkhead">
-        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">2</b>개</div>
+        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">3</b>개</div>
         <div style="display:flex; align-items:center; gap:8px">
           <button class="sqbtn" id="searchTalk" type="button" aria-label="술쟁이 수다 검색 열기" title="글·닉네임·말머리 검색" aria-expanded="false" aria-controls="searchRow">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -7217,7 +7217,7 @@
     {id:'talk',     label:'💬 잡담'}
   ];
   var TK_LABEL = {question:'❓ 질문', humor:'🤣 유머', drink:'🍻 한잔·해장', talk:'💬 잡담'};
-  /* 💬 기본 술쟁이 수다 — 구글 시트 '술쟁이수다'·'수다댓글'의 2026-12-16 14:55 기준 값(?mode=chat 응답 그대로) 글 2개·댓글 0개.
+  /* 💬 기본 술쟁이 수다 — 구글 시트 '술쟁이수다'·'수다댓글'의 2026-12-19 07:30 KST 기준 값(?mode=chat 응답 그대로) 글 3개·댓글 0개.
      script.google.com 이 막히거나 느린 사내망(회사 PC 등)에서도 술쟁이 수다 탭이 '불러오지 못했어요'
      빈 화면 대신 마지막으로 받아 둔 글로 바로 뜨게 하는 안전망이다.
      · 서버 응답이 정상으로 오면 tkLoad() 가 tkApply() 로 이 값 위에 서버 목록을 덮어쓴다(서버 우선).
@@ -7226,6 +7226,18 @@
      · 새 글이 올라오거나 글이 지워지면 ?mode=chat 응답을 받아 posts 를, 수다댓글도 함께 맞춰 이 객체를 갱신한다. */
   var SEED_TALK = {
     posts: [
+    {
+      "id": "t92a3a49f74",
+      "category": "humor",
+      "nickname": "숙취남",
+      "body": "편의점 숙취해소제 매출이 늘고 있대요 💊\n\n연말 술자리 시즌이라 편의점 숙취해소제 판매가 늘고, 환·젤리 형태 제품이 인기래요. 술 마시기 전에 챙기는 사람이 많아진 거죠.\n\n근데 숙취해소제는 보험이고, 해장국은 실비 청구 아닙니까 ㅋㅋ 둘 다 챙겨야 마음이 편하죠.",
+      "image_id": "",
+      "image_url": "",
+      "likes": 0,
+      "created_at": "2026-12-18 11:17:27",
+      "has_pin": false,
+      "comments": 0
+    },
     {
       "id": "tc4c3e32d49",
       "category": "question",
