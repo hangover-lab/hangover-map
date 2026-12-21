@@ -1705,7 +1705,7 @@
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
       <button class="vtab" id="tabMap" type="button" role="tab" data-view="map" aria-pressed="true">🏃 나가서 해장<span class="n" id="tabMapN">109</span></button>
       <button class="vtab home" id="tabHome" type="button" role="tab" data-view="home" aria-pressed="false">🏠 방구석 해장<span class="n" id="tabHomeN">41</span></button>
-      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>3</span></button>
+      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>4</span></button>
     </div>
     <div class="filterline">
       <span class="flabel">권역</span>
@@ -1782,7 +1782,7 @@
 
     <section class="talkpanel" id="talkPanel" aria-label="술쟁이 수다">
       <div class="tkhead">
-        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">3</b>개</div>
+        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">4</b>개</div>
         <div style="display:flex; align-items:center; gap:8px">
           <button class="sqbtn" id="searchTalk" type="button" aria-label="술쟁이 수다 검색 열기" title="글·닉네임·말머리 검색" aria-expanded="false" aria-controls="searchRow">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -7220,7 +7220,7 @@
     {id:'talk',     label:'💬 잡담'}
   ];
   var TK_LABEL = {question:'❓ 질문', humor:'🤣 유머', drink:'🍻 한잔·해장', talk:'💬 잡담'};
-  /* 💬 기본 술쟁이 수다 — 구글 시트 '술쟁이수다'·'수다댓글'의 2026-12-21 07:30 KST 기준 값(?mode=chat 응답 그대로) 글 3개·댓글 0개.
+  /* 💬 기본 술쟁이 수다 — 구글 시트 '술쟁이수다'·'수다댓글'의 2026-12-22 07:35 KST 기준 값(?mode=chat 응답 그대로) 글 4개·댓글 0개.
      script.google.com 이 막히거나 느린 사내망(회사 PC 등)에서도 술쟁이 수다 탭이 '불러오지 못했어요'
      빈 화면 대신 마지막으로 받아 둔 글로 바로 뜨게 하는 안전망이다.
      · 서버 응답이 정상으로 오면 tkLoad() 가 tkApply() 로 이 값 위에 서버 목록을 덮어쓴다(서버 우선).
@@ -7229,6 +7229,18 @@
      · 새 글이 올라오거나 글이 지워지면 ?mode=chat 응답을 받아 posts 를, 수다댓글도 함께 맞춰 이 객체를 갱신한다. */
   var SEED_TALK = {
     posts: [
+    {
+      "id": "td772b5e422",
+      "category": "humor",
+      "nickname": "숙취남",
+      "body": "의사가 피하라는 해장 메뉴 1위는 짬뽕이래요 🌶️\n건강보험공단이랑 전문가들은 얼큰한 짬뽕·매운 라면·기름진 뼈해장국을 해장할 때 가장 먼저 피하라고 한대요. 속 쓰릴 땐 맑은 콩나물국·북엇국이 낫다는 거죠.\n근데 술쟁이들은 그 피하라는 걸 제일 먼저 찾죠 ㅋㅋ 의사 말 듣는 해장이랑 맛있는 해장은 왜 항상 반대일까요",
+      "image_id": "",
+      "image_url": "",
+      "likes": 0,
+      "created_at": "2026-12-21 11:25:02",
+      "has_pin": false,
+      "comments": 0
+    },
     {
       "id": "t92a3a49f74",
       "category": "humor",
