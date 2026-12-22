@@ -1705,7 +1705,7 @@
     <div class="viewtabs" id="viewTabs" role="tablist" aria-label="보기 전환">
       <button class="vtab" id="tabMap" type="button" role="tab" data-view="map" aria-pressed="true">🏃 나가서 해장<span class="n" id="tabMapN">110</span></button>
       <button class="vtab home" id="tabHome" type="button" role="tab" data-view="home" aria-pressed="false">🏠 방구석 해장<span class="n" id="tabHomeN">41</span></button>
-      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>4</span></button>
+      <button class="vtab talk" id="tabTalk" type="button" role="tab" data-view="talk" aria-pressed="false">💬 술쟁이 수다<span class="n" id="tabTalkN" hidden>5</span></button>
     </div>
     <div class="filterline">
       <span class="flabel">권역</span>
@@ -1782,7 +1782,7 @@
 
     <section class="talkpanel" id="talkPanel" aria-label="술쟁이 수다">
       <div class="tkhead">
-        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">4</b>개</div>
+        <div class="tkt">💬 술쟁이 수다 <b id="talkCount">5</b>개</div>
         <div style="display:flex; align-items:center; gap:8px">
           <button class="sqbtn" id="searchTalk" type="button" aria-label="술쟁이 수다 검색 열기" title="글·닉네임·말머리 검색" aria-expanded="false" aria-controls="searchRow">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -5405,7 +5405,7 @@
   }
 
   /* ---------- ❤️ 인정(좋아요) ---------- */
-  /* ❤️ 기본 인정(좋아요) 수 — 구글 시트 '좋아요' 탭의 2026-12-18 07:31 기준 값(?mode=likes 응답) 48곳·합계 81.
+  /* ❤️ 기본 인정(좋아요) 수 — 구글 시트 '좋아요' 탭의 2026-12-23 07:35 KST 기준 값(?mode=likes 응답) 48곳·합계 83.
      script.google.com 이 막히거나 느린 사내망(회사 PC 등)에서도 첫 화면부터 지도 핀의 ♥N 배지와
      상세·목록·인기 TOP 5 의 ❤️ 숫자가 바로 뜨게 하는 안전망이다.
      · LIKES 는 이 값으로 시작해 첫 렌더(renderPins·renderLists·paintLikes)부터 숫자가 보인다.
@@ -5413,10 +5413,10 @@
      · 서버가 답하지 못하면(차단·오프라인·시간 초과) 이 값이 그대로 남는다.
      · 인정 수가 바뀌면 ?mode=likes 응답을 받아 이 객체도 같은 형식(place_id: count)으로 갱신해야 한다. */
   var SEED_LIKES = {
-    "p33":3, "rbe4a3aa87d":1, "p38":4, "p44":3,
+    "p33":3, "rbe4a3aa87d":1, "p38":5, "p44":3,
     "p11":2, "p75":3, "p59":1, "p40":1,
     "p62":1, "p66":3, "p54":3, "p09":1,
-    "p13":1, "p05":3, "p17":2, "p02":5,
+    "p13":1, "p05":3, "p17":2, "p02":6,
     "p30":2, "p10":2, "p14":3, "p60":1,
     "p52":1, "p43":1, "p56":1, "p80":1,
     "p18":1, "rd695d17cea":1, "p69":1, "h28":2,
@@ -7221,7 +7221,7 @@
     {id:'talk',     label:'💬 잡담'}
   ];
   var TK_LABEL = {question:'❓ 질문', humor:'🤣 유머', drink:'🍻 한잔·해장', talk:'💬 잡담'};
-  /* 💬 기본 술쟁이 수다 — 구글 시트 '술쟁이수다'·'수다댓글'의 2026-12-22 07:35 KST 기준 값(?mode=chat 응답 그대로) 글 4개·댓글 0개.
+  /* 💬 기본 술쟁이 수다 — 구글 시트 '술쟁이수다'·'수다댓글'의 2026-12-23 07:35 KST 기준 값(?mode=chat 응답 그대로) 글 5개·댓글 0개.
      script.google.com 이 막히거나 느린 사내망(회사 PC 등)에서도 술쟁이 수다 탭이 '불러오지 못했어요'
      빈 화면 대신 마지막으로 받아 둔 글로 바로 뜨게 하는 안전망이다.
      · 서버 응답이 정상으로 오면 tkLoad() 가 tkApply() 로 이 값 위에 서버 목록을 덮어쓴다(서버 우선).
@@ -7230,6 +7230,18 @@
      · 새 글이 올라오거나 글이 지워지면 ?mode=chat 응답을 받아 posts 를, 수다댓글도 함께 맞춰 이 객체를 갱신한다. */
   var SEED_TALK = {
     posts: [
+    {
+      "id": "tdc45daa886",
+      "category": "humor",
+      "nickname": "숙취남",
+      "body": "내 숙취실험은 의미가 있었다ㅋㅋ 사우나는 해장이 안 돼\n\n사우나 해장력 실험했을 때 해장력 ★1, 결론도 \"사우나는 해장이 안 된다\"였거든. 근데 뉴스에 나왔네 서울성모병원 에서 알코올 대부분은 간에서 분해되고 땀으로 빠지는 건 극히 일부래. 술 마신 다음 날 탈수 상태에서 사우나 들어가면 혈압 떨어지고 어지럽고 심혈관 부담까지 커질 수 있대.\n\n출처: https://www.seoul.co.kr/news/life/health-news/2026/12/20/20261220500074",
+      "image_id": "",
+      "image_url": "",
+      "likes": 1,
+      "created_at": "2026-12-22 11:28:30",
+      "has_pin": false,
+      "comments": 0
+    },
     {
       "id": "td772b5e422",
       "category": "humor",
