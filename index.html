@@ -3631,6 +3631,14 @@
     return {ll: new kakao.maps.LatLng(lat, lng), w: mw, h: mh, bt: bottomTop};
   }
   var FIT_MAX_LV = 14;   /* 전국 맞춤 상한 — 제주~속초 전국이 모바일 칸에도 들어오는 배율(2026-12-24 13→14) */
+  /* 2026-12-25 사용자 요청("줌인 요정도로 늘 그냥 요위치에 고정하자"): 첫 화면과 '⤢ 전체 보기'는
+     핀 범위에 맞춰 자동으로 줄이지 않고, 늘 이 줌(카카오맵 레벨)·중심에 고정한다. 값은 사용자가 보낸
+     아이폰 스크린샷(IMG_3224)의 구도와 맞춘 것 — 레벨 13, 중심 35.776N 128.079E(카카오맵이 타일 픽셀 격자에
+     맞춰 실제 중심은 35.7694N 128.0786E 로 찍힌다 — 스크린샷과 0.4px 안).
+     권역='전체'에서 검색·내 주변 없이 넓게 보는 경우(초기 화면·전체 보기·전체 권역 칩)에만 쓰고,
+     권역 필터·검색 결과·가게 핀 선택/지도에서 보기·내 주변은 기존처럼 해당 핀에 맞춰 움직인다. */
+  var FIXED_HOME_LV = 13, FIXED_HOME_LAT = 35.776, FIXED_HOME_LNG = 128.079;
+  function fixedHomeOn(){ return state.zone === 'all' && !qText() && !state.near; }
   var wideFitFix = null, wideFitN = 0, wideFitGeo = null;
   var wideWatchT = null, wideLastG = null, wideTicks = 0;
   /* 지도에 담을 범위 — 전국처럼 넓게 흩어졌는지(wide)와, 동해 원거리 섬(울릉도·독도)을 뺀 본토 범위(fitB) */
@@ -3677,6 +3685,16 @@
     }
     var pts = f.pts, wide = f.wide, fitB = f.fitB;
     hideMapNote();
+    /* 전국 보기(권역 전체 · 검색·내 주변 아님)는 늘 같은 구도로 고정 — 첫 화면·전체 보기 모두 */
+    if(wide && fixedHomeOn()){
+      var home = new kakao.maps.LatLng(FIXED_HOME_LAT, FIXED_HOME_LNG);
+      wideFitFix = null; wideWatch(false);
+      map.setLevel(FIXED_HOME_LV, {animate:!!animate});
+      map.setCenter(home);
+      /* 확대/축소 애니메이션이 끝난 뒤 한 번 더 중심을 잡아 준다(애니메이션 중 중심이 밀리는 경우 방지) */
+      if(animate) setTimeout(function(){ try{ if(kmReady() && fixedHomeOn()) map.setCenter(home); }catch(e){} }, 460);
+      return;
+    }
     if(pts.length===1){
       var one = new kakao.maps.LatLng(pts[0][0], pts[0][1]);
       /* 레벨을 먼저 바꾸고 중심을 잡는다. 중심을 먼저 잡으면 줌 애니메이션이 예전 중심으로 되돌려
