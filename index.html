@@ -3598,10 +3598,15 @@
     wideFitN++;
     fitTo(filtered(), false);
   }
-  /* 넓게 흩어진 보기(전국)에서 중심을 잡는다 — 담을 지역(fitB)이 보이는 칸에 들어오면 그 한가운데에 두고,
-     칸보다 넓으면 남쪽 끝(부산)·동쪽 끝(포항) 핀을 살린다. 레벨 13에서도 부산 클러스터가 범례 뒤로
-     들어가지 않도록 위쪽 버튼 줄과 아래쪽 범례·목록 시트를 뺀 실제 보이는 자리를 기준으로 잡는다.
-     핀 머리는 좌표 위로 36px 솟고 클러스터 원은 반지름 24px이라 그만큼 여백을 둔다. */
+  /* 넓게 흩어진 보기(전국)에서 중심을 잡는다 — 담을 지역(fitB)을 보이는 칸 한가운데에 둔다.
+     부산 클러스터가 범례 뒤로 들어가지 않도록 위쪽 버튼 줄과 아래쪽 범례·목록 시트를 뺀
+     실제 보이는 자리를 기준으로 잡는다.
+     핀 머리는 좌표 위로 36px 솟고 클러스터 원은 반지름 24px이라 그만큼 여백을 둔다.
+     2026-12-24: 예전에는 담을 지역이 칸보다 크면 cy = yS - hPx / 2, cx = xR - wPx / 2로
+     남쪽 끝(제주·부산)·동쪽 끝(포항)에 붙여 맞췄다. 그런데 제주 우진해장국과 강원 속초 단천식당이
+     함께 등록돼 위도 폭이 넓어지자 레벨 13에서 제주 핀만 화면 아래에 남고 수도권·강원이 통째로
+     위로 잘렸다. 이제는 범위가 넘쳐도 가운데를 잡아 위·아래(좌·우)를 똑같이 나눠 자르고,
+     전국이 들어오도록 전국 맞춤 상한(FIT_MAX_LV)을 레벨 14로 올렸다. */
   function wideFitCenter(fitB, pad){
     var g = wideGeo();
     if(!g || !kmReady()) return null;
@@ -3619,17 +3624,13 @@
     var yN = 40;
     var yS = Math.min(mh - 6 - mx, bottomTop - mx);
     if(yS - yN < 80) return null;
-    var wPx = (east - west) / degX, hPx = (north - south) / degY;
-    var cx, cy;
-    if(wPx <= xR - xL){ cx = (xL + xR) / 2; }
-    else { cx = xR - wPx / 2; }   /* 칸보다 넓으면 동쪽 끝(포항)을 살리고 서쪽(서울)을 조금 자른다 */
-    if(hPx <= yS - yN){ cy = (yN + yS) / 2; }
-    else { cy = yS - hPx / 2; }   /* 칸보다 높이면 남쪽 끝(부산)을 살리고 북쪽(강릉)을 자른다 */
+    /* 칸에 다 들어오면 그 한가운데, 넘쳐도 한가운데 — 한쪽 끝만 고정하면 반대쪽이 통째로 잘린다 */
+    var cx = (xL + xR) / 2, cy = (yN + yS) / 2;
     var lng = (east + west) / 2 + (mw / 2 - cx) * degX;
     var lat = (north + south) / 2 - (mh / 2 - cy) * degY;
     return {ll: new kakao.maps.LatLng(lat, lng), w: mw, h: mh, bt: bottomTop};
   }
-  var FIT_MAX_LV = 13;
+  var FIT_MAX_LV = 14;   /* 전국 맞춤 상한 — 제주~속초 전국이 모바일 칸에도 들어오는 배율(2026-12-24 13→14) */
   var wideFitFix = null, wideFitN = 0, wideFitGeo = null;
   var wideWatchT = null, wideLastG = null, wideTicks = 0;
   /* 지도에 담을 범위 — 전국처럼 넓게 흩어졌는지(wide)와, 동해 원거리 섬(울릉도·독도)을 뺀 본토 범위(fitB) */
@@ -3696,7 +3697,7 @@
     if(map.getLevel() < MAXZOOM_LV) map.setLevel(MAXZOOM_LV);
     if(wide){
       /* setBounds는 그 순간의 시트·범례 자리만큼 중심을 밀어 두어 첫 화면이 동해·남쪽으로 치우친다.
-         담을 지역이 보이는 칸 안에 들어오면 그 한가운데에, 넘치면 남쪽·동쪽 끝 핀을 살려 잡는다. */
+         담을 지역은 보이는 칸 한가운데에 잡는다(넘쳐도 한쪽 끝에 붙이지 않는다). */
       var ctr = wideFitCenter(fitB, pad);
       if(ctr){
         map.setCenter(ctr.ll);
