@@ -1558,6 +1558,14 @@
   .tkview img{max-width:100%; max-height:100%; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
   .tkview .x{position:absolute; top:calc(12px + env(safe-area-inset-top)); right:14px; width:38px; height:38px; border-radius:50%;
     border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.16); color:#fff; font-size:19px; line-height:1; cursor:pointer}
+  .tkview .tknav{position:absolute; top:50%; transform:translateY(-50%); width:42px; height:42px; border-radius:50%; display:none; place-items:center; padding:0;
+    border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.16); color:#fff; font-size:26px; line-height:1; cursor:pointer}
+  .tkview.multi .tknav{display:grid}
+  .tkview .tknav.prev{left:10px}
+  .tkview .tknav.next{right:10px}
+  .tkview .tkcount{display:none; position:absolute; bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+    padding:4px 12px; border-radius:999px; background:rgba(0,0,0,.45); color:#fff; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums}
+  .tkview.multi .tkcount{display:block}
   @media (min-width:900px){ .tkbody{align-items:stretch} }
 
   /* ================= desktop ================= */
@@ -1641,6 +1649,11 @@
   .rpimg{margin-top:8px; display:block; width:100%; padding:0; border:0; background:var(--card-2); border-radius:12px;
     overflow:hidden; cursor:zoom-in; max-height:420px}
   .rpimg img{display:block; width:100%; max-height:420px; object-fit:cover}
+  /* 제보 상세 사진 여러 장 — 3장 이상이면 첫 장 크게 + 나머지 2열 */
+  .rpimgs{margin-top:8px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px}
+  .rpimgs .rpimg{margin-top:0; max-height:none; border-radius:11px; aspect-ratio:1 / 1}
+  .rpimgs .rpimg img{width:100%; height:100%; max-height:none; object-fit:cover}
+  .rpimgs .rpimg:first-child:nth-last-child(n+3){grid-column:1 / -1; aspect-ratio:5 / 6; max-height:420px}
   /* 🏠 방구석 해장 빈 목록 / 💬 첫 글 유도 */
   .tkempty .tkfirst{margin-top:12px}
   .empty .ebtn{ display:inline-flex; align-items:center; gap:5px; margin-top:11px; border:1px solid #059669;
@@ -1844,7 +1857,10 @@
 </aside>
 <div class="tkview" id="tkView" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button class="x" id="tkViewX" type="button" aria-label="닫기">×</button>
+  <button class="tknav prev" id="tkViewPrev" type="button" aria-label="이전 사진">‹</button>
+  <button class="tknav next" id="tkViewNext" type="button" aria-label="다음 사진">›</button>
   <img id="tkViewImg" alt="첨부 사진">
+  <div class="tkcount" id="tkViewCount" aria-live="polite"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2153,7 +2169,8 @@
      다시 열 때 제보가 도착하기 전에 68곳(직접 확인)만 먼저 그렸다가 88곳으로 숫자가
      튀던 깜빡임을 없앤다 — 캐시로 먼저 그리고, 응답이 오면 최신 값으로 바꾼다. */
   var RPT_CACHE = 'hm.reports.v1';
-  /* 📦 기본 제보 49곳 — 구글 시트 '유저제보'의 visible 49건(2026-12-30 11:39 동기화)을 서버 응답(?mode=reports) 그대로 담았다.
+  /* 📦 기본 제보 49곳 — 구글 시트 '유저제보'의 visible 49건(2026-12-30 11:39 동기화, 2026-12-31 황태회관 사진 3장 반영)을 서버 응답(?mode=reports) 그대로 담았다.
+     · 제보 사진은 image_url 한 칸에 쉼표로 여러 장을 담을 수 있고(황태회관 3장), reportPhotoList()가 나눠서 상세 갤러리·크게 보기로 보여 준다.
      script.google.com 이 막히거나 느린 사내망(회사 PC 등)에서도 첫 화면부터
      기본 68곳 + 제보 49곳 = 117곳이 바로 뜨게 하는 안전망이다.
      · localStorage 캐시(hm.reports.v1)가 있으면 그걸 먼저 쓰고, 없으면 이 목록을 쓴다.
@@ -2164,7 +2181,7 @@
        서버 시트에만 있어 응답에 없으므로 has_pin 으로만 담는다.
      · 제보가 늘거나 줄면 이 배열도 같은 방식으로 갱신해야 첫 화면 숫자가 어긋나지 않는다. */
   var SEED_REPORTS = [
-    {"id": "65acc865b0", "place": "황태회관", "region": "강원특별자치도 평창군 대관령면 횡계리", "menu": "황태해장국 · 황태구이정식", "comment": "뽀얀 국물 시원하고 아침 해장으로 딱임", "address": "강원특별자치도 평창군 대관령면 눈마을길 19", "lat": 37.669863772204394, "lng": 128.70991338247194, "nickname": "ㅇㅇ", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-30 11:39:22", "status": "visible"},
+    {"id": "65acc865b0", "place": "황태회관", "region": "강원특별자치도 평창군 대관령면 횡계리", "menu": "황태해장국 · 황태구이정식", "comment": "뽀얀 국물 시원하고 아침 해장으로 딱임", "address": "강원특별자치도 평창군 대관령면 눈마을길 19", "lat": 37.669863772204394, "lng": 128.70991338247194, "nickname": "ㅇㅇ", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "images/reports/65acc865b0-1.jpg,images/reports/65acc865b0-2.jpg,images/reports/65acc865b0-3.jpg", "created_at": "2026-12-30 11:39:22", "status": "visible"},
     {"id": "2011e5c976", "place": "양평신내서울해장국 본점", "region": "경기도 양평군 개군면 공세리", "menu": "해장국", "comment": "내장 선지 양 미쳤음 아침 해장으로 최고", "address": "경기 양평군 개군면 신내길 16", "lat": 37.465057341813996, "lng": 127.52785355287003, "nickname": "국밥러버", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-29 11:53:36", "status": "visible"},
     {"id": "dd5c4408ab", "place": "1982 여수서울해장국", "region": "전라남도 여수시 중앙동", "menu": "삼도김치찌개 · 선지해장국", "comment": "새벽부터 열고 계란후라이 2개 줘서 해장하기 좋음", "address": "전라남도 여수시 통제영5길 11", "lat": 34.7410292, "lng": 127.7357197, "nickname": "익명", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-28 11:39:25", "status": "visible"},
     {"id": "073ac3c741", "place": "동해원", "region": "충남 공주시 소학동", "menu": "짬뽕", "comment": "소고기 부추 국물 칼칼해서 해장 잘됨", "address": "충남 공주시 납다리길 22", "lat": 36.4503149193567, "lng": 127.147938051451, "nickname": "ㅇㅇ", "has_pin": false, "kind": "hang", "image_id": "", "image_url": "", "created_at": "2026-12-25 11:46:48", "status": "visible"},
@@ -4314,8 +4331,13 @@
     });
     var shareBtn = body.querySelector('[data-act="share"]');
     if(shareBtn) shareBtn.addEventListener('click', function(){ shareItem(p, isHome); });
-    var rpImgBtn = body.querySelector('[data-rpimg]');
-    if(rpImgBtn) rpImgBtn.addEventListener('click', function(){ tkView(rpImgBtn.getAttribute('data-rpimg'), ''); });
+    var rpImgBtns = body.querySelectorAll('[data-rpimg]');
+    if(rpImgBtns.length){
+      var rpImgList = Array.prototype.map.call(rpImgBtns, function(b){ return b.getAttribute('data-rpimg'); });
+      Array.prototype.forEach.call(rpImgBtns, function(b, i){
+        b.addEventListener('click', function(){ tkView(rpImgList[i], '', rpImgList, i); });
+      });
+    }
     var rpEditBtn = body.querySelector('[data-act="rpedit"]');
     if(rpEditBtn) rpEditBtn.addEventListener('click', function(){ openEditReport(p); });
     var rpDelBtn = body.querySelector('[data-act="rpdel"]');
@@ -6041,6 +6063,25 @@
     }
     setTimeout(function(){ openDetail(id); }, 130);
   }
+  /* 📷 제보 사진 목록 — image_url 한 칸에 쉼표·줄바꿈으로 여러 장이 들어올 수 있고,
+     photos 배열이 있으면 함께 받는다(2026-12-31 황태회관 3장부터). */
+  function reportPhotoList(r){
+    var out = [], seen = {};
+    function add(u){
+      u = String(u == null ? '' : u).trim();
+      if(!u || seen[u]) return;
+      seen[u] = 1; out.push(u);
+    }
+    if(r && Object.prototype.toString.call(r.photos) === '[object Array]'){
+      for(var i=0;i<r.photos.length;i++) add(r.photos[i]);
+    }
+    var raw = String((r && r.image_url) || '').trim();
+    if(raw){
+      var parts = raw.split(/[\s,]+/);
+      for(var j=0;j<parts.length;j++) add(parts[j]);
+    }
+    return out;
+  }
   function reportPlace(r){
     var lat = r.lat, lng = r.lng;
     lat = (lat==null || lat==='') ? null : Number(lat);
@@ -6049,6 +6090,7 @@
     if(lng!=null && !isFinite(lng)) lng = null;
     if(lat==null || lng==null){ lat = null; lng = null; }
     var rid = String(r.id||'').trim();
+    var rphotos = reportPhotoList(r);
     return {
       id: 'r' + (rid || ('x' + String(r.place||'').length + String(r.created_at||'').replace(/[^0-9]/g,'').slice(-6))),
       name: String(r.place||'').trim() || '이름 없는 제보',
@@ -6063,7 +6105,8 @@
       kind: 'report', kindNote: '',
       rkind: (String(r.kind || '').trim().toLowerCase() === 'drink' ? 'drink' : 'hang'),
       image_id: String(r.image_id || '').trim(),
-      image_url: String(r.image_url || '').trim(),
+      image_url: rphotos.length ? rphotos[0] : '',
+      photos: rphotos,
       nick: String(r.nickname||'').trim() || '익명',
       createdAt: String(r.created_at||''),
       hasPin: !!r.has_pin
@@ -6919,7 +6962,19 @@
       setRpHint('수정하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.', true);
     });
   }
+  function reportPhotosHtml(p, photos){
+    if(photos.length === 1){
+      return '<div class="sect" style="border-top:0;padding-top:2px;margin-top:2px"><button class="rpimg" type="button" data-rpimg="'+esc(photos[0])+'" aria-label="제보 사진 크게 보기"><img src="'+esc(photos[0])+'" alt="술쟁이 제보 사진" loading="lazy" decoding="async"></button></div>';
+    }
+    var btns = '';
+    for(var i=0;i<photos.length;i++){
+      var n = i + 1;
+      btns += '<button class="rpimg" type="button" data-rpimg="'+esc(photos[i])+'" aria-label="'+esc(p.name)+' 사진 '+n+'/'+photos.length+' 크게 보기"><img src="'+esc(photos[i])+'" alt="'+esc(p.name)+' 사진 '+n+'" loading="lazy" decoding="async"></button>';
+    }
+    return '<div class="sect" style="border-top:0;padding-top:2px;margin-top:2px"><div class="rpimgs" role="group" aria-label="제보 사진 '+photos.length+'장">'+btns+'</div></div>';
+  }
   function reportDetailHtml(p){
+    var rphotos = reportPhotoList(p);
     var ll = (p.lat!=null && p.lng!=null);
     var where;
     if(ll){
@@ -6955,7 +7010,7 @@
       '<div class="dstars"><span class="kindline report">'+(reportKind(p)==='drink'?'🍺 음주 추천':'🔥 해장 추천')+' · 술쟁이 제보 · '+esc(String(p.nick||'익명'))+'</span>'+(p.createdAt?'<span class="dscore">'+esc(cmtFmt(p.createdAt))+'</span>':'')+'</div>'+
       '<div class="likerow">'+likeBtnHtml(p)+'<span class="likehint on">로그인 없이 바로</span></div>'+
       '<div class="sect" style="border-top:0;padding-top:6px;margin-top:6px"><div class="memo">'+esc(p.note||'방문자가 추천한 집이에요.')+'</div></div>'+
-      (p.image_url ? '<div class="sect" style="border-top:0;padding-top:2px;margin-top:2px"><button class="rpimg" type="button" data-rpimg="'+esc(p.image_url)+'" aria-label="제보 사진 크게 보기"><img src="'+esc(p.image_url)+'" alt="술쟁이 제보 사진" loading="lazy" decoding="async"></button></div>' : '')+
+      (rphotos.length ? reportPhotosHtml(p, rphotos) : '')+
       '<div class="sect"><h4>추천 메뉴</h4><div class="menu">'+esc(p.menu||'—')+'</div></div>'+
       '<div class="sect"><h4>위치</h4>'+where+'</div>'+
       '<div class="sect"><h4>이 제보 수정·삭제</h4><div class="btns">'+
@@ -7706,9 +7761,22 @@
       toast('공감을 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요', 3000);
     });
   }
-  function tkView(url, id){
+  var TKV = { list: [], idx: 0, id: '' };
+  function tkView(url, id, list, idx){
     var v = document.getElementById('tkView'), im = document.getElementById('tkViewImg');
     if(!v || !im) return;
+    TKV.list = (list && list.length) ? list.slice() : [url];
+    TKV.idx = (typeof idx === 'number' && idx >= 0 && idx < TKV.list.length) ? idx : 0;
+    TKV.id = (list && list.length > 1) ? '' : (id || '');
+    tkViewPaint();
+    v.classList.add('on');
+    HMNav.open('view');
+  }
+  function tkViewPaint(){
+    var v = document.getElementById('tkView'), im = document.getElementById('tkViewImg');
+    var cnt = document.getElementById('tkViewCount');
+    if(!v || !im || !TKV.list.length) return;
+    var url = TKV.list[TKV.idx], id = TKV.id;
     im.onerror = function(){
       if(!id || im.getAttribute('data-fb')) return;
       im.setAttribute('data-fb', '1');
@@ -7716,8 +7784,13 @@
     };
     im.removeAttribute('data-fb');
     im.src = url;
-    v.classList.add('on');
-    HMNav.open('view');
+    v.classList.toggle('multi', TKV.list.length > 1);
+    if(cnt) cnt.textContent = TKV.list.length > 1 ? ((TKV.idx + 1) + ' / ' + TKV.list.length) : '';
+  }
+  function tkViewStep(d){
+    if(TKV.list.length < 2) return;
+    TKV.idx = (TKV.idx + d + TKV.list.length) % TKV.list.length;
+    tkViewPaint();
   }
   function tkViewClose(){
     var v = document.getElementById('tkView');
@@ -7938,6 +8011,9 @@
   document.getElementById('tkView').addEventListener('click', function(ev){
     if(ev.target === this) tkViewClose();
   });
+  var tkPrevBtn = document.getElementById('tkViewPrev'), tkNextBtn = document.getElementById('tkViewNext');
+  if(tkPrevBtn) tkPrevBtn.addEventListener('click', function(ev){ ev.stopPropagation(); tkViewStep(-1); });
+  if(tkNextBtn) tkNextBtn.addEventListener('click', function(ev){ ev.stopPropagation(); tkViewStep(1); });
   tkBindForm();
   tkRenderChips();
   tkRender();
@@ -8028,6 +8104,10 @@
      비번 확인 → 사진 보기 → 제보 위치 찍기 → 제보 모달 → 검색 → 상세 시트 순서.
      한 리스너에서 순서대로 처리해야 제보·비번 창을 닫을 때 뒤의 상세 시트가 같이 닫히지 않는다. */
   document.addEventListener('keydown', function(e){
+    var tvKey = document.getElementById('tkView');
+    if(tvKey && tvKey.classList.contains('on') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
+      e.preventDefault(); tkViewStep(e.key === 'ArrowLeft' ? -1 : 1); return;
+    }
     if(e.key !== 'Escape') return;
     if(shmIsOpen()){ e.preventDefault(); shmClose(); return; }
     if(RPW || RPW_TALK){ e.preventDefault(); rpPwClose(); return; }
