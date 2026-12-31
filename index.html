@@ -1190,7 +1190,21 @@
   .cmthint{font-size:10.5px; color:var(--muted); line-height:1.4; flex:1 1 auto; min-width:0}
   .cmtbtn{flex:0 0 auto; margin-left:auto; padding:9px 15px}
   .cmtbtn[disabled]{opacity:.55; cursor:default; transform:none}
-  @media (max-width:359px){ .cmthint{font-size:10px} }
+  /* 💬 한줄평 사진 첨부 (2026-12-31) — 최대 3장, 선택 */
+  .cmtpick{flex:0 0 auto; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card-2); color:var(--ink-2); font-family:inherit; font-size:11.5px; font-weight:800; line-height:1; cursor:pointer; white-space:nowrap}
+  .cmtpick:active{transform:scale(.96)}
+  .cmtpick.has{border-color:var(--gochu); color:var(--gochu)}
+  .cmtthumbs{display:flex; gap:6px; flex-wrap:wrap; margin-top:1px}
+  .cmtthumbs[hidden]{display:none}
+  .cmtthumb{position:relative; width:64px; height:64px; border-radius:10px; overflow:hidden; border:1px solid var(--line-2); background:var(--card-2); flex:0 0 auto}
+  .cmtthumb img{display:block; width:100%; height:100%; object-fit:cover}
+  .cmtthumb .x{position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; border:0; background:rgba(0,0,0,.62); color:#fff; font-size:13px; line-height:1; display:grid; place-items:center; padding:0; cursor:pointer}
+  .cmtimgs{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:5px; margin-top:6px; max-width:252px}
+  .cmtimgs.one{grid-template-columns:1fr; max-width:168px}
+  .cmtimgs.two{grid-template-columns:repeat(2, minmax(0,1fr)); max-width:190px}
+  .cmtimg{display:block; width:100%; aspect-ratio:1 / 1; padding:0; border:0; border-radius:9px; overflow:hidden; background:var(--card); cursor:zoom-in}
+  .cmtimg img{display:block; width:100%; height:100%; object-fit:cover}
+  @media (max-width:359px){ .cmthint{font-size:10px} .cmtpick{padding:8px 8px; font-size:11px} }
   /* ❤️ 인정(좋아요) */
   .likerow{display:flex; align-items:center; gap:8px; margin:9px 0 0; flex-wrap:wrap}
   .likebtn{
@@ -4294,7 +4308,9 @@
       '<form class="cmtform" id="cmtForm" autocomplete="off">'+
         '<input class="cmtnick" id="cmtNick" type="text" maxlength="20" placeholder="닉네임 (비우면 익명)" aria-label="닉네임" enterkeyhint="next">'+
         '<textarea class="cmttext" id="cmtText" maxlength="300" rows="2" placeholder="이 집 어떠셨나요? 한줄평을 남겨 주세요 (최대 300자)" aria-label="한줄평"></textarea>'+
-        '<div class="cmtfoot"><span class="cmthint" id="cmtHint">로그인 없이 바로 등록됩니다</span><button class="btn primary cmtbtn" id="cmtSubmit" type="submit">등록</button></div>'+
+        '<div class="cmtthumbs" id="cmtThumbs" hidden></div>'+
+        '<div class="cmtfoot"><button class="cmtpick" id="cmtPickPhoto" type="button" aria-label="사진 첨부 (최대 3장)">📷 사진</button><span class="cmthint" id="cmtHint">로그인 없이 바로 등록됩니다</span><button class="btn primary cmtbtn" id="cmtSubmit" type="submit">등록</button></div>'+
+        '<input type="file" id="cmtFile" accept="image/*" multiple hidden>'+
       '</form>';
   }
   function findItem(id){
@@ -4751,6 +4767,91 @@
   function cmtAdd(p, nickname, comment){
     /* mode=cmtadd (GET·JSONP) — 등록과 함께 삭제 토큰을 돌려받는다 */
     return rpAct('cmtadd', {place_id: p.id, place_name: p.name || '', nickname: nickname, comment: comment, adm: adminPinNow()});
+  }
+  /* 📷 한줄평 사진 첨부 (2026-12-31) — 최대 3장, 제보·수다 사진과 같은 tkResize(1080px JPEG) 압축을 쓴다.
+     사진이 없으면 예전처럼 cmtadd(JSONP)로 보내고, 사진이 있으면 POST(action=cmtadd, images[])로 보낸다.
+     JSONP(GET)는 주소 길이 제한 때문에 base64 사진을 실을 수 없어, POST 후 목록(?place_id=)에서 등록을 확인한다. */
+  var CMT_PHOTOS = [];
+  var CMT_MAX_PHOTOS = 3;
+  var CMT_PHOTO_CAP = null;   /* 서버가 한줄평 image_url 을 내려주면 true (댓글 사진 지원 서버) */
+  function cmtPhotosPaint(){
+    var box = document.getElementById('cmtThumbs');
+    var pick = document.getElementById('cmtPickPhoto');
+    if(!box) return;
+    box.textContent = '';
+    box.hidden = !CMT_PHOTOS.length;
+    for(var i=0;i<CMT_PHOTOS.length;i++){
+      (function(ix){
+        var w = document.createElement('span'); w.className = 'cmtthumb';
+        var im = document.createElement('img'); im.src = CMT_PHOTOS[ix].data; im.alt = '첨부 사진 ' + (ix+1); w.appendChild(im);
+        var xb = document.createElement('button'); xb.type = 'button'; xb.className = 'x'; xb.textContent = '×';
+        xb.setAttribute('aria-label', '첨부 사진 ' + (ix+1) + ' 빼기');
+        xb.addEventListener('click', function(){ CMT_PHOTOS.splice(ix, 1); cmtPhotosPaint(); });
+        w.appendChild(xb); box.appendChild(w);
+      })(i);
+    }
+    if(pick){
+      pick.textContent = CMT_PHOTOS.length ? ('📷 사진 ' + CMT_PHOTOS.length + '/' + CMT_MAX_PHOTOS) : '📷 사진';
+      pick.classList.toggle('has', CMT_PHOTOS.length > 0);
+    }
+  }
+  function cmtTokenClient(){
+    var s = 'dt';
+    try{
+      var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+      for(var i=0;i<a.length;i++) s += ('0' + a[i].toString(16)).slice(-2);
+      return s;
+    }catch(e){}
+    return 'dt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  }
+  function cmtAddWithPhotos(p, nick, comment, hint, resetBtn, defaultHint){
+    var before = {};
+    if(CMT_LAST && CMT_LAST.pid === p.id) (CMT_LAST.comments || []).forEach(function(c){ if(c && c.id) before[c.id] = 1; });
+    var photos = CMT_PHOTOS.map(function(x){ return x.data; });
+    var tok = cmtTokenClient();   /* 응답을 읽을 수 없는 POST 라 삭제 토큰은 미리 만들어 함께 보낸다 */
+    var payload = { action:'cmtadd', place_id:p.id, place_name:p.name || '', nickname:nick, comment:comment, adm:adminPinNow(), token:tok, images:photos };
+    hint.textContent = '사진 ' + photos.length + '장과 한줄평을 올리는 중… 잠시만 기다려 주세요';
+    fetch(CMT_API, {
+      method: 'POST', mode: 'no-cors', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function(){
+      hint.textContent = '올렸는지 확인하고 있어요…';
+      var tries = 0;
+      (function check(){
+        tries++;
+        cmtLoad(p.id, true).then(function(res){
+          var hit = null;
+          ((res && res.comments) || []).forEach(function(c){
+            if(c && !before[c.id] && String(c.comment) === comment && String(c.nickname || '익명') === nick) hit = c;
+          });
+          if(!hit && tries < 10){ setTimeout(check, 1500); return; }
+          resetBtn();
+          if(hit){
+            if(hit.id) myCmtSave(hit.id, tok);
+            var got = reportPhotoList(hit).length;
+            CMT_PHOTOS = []; cmtPhotosPaint();
+            var tEl = document.getElementById('cmtText'); if(tEl) tEl.value = '';
+            if(got > 0){
+              hint.textContent = defaultHint;
+              toast('사진과 함께 한줄평을 남겼어요. 고맙습니다!', 3000);
+            } else {
+              hint.textContent = '한줄평은 등록됐지만 사진은 아직 반영되지 않았어요. 잠시 뒤 다시 시도해 주세요.';
+              toast('한줄평은 등록됐어요(사진 제외)', 3000);
+            }
+          } else {
+            hint.textContent = '전송했지만 확인이 늦어지고 있어요. 잠시 뒤 새로고침해 보세요.';
+          }
+        }).catch(function(){
+          if(tries < 10){ setTimeout(check, 1500); return; }
+          resetBtn();
+          hint.textContent = '등록 확인에 실패했어요. 잠시 뒤 새로고침해 보세요.';
+        });
+      })();
+    }).catch(function(){
+      resetBtn();
+      hint.textContent = '등록하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+    });
   }
   function cmtAskDelete(c, tok){
     if(!c || !c.id) return;
@@ -5230,7 +5331,8 @@
      대신 마지막으로 받아 둔 한줄평이 뜨게 하는 안전망이다.
      · 서버 응답이 정상으로 오면 cmtLoad() 가 서버 목록으로 그린다(서버 우선).
      · 서버가 답하지 못할 때(차단·오프라인·시간 초과)만 이 값을 쓴다 — 한줄평이 없는 가게는 넣지 않는다.
-     · 새 한줄평·삭제가 있으면 ?place_id= 응답을 받아 이 객체도 같은 형식(id·nickname·comment·created_at)으로 갱신한다. */
+     · 새 한줄평·삭제가 있으면 ?place_id= 응답을 받아 이 객체도 같은 형식(id·nickname·comment·created_at·image_url)으로 갱신한다.
+     · 2026-12-31 서버 v24: 한줄평 사진(image_url, 쉼표로 최대 3장) — 황태회관(r65acc865b0) 사진 3장 댓글 포함 12건(11곳). */
   var SEED_COMMENTS = {
     "h07": [
       {"id": "98459f5005", "nickname": "익명", "comment": "ㅋㅋㅋㅋ", "created_at": "2026-12-14 21:47:58"}
@@ -5262,6 +5364,9 @@
     ],
     "rb64f2f93db": [
       {"id": "be770595ad", "nickname": "직장인", "comment": "여기 죽이지", "created_at": "2026-12-15 13:05:21"}
+    ],
+    "r65acc865b0": [
+      {"id": "bb08c71962", "nickname": "익명", "comment": "어제 저녁 황태해장국이랑 황태구이 먹고 왔어요. 국물 시원하고 맛있네요", "created_at": "2026-12-31 11:00:34", "image_url": "images/reports/65acc865b0-1.jpg,images/reports/65acc865b0-2.jpg,images/reports/65acc865b0-3.jpg"}
     ]
   };
   function cmtJsonp(placeId){
@@ -5339,6 +5444,28 @@
       }
       var bodyEl = document.createElement('div'); bodyEl.className = 'cmtbody'; bodyEl.textContent = String(c.comment || '').slice(0,300);
       row.appendChild(meta); row.appendChild(bodyEl);
+      /* 📷 한줄평 사진 — image_url(쉼표로 1~3장), 제보 사진과 같은 reportPhotoList·tkView 를 쓴다 */
+      var cphot = reportPhotoList(c);
+      if(cphot.length){
+        var cgal = document.createElement('div');
+        cgal.className = 'cmtimgs' + (cphot.length === 1 ? ' one' : (cphot.length === 2 ? ' two' : ''));
+        cgal.setAttribute('role', 'group');
+        cgal.setAttribute('aria-label', String(c.nickname || '익명') + '님 한줄평 사진 ' + cphot.length + '장');
+        for(var pj=0; pj<cphot.length; pj++){
+          (function(ix){
+            var pbtn = document.createElement('button');
+            pbtn.type = 'button'; pbtn.className = 'cmtimg';
+            pbtn.setAttribute('data-cmtimg', cphot[ix]);
+            pbtn.setAttribute('aria-label', String(c.nickname || '익명') + '님 한줄평 사진 ' + (ix+1) + '/' + cphot.length + ' 크게 보기');
+            var pimg = document.createElement('img');
+            pimg.src = cphot[ix]; pimg.alt = '한줄평 사진 ' + (ix+1); pimg.loading = 'lazy'; pimg.decoding = 'async';
+            pbtn.appendChild(pimg);
+            pbtn.addEventListener('click', function(){ tkView(cphot[ix], '', cphot, ix); });
+            cgal.appendChild(pbtn);
+          })(pj);
+        }
+        row.appendChild(cgal);
+      }
       list.appendChild(row);
     }
     updateCmtCount(arr.length);
@@ -5350,6 +5477,10 @@
   function cmtLoad(placeId, fresh){
     return cmtJsonp(placeId).then(function(res){
       if(!res || !res.ok) throw new Error((res && res.error) || 'load');
+      /* 📷 서버가 한줄평에 image_url 을 내려주는지(댓글 사진 지원) 기억해 둔다 */
+      if(res.comments && res.comments.length){
+        CMT_PHOTO_CAP = res.comments.some(function(c){ return c && Object.prototype.hasOwnProperty.call(c, 'image_url'); });
+      }
       var list = document.getElementById('cmtList');
       if(!list || list.getAttribute('data-pid') !== placeId) return res;
       cmtRender(placeId, res.comments || [], !!fresh);
@@ -5408,6 +5539,43 @@
     var hint = document.getElementById('cmtHint');
     var defaultHint = '로그인 없이 바로 등록됩니다';
     if(nickEl) nickEl.value = savedNick();
+    /* 📷 한줄평 사진 첨부 배선 — 최대 3장, 고른 사진은 tkResize 로 줄여 미리 보여 준다 */
+    var pickEl = document.getElementById('cmtPickPhoto');
+    var fileEl = document.getElementById('cmtFile');
+    CMT_PHOTOS = [];
+    cmtPhotosPaint();
+    if(pickEl && fileEl) pickEl.addEventListener('click', function(){
+      if(CMT_PHOTOS.length >= CMT_MAX_PHOTOS){ hint.textContent = '사진은 최대 3장까지 붙일 수 있어요.'; return; }
+      fileEl.value = ''; fileEl.click();
+    });
+    if(fileEl) fileEl.addEventListener('change', function(){
+      var fs = Array.prototype.slice.call(fileEl.files || []);
+      if(!fs.length) return;
+      var note = '';
+      var room = CMT_MAX_PHOTOS - CMT_PHOTOS.length;
+      if(fs.length > room){ fs = fs.slice(0, room); note = '사진은 최대 3장까지라 ' + room + '장만 붙였어요.'; }
+      var onlyImg = fs.filter(function(f){ return /^image\//.test(f.type || ''); });
+      if(onlyImg.length !== fs.length){ note = '사진 파일만 붙일 수 있어요'; fs = onlyImg; }
+      var small = fs.filter(function(f){ return f.size <= 12 * 1024 * 1024; });
+      if(small.length !== fs.length){ note = '12MB 이하 사진으로 올려 주세요'; fs = small; }
+      fileEl.value = '';
+      if(!fs.length){ if(note) hint.textContent = note; return; }
+      hint.textContent = '사진을 줄이는 중…';
+      var chain = Promise.resolve();
+      fs.forEach(function(f){
+        chain = chain.then(function(){
+          return tkResize(f).then(function(r){ if(CMT_PHOTOS.length < CMT_MAX_PHOTOS) CMT_PHOTOS.push(r); })
+            .catch(function(){ note = '사진을 읽지 못했어요. 다른 사진으로 시도해 주세요'; });
+        });
+      });
+      chain.then(function(){
+        cmtPhotosPaint();
+        if(!CMT_PHOTOS.length){ if(note) hint.textContent = note; return; }
+        if(note && note.indexOf('장만') >= 0) hint.textContent = '사진은 최대 3장까지 — 사진 ' + CMT_PHOTOS.length + '장 붙음';
+        else if(note) hint.textContent = note;
+        else hint.textContent = '사진 ' + CMT_PHOTOS.length + '장 붙임 · 빼려면 × 를 누르세요';
+      });
+    });
     textEl.addEventListener('input', function(){
       hint.textContent = textEl.value.length + ' / 300자';
     });
@@ -5421,6 +5589,16 @@
       btn.disabled = true; btn.textContent = '등록 중…'; hint.textContent = '등록하고 있어요…';
       try{ localStorage.setItem('hm.nick', nick); }catch(e){}
       var resetBtn = function(){ btn.disabled = false; btn.textContent = '등록'; };
+      /* 📷 사진이 붙어 있으면 POST(action=cmtadd, images[])로 올리고 목록에서 확인한다 */
+      if(CMT_PHOTOS.length){
+        if(CMT_PHOTO_CAP === false){
+          resetBtn();
+          hint.textContent = '지금은 한줄평 사진 첨부를 쓸 수 없어요. 사진을 빼고 등록하거나 잠시 뒤 다시 시도해 주세요.';
+          return;
+        }
+        cmtAddWithPhotos(p, nick, comment, hint, resetBtn, defaultHint);
+        return;
+      }
       /* 1) 서버가 만든 삭제 토큰까지 받는 JSONP 등록(mode=cmtadd) 을 먼저 시도하고,
          2) JSONP 가 막힌 환경이면 예전처럼 POST 로 보낸 뒤 목록에서 확인한다. */
       cmtAdd(p, nick, comment).then(function(res){
